@@ -1,18 +1,18 @@
 ---
 name: test-enforcement
-description: Regla que requiere un archivo de test para cada archivo de lógica de negocio en Promiedos-NBA BackEnd.
+description: Regla que requiere un archivo de test 1:1 para cada archivo de lógica de negocio en Promiedos-NBA BackEnd.
 ---
 
-# 🚔 Promiedos-NBA BackEnd — Test Enforcement
+# 🚔 Promiedos-NBA BackEnd — Test Enforcement (Cobertura 1:1)
 
-Para garantizar la fiabilidad, toda lógica de negocio debe tener su test correspondiente.
+Para garantizar la fiabilidad del dominio NBA, toda lógica de negocio debe tener su test correspondiente.
 
-## 📏 Reglas
+## 📏 Reglas Obligatorias
 
-1. **Lógica de Servicio**: Todo archivo en `src/services/` DEBE tener un `[nombre].spec.ts` correspondiente.
-2. **Utilidades**: Todo archivo en `src/utils/` DEBE tener su test.
-3. **Rutas (Handlers)**: Los tests de rutas son opcionales si la lógica está en el servicio, pero recomendados para flujos críticos.
-4. **Naming**: `[filename].spec.ts` en el mismo directorio que el archivo testeado.
-5. **Creación simultánea**: Si creás un archivo de servicio, su test DEBE crearse en el mismo paso.
+1. **Lógica de Servicio (1:1):** Todo archivo en `src/services/` DEBE tener su archivo hermano `[nombre].spec.ts` en el mismo directorio.
+2. **Utilidades (1:1):** Todo archivo en `src/utils/` DEBE tener su `[nombre].spec.ts` correspondiente.
+3. **Integraciones:** Todo adaptador en `src/integrations/` DEBE tener tests de parsing y resiliencia (`.spec.ts`).
+4. **Rutas (Handlers):** Los endpoints en `src/routes/` se validan mediante tests de integración (`integration-testing`) usando `fastify.inject()`.
+5. **Creación Simultánea:** Si creás un archivo de servicio o utilidad, su `.spec.ts` DEBE crearse en el mismo paso/PR.
 
-> ⚠️ **Nota**: El proyecto aún no tiene configurado un test runner. Cuando se integre (Vitest recomendado), esta skill guiará la estrategia de testing.
+> **Estado actual (Fase 0):** El proyecto aún no posee archivos en `src/services/` ni runner Vitest configurado (`0` unit / `0` integration). Vitest se instala como primer hito técnico de la **Fase 1**; a partir de ese momento esta regla bloquea cualquier merge sin cobertura 1:1.
