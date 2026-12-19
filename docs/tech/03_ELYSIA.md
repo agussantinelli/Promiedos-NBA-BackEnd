@@ -6,11 +6,20 @@
 
 ## 1. Rol en el BackEnd
 
-En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Validación y Contratos)** sobre Bun:
+En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Validación y Contratos)** sobre Bun, ocupando el lugar que tradicionalmente cumplen **Express** o **Fastify** en Node.js:
 1. **Enrutamiento modular por dominio:** Agrupa endpoints (`/api/games`, `/api/teams`, `/api/players`, `/api/stats`, `/api/history`) como plugins desacoplados.
 2. **Validación e inferencia unificada con TypeBox (`t`):** Valida `params`, `query`, `body` y `response` en runtime mientras infiere automáticamente los tipos TypeScript sin duplicar interfaces.
 3. **Frontera limpia de capas:** Solo recibe requests, valida contratos, invoca `src/services/` y serializa respuestas JSON (sin lógica de negocio ni queries SQL).
-4. **Testing HTTP nativo:** Permite probar rutas reales con Web Standard `app.handle(new Request(...))` sin abrir puertos de red.
+4. **Testing HTTP nativo:** Permite probar rutas reales con Web Standard `app.handle(new Request(...))` sin abrir puertos de red ni instalar `supertest`.
+
+### ¿En qué reemplaza y mejora a Express?
+
+| Aspecto | Express (Node.js clásico) | Elysia (Bun moderno) |
+|---|---|---|
+| **Runtime base** | `node:http` (`req` / `res` con callbacks) | **`Bun.serve`** nativo + Web Standards (`Request` / `Response`) |
+| **Validación y tipos** | Sin validación ni tipado fuerte integrado (requiere `zod`/`joi` + tipos manuales) | **TypeBox (`t`) integrado** con inferencia automática de tipos TS |
+| **Retorno de handlers** | `res.status(200).json(data)` + manejo manual de errores async | **Retorno directo** (`() => data`) con `async/await` nativo |
+| **Testing de rutas** | Requiere levantar servidor o usar `supertest` | **`app.handle(new Request(...))`** directo en memoria |
 
 ---
 
