@@ -7,10 +7,10 @@
 ## 1. Convenciones de Contrato
 
 - **Content-Type:** `application/json; charset=utf-8`.
-- **Nombres de campos JSON:** `camelCase` en respuestas (mapeados desde columnas `snake_case` de PostgreSQL vía Drizzle).
+- **Nombres de campos JSON:** `camelCase` en respuestas (mapeados automáticamente desde columnas `snake_case` de PostgreSQL vía `CamelCasePlugin` de Kysely).
 - **Códigos HTTP estándar:**
   - `200 OK` — Consulta exitosa.
-  - `400 Bad Request` — Parámetros o querystring inválidos (validado por JSON Schema de Fastify).
+  - `400 Bad Request` / `422 Unprocessable Entity` — Parámetros o query inválidos (validado por TypeBox `t` en Elysia).
   - `404 Not Found` — Recurso inexistente (`team`, `player`, `game`).
   - `429 Too Many Requests` — Límite de tasa excedido (Fase 4).
   - `500 Internal Server Error` — Error inesperado en servidor.
@@ -30,7 +30,7 @@
 ### Sistema / Salud
 | Método | Ruta | Estado | Descripción | Respuesta Ejemplo |
 |---|---|---|---|---|
-| `GET` | `/health` | ✅ Implementado (`src/index.ts`) | Verifica que el proceso Fastify está activo (liveness). | `{ "status": "ok" }` |
+| `GET` | `/health` | ✅ Implementado (`src/index.ts`) | Verifica que el proceso Bun + Elysia está activo (liveness). | `{ "status": "ok" }` |
 
 ---
 

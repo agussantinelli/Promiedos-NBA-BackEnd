@@ -4,23 +4,23 @@
 
 ---
 
-## ADR-01 — Fastify v5 como Framework HTTP
+## ADR-01 — Bun + Elysia como Runtime y Framework HTTP del BackEnd
 
-- **Estado:** ✅ Aceptado (Implementado en Fase 0)
-- **Contexto:** Promiedos NBA es una API REST read-heavy orientada a estadísticas y resultados en vivo que requiere baja latencia, validación estricta y tipado TypeScript sin el peso ni la rigidez de un framework monolítico (ej. NestJS).
-- **Decisión:** Adoptar **Fastify v5** (`fastify ^5.3.3`) con arquitectura de plugins por dominio, Pino integrado como logger y validación JSON Schema nativa.
-- **Consecuencias:** Arranque rápido, alto throughput, ecosistema oficial modular (`@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`) y tests HTTP sin red vía `fastify.inject()`.
-- **Cómo revertir / extender:** Como toda lógica de negocio reside en `src/services/` sin importar tipos de Fastify, migrar de framework HTTP solo afectaría `src/routes/` y `src/index.ts`.
+- **Estado:** ✅ Aceptado (Implementado en Fase 0, reemplazando el scaffold inicial Node + Fastify)
+- **Contexto:** Promiedos NBA es un proyecto orientado también a explorar tecnologías modernas de alto rendimiento. Estando en Fase 0 (~75 líneas de código), migrar desde Node + Fastify hacia **Bun + Elysia** tiene costo casi nulo y permite aprovechar TypeScript nativo, `bun test`, bundler integrado y validación TypeBox ergonómica.
+- **Decisión:** Adoptar **Bun** (`1.5.0`) como runtime, gestor de paquetes (`bun.lock`), test runner y bundler, junto con **Elysia** (`^1.4.33`) y `@elysiajs/cors` (`^1.4.3`) como capa HTTP.
+- **Consecuencias:** Cero necesidad de `tsx` o `dotenv`, tests integrados con `bun test` + `app.handle(new Request(...))`, e inferencia automática de tipos desde schemas TypeBox (`t`). Requiere imagen `oven/bun` (Docker) en plataformas PaaS que no traen Bun preinstalado.
+- **Cómo revertir / extender:** Como toda lógica de negocio reside en `src/services/` sin importar tipos de Elysia, cambiar de framework HTTP solo afectaría `src/routes/` y `src/index.ts`.
 
 ---
 
-## ADR-02 — Drizzle ORM + `postgres-js` sobre PostgreSQL
+## ADR-02 — Kysely + `kysely-postgres-js` sobre PostgreSQL
 
-- **Estado:** ✅ Aceptado (Implementado en Fase 0)
-- **Contexto:** El dominio NBA es fuertemente relacional (ligas → temporadas → equipos → jugadores → partidos → boxscores → premios) y exige consultas agregadas precisas sin la sobrecarga ni el paso de generación de cliente binario de Prisma.
-- **Decisión:** Utilizar **PostgreSQL** como motor relacional, **Drizzle ORM** (`^0.44.0`) como capa SQL type-safe y **`postgres`** (`postgres-js ^3.4.7`) como driver, con `drizzle-kit` para migraciones.
-- **Consecuencias:** Control total sobre el SQL generado, cero codegen en runtime, tipado inferido directamente desde `src/db/schema.ts` y excelente desempeño en serverless o contenedores.
-- **Cómo revertir / extender:** Los queries están aislados en `src/services/` y el esquema en `src/db/schema.ts`; se puede dividir `schema.ts` en archivos por dominio re-exportados desde `src/db/schema/index.ts` cuando supere ~300 líneas.
+- **Estado:** ✅ Aceptado (Implementado en Fase 0, reemplazando Drizzle ORM)
+- **Contexto:** El dominio NBA es fuertemente relacional (ligas → temporadas → equipos → jugadores → partidos → boxscores → premios) y exige consultas analíticas y agregaciones SQL complejas (rankings, promedios, CTEs, `Stocks`) con tipado estricto y máxima transparencia SQL.
+- **Decisión:** Utilizar **PostgreSQL** como motor relacional, **Kysely** (`^0.29.10`) con `CamelCasePlugin` y `Migrator` integrado como query builder SQL type-safe, junto con **`kysely-postgres-js`** (`^5.1.0`) y **`postgres`** (`postgres-js ^3.4.11`).
+- **Consecuencias:** Control total sobre el SQL generado, cero codegen en runtime, mapeo automático `snake_case` ↔ `camelCase`, migraciones en TypeScript puro (`src/db/migrations/`) y excelente desempeño sobre Bun.
+- **Cómo revertir / extender:** Los queries están aislados en `src/services/` y los tipos en `src/db/schema.ts`; si en producción se migra de driver (ej. `pg` o serverless), solo cambia el dialecto en `src/db/index.ts`.
 
 ---
 
@@ -28,9 +28,9 @@
 
 - **Estado:** ✅ Aceptado (Normativo desde Fase 0)
 - **Contexto:** Mantener tests rápidos y código desacoplado desde el primer día evita que el código HTTP se mezcle con queries SQL y cálculos estadísticos.
-- **Decisión:** Separar estrictamente HTTP (`src/routes/`), Lógica de Dominio (`src/services/`), Utilidades puras (`src/utils/`) y Persistencia (`src/db/`). Prohibir queries Drizzle en rutas y objetos Fastify en servicios.
-- **Consecuencias:** Permite cobertura unitaria 1:1 en `src/services/` y `src/utils/` sin levantar PostgreSQL y tests de integración HTTP limpios con `fastify.inject()`.
-- **Cómo revertir / extender:** Si un dominio crece en complejidad (ej. motor de ingesta en Fase 3), se puede añadir una capa de repositorio (`src/repositories/`) o adaptadores (`src/integrations/`) entre servicios y fuentes externas sin romper las rutas.
+- **Decisión:** Separar estrictamente HTTP (`src/routes/`), Lógica de Dominio (`src/services/`), Utilidades puras (`src/utils/`) y Persistencia (`src/db/`). Prohibir queries Drizzle en rutas y objetos HTTP de Elysia en servicios.
+- **Consecuencias:** Permite cobertura unitaria 1:1 en `src/services/` y `src/utils/` sin levantar PostgreSQL y tests de integración HTTP limpios con `app.handle(new Request(...))`.
+- **Cómo revertir / extender:** Si un dominio crece en complejidad (ej. motor de ingesta en Fase 3), se puede añadir una capa de repositorio o adaptadores (`src/integrations/`) entre servicios y fuentes externas sin romper las rutas.
 
 ---
 
@@ -40,7 +40,7 @@
 - **Contexto:** El proyecto se compone de dos repositorios independientes (`Promiedos-NBA-BackEnd` y `Promiedos-NBA-FrontEnd`). Duplicar `MANIFEST.md` o `ROADMAP.md` en ambos generaría desincronización inevitable.
 - **Decisión:** Mantener una única copia de `MANIFEST.md` y `ROADMAP.md` cubriendo ambos repositorios exclusivamente en `Promiedos-NBA-FrontEnd`, enlazados desde `README.md`, `.agent/AGENTS.md` y `readme-auto-sync` de `Promiedos-NBA-BackEnd`.
 - **Consecuencias:** Una sola fuente de verdad estratégica y de fases para humanos y agentes IA, mientras cada repo conserva su propio `README.md`, `.agent/` y `docs/` técnicos.
-- **Cómo revertir / extender:** Si en el futuro ambos repos se consolidan en un monorepo (ej. pnpm workspaces), `MANIFEST.md` y `ROADMAP.md` subirían a la raíz del monorepo sin cambiar su contenido.
+- **Cómo revertir / extender:** Si en el futuro ambos repos se consolidan en un monorepo, `MANIFEST.md` y `ROADMAP.md` subirían a la raíz del monorepo sin cambiar su contenido.
 
 ---
 
@@ -54,10 +54,10 @@
 
 ---
 
-## ADR-06 — Validación Nativa JSON Schema en Fastify
+## ADR-06 — Validación Nativa TypeBox (`t`) Integrada en Elysia
 
-- **Estado:** ✅ Aceptado (Normativo desde Fase 0)
-- **Contexto:** Fastify incluye AJV para validación y `fast-json-stringify` para serialización optimizada cuando se definen JSON Schemas en las rutas.
-- **Decisión:** Usar JSON Schema nativo de Fastify para validar `params`, `querystring` y `body` en lugar de añadir librerías externas de validación salvo necesidad justificada (ej. validación compleja de payloads externos en ingesta de Fase 3).
-- **Consecuencias:** Menor cantidad de dependencias, respuestas `400` estandarizadas automáticamente y mejor rendimiento de serialización.
-- **Cómo revertir / extender:** Si se requiere compartir schemas entre validación HTTP y payloads externos complejos, puede incorporarse un type provider oficial (`fastify-type-provider-typebox` o `zod`) mediante una ADR de actualización.
+- **Estado:** ✅ Aceptado (Implementado en Fase 0)
+- **Contexto:** Elysia incluye TypeBox (`t`) como primera clase, unificando validación runtime, generación automática de tipos TypeScript y soporte opcional de OpenAPI/Swagger.
+- **Decisión:** Usar `t` nativo de Elysia para validar `params`, `query`, `body` y `response` en lugar de mantener interfaces TS duplicadas o librerías externas.
+- **Consecuencias:** Fuente única de verdad para contratos HTTP, menor código repetitivo y habilitación futura de `@elysiajs/openapi` o `@elysiajs/eden` sin reescribir rutas.
+- **Cómo revertir / extender:** Si se requiere validar payloads externos complejos en `src/integrations/`, se pueden reutilizar schemas TypeBox directamente en los adaptadores.

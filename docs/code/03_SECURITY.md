@@ -19,11 +19,11 @@ En el MVP (Fases 0–4), `Promiedos-NBA-BackEnd` expone una **API REST pública 
 
 | Control | Estado Actual (Fase 0) | Objetivo Productivo (Fases 1–4) |
 |---|---|---|
-| **CORS (`@fastify/cors`)** | Registrado en `src/index.ts` con `process.env.CORS_ORIGIN ?? '*'`. | En `NODE_ENV=production`, exigir `CORS_ORIGIN` explícito (lista blanca de dominios FrontEnd) y fallar el arranque si falta o es `*`. |
-| **Validación de Entrada** | Sin endpoints de dominio aún. | JSON Schema nativo de Fastify (AJV) en cada ruta para `params`, `querystring` y `body`; rechazar tipos/rangos inválidos con `400`. |
-| **Protección SQL Injection** | Drizzle ORM parametrizado (`postgres-js`). | Mantener 100% consultas parametrizadas; prohibida cualquier concatenación manual de SQL. |
-| **Headers OWASP (`@fastify/helmet`)** | Pendiente (Fase 4). | Activar cabeceras seguras (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`). |
-| **Rate Limiting (`@fastify/rate-limit`)** | Pendiente (Fase 4). | Límite por IP (ej.: `100 req/min` general y límites diferenciados en búsquedas pesadas) devolviendo `429 Too Many Requests` + `Retry-After`. |
+| **CORS (`@elysiajs/cors`)** | Registrado en `src/index.ts` con `CORS_ORIGIN` (`*` en dev). | En `NODE_ENV=production`, exigir `CORS_ORIGIN` explícito (lista blanca de dominios FrontEnd) y fallar el arranque si falta o es `*`. |
+| **Validación de Entrada** | Sin endpoints de dominio aún. | Schemas TypeBox (`t`) nativos de Elysia en cada ruta para `params`, `query` y `body`; rechazar tipos/rangos inválidos automáticamente. |
+| **Protección SQL Injection** | Kysely query builder parametrizado (`postgres-js`). | Mantener 100% consultas parametrizadas; prohibida cualquier concatenación manual de SQL. |
+| **Headers OWASP** | Pendiente (Fase 4). | Activar cabeceras seguras (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy`) en hook `onAfterHandle` o plugin de seguridad. |
+| **Rate Limiting** | Pendiente (Fase 4). | Límite por IP (`elysia-rate-limit` o equivalente, ej. `100 req/min`) devolviendo `429 Too Many Requests` + `Retry-After`. |
 | **Autenticación / RBAC** | Out of scope para usuarios finales. | Si se exponen endpoints internos de ingesta/sync en Fase 3, protegerlos con token de servicio dedicado (`X-Internal-Token` validado con comparación en tiempo constante) o ejecutarlos como jobs fuera de la red pública. |
 | **Anti-Bot / Feature Gates** | No aplica en Fase 0. | Rate limiting + protección en edge/reverse proxy (Cloudflare/plataforma cloud) y flags por variables de entorno (`ENABLE_LIVE_SYNC`, etc.) para habilitar integraciones de forma controlada. |
 
@@ -33,12 +33,12 @@ En el MVP (Fases 0–4), `Promiedos-NBA-BackEnd` expone una **API REST pública 
 
 - `.env` y todas las variantes `.env.*.local` están excluidas en `.gitignore`.
 - Las credenciales productivas se inyectan únicamente mediante el gestor de secretos de la plataforma cloud (Railway, Render, Fly.io, etc.).
-- El logger Pino debe configurarse (Fase 4) con `redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-internal-token"]']` para evitar filtración accidental en logs centralizados.
+- El logger estructurado debe redactar `authorization`, `cookie` y `x-internal-token` para evitar filtración accidental en logs centralizados.
 - Las conexiones a PostgreSQL en producción deben requerir TLS (`sslmode=require`).
 
 ---
 
 ## 4. Manejo Seguro de Errores y Auditoría
 
-- **Error Handler Global (Fase 1/4):** Mapear errores esperados de dominio a códigos HTTP semánticos (`400`, `404`, `429`) y responder con `{ statusCode: 500, error: 'Internal Server Error', message: 'Unexpected error' }` ante fallos no controlados en producción, registrando el detalle completo únicamente en logs internos Pino / Sentry.
-- **Auditoría de Dependencias:** Ejecutar `pnpm audit` periódicamente y en CI para bloquear merges con vulnerabilidades `high` o `critical`.
+- **Error Handler Global (Fase 1/4):** Mapear errores esperados de dominio en `.onError(...)` de Elysia a códigos HTTP semánticos (`400`, `404`, `429`) y responder con `{ statusCode: 500, error: 'Internal Server Error', message: 'Unexpected error' }` ante fallos no controlados en producción, registrando el detalle completo únicamente en logs internos / Sentry.
+- **Auditoría de Dependencias:** Revisar periódicamente el lockfile (`bun.lock`) y dependencias en CI para bloquear vulnerabilidades `high` o `critical`.

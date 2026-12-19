@@ -1,12 +1,12 @@
 # 🏀 Dominio NBA, Entidades y Persistencia
 
-> **Documento:** `docs/code/02_DOMAIN_AND_PERSISTENCE.md` · **Fuente de verdad SQL:** [`src/db/schema.ts`](../../src/db/schema.ts)
+> **Documento:** `docs/code/02_DOMAIN_AND_PERSISTENCE.md` · **Fuente de verdad:** [`src/db/schema.ts`](../../src/db/schema.ts) y [`001_initial_schema.ts`](../../src/db/migrations/001_initial_schema.ts)
 
 ---
 
 ## 1. Modelo de Datos Actual (Fase 0 — Implementado)
 
-Actualmente `src/db/schema.ts` define 4 tablas relacionales en PostgreSQL mediante Drizzle ORM:
+Actualmente `src/db/schema.ts` y `src/db/migrations/001_initial_schema.ts` definen 4 tablas relacionales en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear `snake_case` ↔ `camelCase`):
 
 ```mermaid
 erDiagram
@@ -64,7 +64,7 @@ erDiagram
 | `teams` | `teams` | Franquicias NBA (`name`, `abbreviation`, `city`, `conference`, `division`). | `abbreviation` único (`UNIQUE`), `conference` en `'East' \| 'West'`. |
 | `players` | `players` | Jugadores con posición, dorsal y vínculo opcional al equipo actual. | `team_id -> teams.id` (nullable para agentes libres/históricos). |
 | `games` | `games` | Partidos entre equipo local y visitante con marcador, fecha y estado. | `home_team_id`, `away_team_id -> teams.id`; `status` default `'scheduled'`. |
-| `player_stats` | `playerStats` | Boxscore individual por partido (`points`, `rebounds`, `assists`, `steals`, `blocks`, `minutes`). | `player_id -> players.id`, `game_id -> games.id`. |
+| `player_stats` | `PlayerStatsTable` | Boxscore individual por partido (`points`, `rebounds`, `assists`, `steals`, `blocks`, `minutes`). | `player_id -> players.id`, `game_id -> games.id`. |
 
 ---
 
