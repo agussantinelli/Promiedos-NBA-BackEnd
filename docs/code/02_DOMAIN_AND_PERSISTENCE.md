@@ -117,4 +117,4 @@ Dado que Promiedos NBA es una aplicación de lectura intensiva (*read-heavy*), l
 | Fichas de equipos y jugadores | Baja | `1h – 6h` | Al actualizar roster o metadata |
 | Historia, premios y campeones | Muy baja | `24h` | Manual / post-temporada |
 
-Ver arquitectura de ingesta y caché en [`docs/tech/03_DATA_INGESTION_AND_CACHE.md`](../tech/03_DATA_INGESTION_AND_CACHE.md).
+Ver arquitectura de ingesta y caché en [`docs/tech/05_DATA_INGESTION_AND_CACHE.md`](../tech/05_DATA_INGESTION_AND_CACHE.md).
