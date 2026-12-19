@@ -14,7 +14,7 @@ Estándares de naming para un codebase consistente y profesional.
 | Routes / Handlers | `kebab-case` | `game-routes.ts` |
 | Services | `kebab-case` | `game-service.ts` |
 | DB Schema | `schema.ts` (único archivo) | `src/db/schema.ts` |
-| Config | `kebab-case` | `drizzle.config.ts` |
+| Migraciones | `NNN_kebab_or_snake.ts` | `001_initial_schema.ts` |
 | Directorios | `kebab-case` | `src/routes/player-stats/` |
 
 ## 🔡 Código TypeScript
@@ -23,19 +23,15 @@ Estándares de naming para un codebase consistente y profesional.
 2. **Tipos e Interfaces**: `PascalCase` — `GameRow`, `PlayerStatsResult`.
 3. **Constantes**: `UPPER_SNAKE_CASE` — `DEFAULT_PORT`, `MAX_RETRIES`.
 
-## 🗄️ Base de Datos (Drizzle + PostgreSQL)
+## 🗄️ Base de Datos (Kysely + PostgreSQL)
 
-- **Tablas y columnas**: `snake_case` en la DB.
-- **Variables TypeScript** que representan tablas: `camelCase`.
+- **Tablas y columnas:** `snake_case` en PostgreSQL (`src/db/migrations/`).
+- **Interfaces y propiedades TS:** `PascalCase` para interfaces (`TeamsTable`, `PlayerStatsTable`) y `camelCase` para columnas (`firstName`, `playerId`) gracias a `CamelCasePlugin`.
 
 ```typescript
-// ✅ Correcto
-export const playerStats = pgTable('player_stats', {
-  playerId: integer('player_id').references(() => players.id),
-  gamesPlayed: integer('games_played'),
-});
-
-// ❌ Incorrecto
-export const PlayerStats = pgTable('PlayerStats', { ... });
-export const playerStats = pgTable('playerStats', { ... });
+export interface PlayerStatsTable {
+  id: Generated<number>;
+  playerId: number;
+  gamesPlayed: number;
+}
 ```

@@ -11,7 +11,7 @@ Usá esta skill cada vez que necesites crear una nueva directriz normativa para 
 
 1. **Ubicación:** `.agent/skills/<nombre-kebab-case>/SKILL.md`.
 2. **Frontmatter YAML obligatorio:** Incluí `name` (igual al nombre de carpeta en `kebab-case`) y `description` (una oración clara).
-3. **Atomicidad:** Cada skill cubre una única especialidad o preocupación técnica.
+3. **Alcance:** Las skills del BackEnd deben enfocarse en arquitectura Elysia, convenciones Kysely, runtime Bun y calidad de código.
 4. **Registro obligatorio:** Al crear una skill, registrala inmediatamente en:
    - `.agent/skills/global-skills/SKILL.md`
    - `.agent/AGENTS.md` (tabla del catálogo numerado)
