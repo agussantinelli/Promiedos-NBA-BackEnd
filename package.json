@@ -1,31 +1,29 @@
 {
   "name": "promiedos-nba-backend",
   "version": "0.0.1",
-  "description": "Promiedos-NBA REST API — Fastify + Drizzle",
+  "description": "Promiedos-NBA REST API — Bun + Elysia + Kysely",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "dev": "bun --watch src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "typecheck": "tsc --noEmit",
+    "start": "bun run dist/index.js",
+    "test": "bun test",
     "lint": "eslint \"{src}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\"",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:migrate": "bun run src/db/migrate.ts"
   },
   "dependencies": {
-    "@fastify/cors": "^10.1.0",
-    "dotenv": "^16.6.1",
-    "drizzle-orm": "^0.44.7",
-    "fastify": "^5.12.10",
+    "@elysiajs/cors": "^1.4.3",
+    "elysia": "^1.4.33",
+    "kysely": "^0.29.10",
+    "kysely-postgres-js": "^5.1.0",
     "postgres": "^3.4.11"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "drizzle-kit": "^0.31.11",
+    "@types/bun": "^1.5.0",
     "prettier": "^3.10.3",
-    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
 }
