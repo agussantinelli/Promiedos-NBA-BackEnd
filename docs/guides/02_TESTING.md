@@ -8,7 +8,7 @@
 
 | Tipo de Prueba | Archivos Actuales | Casos Actuales | Estado |
 |---|---|---|---|
-| **Unit Tests** | `0` | `0` | Runner **`bun test`** integrado; primeros `.spec.ts` en **Fase 1** |
+| **Unit Tests** | `1` | `5` | `bun test` operativo (`src/utils/env.spec.ts`); dominio en **Fase 2** |
 | **Integration Tests** | `0` | `0` | Pendiente de refactor `createApp()` + `app.handle(new Request(...))` en **Fase 1** |
 | **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 4**) |
 
