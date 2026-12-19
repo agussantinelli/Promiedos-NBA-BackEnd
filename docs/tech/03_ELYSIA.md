@@ -4,7 +4,17 @@
 
 ---
 
-## 1. Arquitectura Modular por Plugins
+## 1. Rol en el BackEnd
+
+En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Validación y Contratos)** sobre Bun:
+1. **Enrutamiento modular por dominio:** Agrupa endpoints (`/api/games`, `/api/teams`, `/api/players`, `/api/stats`, `/api/history`) como plugins desacoplados.
+2. **Validación e inferencia unificada con TypeBox (`t`):** Valida `params`, `query`, `body` y `response` en runtime mientras infiere automáticamente los tipos TypeScript sin duplicar interfaces.
+3. **Frontera limpia de capas:** Solo recibe requests, valida contratos, invoca `src/services/` y serializa respuestas JSON (sin lógica de negocio ni queries SQL).
+4. **Testing HTTP nativo:** Permite probar rutas reales con Web Standard `app.handle(new Request(...))` sin abrir puertos de red.
+
+---
+
+## 2. Arquitectura Modular por Plugins
 
 Elysia organiza cada dominio NBA como una instancia desacoplada registrada sobre la app principal (`createApp()` en `src/app.ts` desde Fase 1):
 
@@ -33,7 +43,7 @@ export const gamesRoutes = new Elysia({ prefix: '/api/games' })
 
 ---
 
-## 2. Validación e Inferencia con TypeBox (`t`)
+## 3. Validación e Inferencia con TypeBox (`t`)
 
 Elysia integra **TypeBox (`t`)** de forma nativa:
 - **Fuente única de verdad:** Un schema `t.Object(...)` valida en runtime y genera automáticamente los tipos TypeScript de `params`, `query`, `body` y `response`.
@@ -42,7 +52,7 @@ Elysia integra **TypeBox (`t`)** de forma nativa:
 
 ---
 
-## 3. Lifecycle Hooks y Manejo de Errores
+## 4. Lifecycle Hooks y Manejo de Errores
 
 | Hook Elysia | Uso en Promiedos NBA | Fase |
 |---|---|---|
@@ -52,7 +62,7 @@ Elysia integra **TypeBox (`t`)** de forma nativa:
 
 ---
 
-## 4. Testing HTTP sin Puertos (`app.handle`)
+## 5. Testing HTTP sin Puertos (`app.handle`)
 
 Al implementar `createApp()` en `src/app.ts` (Fase 1), Elysia permite testear rutas completas usando Web Standard `Request`/`Response`:
 ```typescript
@@ -62,6 +72,6 @@ expect(response.status).toBe(200);
 
 ---
 
-## 5. Integración Opcional con FrontEnd (Eden Treaty)
+## 6. Integración Opcional con FrontEnd (Eden Treaty)
 
 Elysia ofrece `@elysiajs/eden` para consumir endpoints con autocompletado end-to-end. En nuestra arquitectura bi-repositorio, el FrontEnd SvelteKit consume JSON vía `fetch` en `src/lib/services/` para mantener ambos repos desacoplados, pudiendo evaluarse Eden si se publica el tipo `App` en el futuro.
