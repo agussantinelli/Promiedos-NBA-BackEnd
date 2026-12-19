@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "start": "bun run dist/index.js",
     "test": "bun test",
-    "lint": "eslint \"{src}/**/*.ts\" --fix",
+    "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\"",
     "db:migrate": "bun run src/db/migrate.ts"
   },
@@ -23,7 +24,9 @@
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
