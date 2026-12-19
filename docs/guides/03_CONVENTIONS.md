@@ -1,6 +1,6 @@
 # 📏 Convenciones de Código y Buenas Prácticas — BackEnd
 
-> **Documento:** `docs/guides/03_CONVENTIONS.md` · **Skills:** [`code-quality`](../../.agent/skills/code-quality/SKILL.md), [`naming-conventions`](../../.agent/skills/naming-conventions/SKILL.md), [`node`](../../.agent/skills/node/SKILL.md), [`fastify`](../../.agent/skills/fastify/SKILL.md)
+> **Documento:** `docs/guides/03_CONVENTIONS.md` · **Skills:** [`code-quality`](../../.agent/skills/code-quality/SKILL.md), [`naming-conventions`](../../.agent/skills/naming-conventions/SKILL.md), [`bun`](../../.agent/skills/bun/SKILL.md), [`elysia`](../../.agent/skills/elysia/SKILL.md), [`kysely`](../../.agent/skills/kysely/SKILL.md)
 
 ---
 
@@ -23,17 +23,17 @@
 1. **Sin Comentarios en Código Productivo:** Escribir nombres de funciones, variables y tipos autoexplicativos en lugar de comentarios explicativos.
 2. **Sin Código Muerto:** Eliminar imports sin usar, funciones huérfanas y bloques comentados antes de commitear.
 3. **TypeScript Strict (`strict: true`):** Prohibido el uso de `any`; utilizar tipos explícitos, genéricos o `unknown` con type guards.
-4. **ESM Estricto (`NodeNext`):** Usar `import/export` y sufijo `.js` en imports locales relativos dentro de `src/` (ej.: `import * as schema from './schema.js'`).
+4. **ESM + Bun (`moduleResolution: "bundler"`):** Usar `import/export` limpios sin necesidad de extensión `.js` en imports relativos internos.
 5. **SOLID y Funciones Pequeñas:** Una función realiza una sola responsabilidad; extraer lógica repetida a helpers puros en `src/utils/`.
-6. **Formato Automático:** Respetar `.prettierrc` (`singleQuote: true`, `trailingComma: "all"`) ejecutando `pnpm format`.
+6. **Formato Automático:** Respetar `.prettierrc` (`singleQuote: true`, `trailingComma: "all"`) ejecutando `bun run format`.
 
 ---
 
-## 3. Reglas de Capas Fastify + Drizzle
+## 3. Reglas de Capas Elysia + Kysely
 
-- **Handlers en `src/routes/`:** Solo leen parámetros tipados, invocan un servicio y devuelven la respuesta HTTP (`return` o `reply.send()`, sin mezclarlos en el mismo handler).
-- **Servicios en `src/services/`:** Contienen queries Drizzle, cálculos de dominio NBA y manejo de caché. Nunca importan `FastifyRequest` ni `FastifyReply`.
-- **Logging:** Usar siempre `request.log` / `app.log` (Pino). Nunca `console.log`.
+- **Handlers en `src/routes/`:** Definen rutas y schemas TypeBox (`t`), invocan un servicio y retornan el resultado.
+- **Servicios en `src/services/`:** Contienen queries Kysely, cálculos de dominio NBA y manejo de caché. Nunca importan objetos HTTP de Elysia.
+- **Variables de entorno:** Bun carga `.env` automáticamente; leer desde `process.env` o `Bun.env`.
 
 ---
 

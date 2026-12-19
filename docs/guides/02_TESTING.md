@@ -8,11 +8,11 @@
 
 | Tipo de Prueba | Archivos Actuales | Casos Actuales | Estado |
 |---|---|---|---|
-| **Unit Tests** | `0` | `0` | Pendiente de instalar **Vitest** al inicio de **Fase 1** |
-| **Integration Tests** | `0` | `0` | Pendiente de refactor `buildApp()` + Vitest en **Fase 1** |
+| **Unit Tests** | `0` | `0` | Runner **`bun test`** integrado; primeros `.spec.ts` en **Fase 1** |
+| **Integration Tests** | `0` | `0` | Pendiente de refactor `createApp()` + `app.handle(new Request(...))` en **Fase 1** |
 | **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 4**) |
 
-> **Verificación estática disponible hoy (Fase 0):** `pnpm build` (`tsc --strict`) y `pnpm format`.
+> **Verificación disponible hoy (Fase 0):** `bun run typecheck` (`tsc --noEmit`), `bun run build` y `bun run format`.
 
 ---
 
@@ -21,15 +21,15 @@
 ```mermaid
 flowchart TB
     E2E["E2E (Playwright en FrontEnd)\nFlujos críticos usuario → UI → API → DB"]
-    INT["Integration (Vitest + fastify.inject + PostgreSQL Test)\nRutas reales, JSON Schema, Drizzle queries, códigos HTTP"]
-    UNIT["Unit (Vitest — Cobertura 1:1 obligatoria)\nsrc/services/*.spec.ts · src/utils/*.spec.ts · src/integrations/*.spec.ts"]
+    INT["Integration (bun test + app.handle(Request) + PostgreSQL Test)\nRutas reales, TypeBox, Kysely queries, códigos HTTP"]
+    UNIT["Unit (bun test — Cobertura 1:1 obligatoria)\nsrc/services/*.spec.ts · src/utils/*.spec.ts · src/integrations/*.spec.ts"]
 
     E2E --- INT --- UNIT
 ```
 
 ### Reglas de Cobertura
 - **Unit (1:1 obligatorio):** Cada archivo en `src/services/` y `src/utils/` exige su archivo hermano `<nombre>.spec.ts` en el mismo directorio (`test-enforcement`). Sin acceso a red ni DB real.
-- **Integration:** Cada dominio en `src/routes/` tiene su suite en `tests/integration/<dominio>.integration.spec.ts` ejecutando `app.inject()` contra una base PostgreSQL aislada (`DATABASE_URL_TEST`).
+- **Integration:** Cada dominio en `src/routes/` tiene su suite en `tests/integration/<dominio>.integration.spec.ts` ejecutando `app.handle(new Request(...))` contra una base PostgreSQL aislada (`DATABASE_URL_TEST`).
 
 ---
 
@@ -47,24 +47,20 @@ flowchart TB
 
 ---
 
-## 4. Comandos de Ejecución y Auditoría de Vulnerabilidades
+## 4. Comandos de Ejecución
 
-### Comandos actuales (Fase 0)
 ```bash
-# Validación de tipos TypeScript estricta
-pnpm build
+# Chequeo de tipos y build
+bun run typecheck
+bun run build
 
-# Auditoría de vulnerabilidades en dependencias
-pnpm audit
+# Ejecutar toda la suite de tests con Bun
+bun test
 
-# Auditoría enfocada solo a dependencias de producción
-pnpm audit --prod
-```
+# Ejecutar solo unitarios o solo integración
+bun test src/
+bun test tests/integration/
 
-### Comandos objetivo (a agregar en `package.json` al inicio de Fase 1)
-```bash
-pnpm test                # Ejecuta toda la suite Vitest
-pnpm test:unit           # Solo tests unitarios (src/**/*.spec.ts)
-pnpm test:integration    # Solo integración (tests/integration/**/*.spec.ts)
-pnpm test:coverage       # Genera reporte de cobertura V8
+# Cobertura
+bun test --coverage
 ```

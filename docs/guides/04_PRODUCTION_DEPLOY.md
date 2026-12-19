@@ -6,7 +6,7 @@
 
 ## 1. Arquitectura Productiva Objetivo
 
-- **BackEnd API:** Servicio Node.js 22+ en PaaS (Railway, Render o Fly.io) ejecutando `dist/index.js`.
+- **BackEnd API:** Servicio **Bun** (`oven/bun` imagen Docker o buildpack Bun) en PaaS (Railway, Render o Fly.io) ejecutando `dist/index.js`.
 - **Base de Datos:** PostgreSQL gestionado (Neon o Supabase) con SSL obligatorio (`sslmode=require`).
 - **Dominio y TLS:** HTTPS terminado por la plataforma cloud (ej.: `https://api.promiedos-nba.example.com`).
 
@@ -20,12 +20,12 @@
 3. Confirmar backups automáticos activos.
 
 ### Paso 2 — Configurar Servicio del BackEnd en Plataforma Cloud
-1. Conectar el repositorio `agussantinelli/Promiedos-NBA-BackEnd` (rama `main`).
+1. Conectar el repositorio `agussantinelli/Promiedos-NBA-BackEnd` (rama `main`) usando imagen `oven/bun`.
 2. Definir comandos de build y arranque:
-   - **Install command:** `pnpm install --frozen-lockfile`
-   - **Build command:** `pnpm build`
-   - **Pre-deploy / Release command:** `pnpm db:migrate`
-   - **Start command:** `pnpm start`
+   - **Install command:** `bun install --frozen-lockfile`
+   - **Build command:** `bun run build`
+   - **Pre-deploy / Release command:** `bun run db:migrate`
+   - **Start command:** `bun run start` (`bun run dist/index.js`)
 3. Configurar Health Check HTTP apuntando a `GET /health` (en Fase 4 evaluar `/health/ready`).
 
 ### Paso 3 — Configurar Variables de Entorno Productivas
@@ -53,4 +53,4 @@
 ## 3. Política de Rollback
 
 1. Nunca aplicar migraciones destructivas (`DROP TABLE`/`DROP COLUMN`) en el mismo release que deja de leer el campo; usar *expand-and-contract*.
-2. Ante regresión productiva, ejecutar rollback inmediato al deployment anterior desde la plataforma cloud y revisar logs Pino / Sentry siguiendo [`05_TROUBLESHOOTING_RUNBOOK.md`](./05_TROUBLESHOOTING_RUNBOOK.md).
+2. Ante regresión productiva, ejecutar rollback inmediato al deployment anterior desde la plataforma cloud y revisar logs siguiendo [`05_TROUBLESHOOTING_RUNBOOK.md`](./05_TROUBLESHOOTING_RUNBOOK.md).
