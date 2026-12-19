@@ -14,7 +14,21 @@ En `Promiedos-NBA-BackEnd`, **Kysely** cumple el rol de **capa de acceso a datos
 
 ---
 
-## 2. Configuración del Cliente (`src/db/index.ts`)
+## 2. Cuadro Comparativo: Kysely vs Drizzle ORM vs Prisma vs EF Core
+
+| Criterio | Kysely (Elegido) | Drizzle ORM | Prisma | EF Core (.NET) |
+|---|---|---|---|---|
+| **Ecosistema / Lenguaje** | TypeScript / JS (Bun / Node) | TypeScript / JS (Bun / Node) | TypeScript / JS (Node / Edge) | C# / .NET |
+| **Paradigma** | Query builder **SQL-first** puro, type-safe | ORM / Query builder **SQL-like** con schema en TS | ORM completo con **schema DSL** (`schema.prisma`) | ORM completo **Data Mapper / Unit of Work** (`DbContext` + LINQ) |
+| **Control SQL y Agregaciones NBA** | **Máximo:** `JOIN`s, CTEs, `GROUP BY`, `NULLIF`, `Stocks` naturales y 100% tipados | **Alto:** Muy bueno en SQL explícito, algo más rígido en subqueries complejas | **Medio/Bajo:** Excelente en CRUD y relaciones; incómodo en agregaciones analíticas complejas | **Alto con LINQ:** Traduce LINQ a SQL (con `FromSql` para SQL crudo complejo) |
+| **Codegen en Build** | **Cero** (interfaces TS puras en `src/db/schema.ts`) | **Cero** en runtime (opcional para `drizzle-kit`) | **Sí** (`prisma generate` obligatorio tras cada cambio) | **Opcional** (Compiled Models / `dotnet ef` en migraciones) |
+| **Migraciones** | **`Migrator` integrado** en código TS (`up`/`down`) | CLI externo `drizzle-kit` (genera `.sql`) | `prisma migrate` muy maduro y automático | **`dotnet ef migrations`** (`Up`/`Down` en C#, muy maduro) |
+| **Peso y Afinidad con Bun** | **Mínimo / Nativa** (JS puro sin binarios nativos) | **Mínimo / Nativa** | **Mayor** (query engine / driver adapters) | **No aplica** (requiere runtime .NET) |
+| **Mapeo `snake_case` ↔ `camelCase`** | **Automático** con `CamelCasePlugin` | Manual en definición de cada columna (`pgTable`) | Automático vía `@map` en `schema.prisma` | Convención configurable (`UseSnakeCaseNamingConvention`) |
+
+---
+
+## 3. Configuración del Cliente (`src/db/index.ts`)
 
 ```typescript
 import { CamelCasePlugin, Kysely } from 'kysely';
@@ -35,7 +49,7 @@ export const db = new Kysely<Database>({
 
 ---
 
-## 3. Modelado de Tipos (`src/db/schema.ts`)
+## 4. Modelado de Tipos (`src/db/schema.ts`)
 
 La interfaz `Database` declara cada tabla y expone tipos derivados con los helpers oficiales de Kysely:
 - `Generated<T>`: columnas autogeneradas o con valor `DEFAULT` (`id`, `createdAt`, `status`, stats en `0`).
@@ -45,16 +59,76 @@ La interfaz `Database` declara cada tabla y expone tipos derivados con los helpe
 
 ---
 
-## 4. Queries Analíticas NBA en Servicios
+## 5. Ejemplos de Código en Promiedos NBA
 
-Kysely brilla en consultas estadísticas complejas necesarias desde Fase 1 y Fase 2:
-- **Selects explícitos:** `.select(['id', 'firstName', 'lastName'])` evita traer columnas innecesarias.
-- **Agregaciones y Stocks:** Uso de `sql<number>\`...\`` tipado o `db.fn.sum` / `db.fn.avg` para calcular `PPG`, `APG`, `RPG`, `BPG`, `SPG` y `Stocks` (`steals + blocks`) directamente en PostgreSQL con protección `NULLIF(COUNT(*), 0)`.
-- **Transacciones e Idempotencia:** Para ingesta y seeds, usar `await db.transaction().execute(async (trx) => { ... })` junto con `.onConflict((oc) => oc.column(...).doUpdateSet(...))`.
+### Ejemplo 1 — Consulta con Filtro y Columnas Explícitas
+```typescript
+import { db } from '../db';
+import type { Conference, TeamRow } from '../db/schema';
+
+export async function getTeamsByConference(
+  conference: Conference,
+): Promise<Pick<TeamRow, 'id' | 'name' | 'abbreviation' | 'city'>[]> {
+  return db
+    .selectFrom('teams')
+    .select(['id', 'name', 'abbreviation', 'city'])
+    .where('conference', '=', conference)
+    .orderBy('name', 'asc')
+    .execute();
+}
+```
+
+### Ejemplo 2 — `JOIN` y Agregación Estadística (`PPG` y `Stocks`)
+```typescript
+import { sql } from 'kysely';
+import { db } from '../db';
+
+export async function getStocksLeaders(limit: number) {
+  return db
+    .selectFrom('playerStats as ps')
+    .innerJoin('players as p', 'p.id', 'ps.playerId')
+    .select([
+      'p.id as playerId',
+      'p.firstName',
+      'p.lastName',
+      sql<number>`round(avg(ps.points)::numeric, 1)::float`.as('ppg'),
+      sql<number>`round(avg(ps.steals + ps.blocks)::numeric, 1)::float`.as('stocksPerGame'),
+    ])
+    .groupBy(['p.id', 'p.firstName', 'p.lastName'])
+    .orderBy('stocksPerGame', 'desc')
+    .limit(limit)
+    .execute();
+}
+```
+
+### Ejemplo 3 — Transacción e `INSERT ... ON CONFLICT` Idempotente (Seeds / Ingesta)
+```typescript
+import { db } from '../db';
+import type { NewTeam } from '../db/schema';
+
+export async function upsertTeams(rows: NewTeam[]): Promise<void> {
+  await db.transaction().execute(async (trx) => {
+    for (const team of rows) {
+      await trx
+        .insertInto('teams')
+        .values(team)
+        .onConflict((oc) =>
+          oc.column('abbreviation').doUpdateSet({
+            name: team.name,
+            city: team.city,
+            conference: team.conference,
+            division: team.division,
+          }),
+        )
+        .execute();
+    }
+  });
+}
+```
 
 ---
 
-## 5. Migraciones Versionadas (`Migrator` + `FileMigrationProvider`)
+## 6. Migraciones Versionadas (`Migrator` + `FileMigrationProvider`)
 
 Las migraciones residen en `src/db/migrations/<NNN>_<nombre>.ts` (actualmente [`001_initial_schema.ts`](../../src/db/migrations/001_initial_schema.ts)) y se ejecutan con `bun run db:migrate` ([`src/db/migrate.ts`](../../src/db/migrate.ts)):
 - Importar `Migrator` y `FileMigrationProvider` desde `'kysely/migration'`.
@@ -63,7 +137,7 @@ Las migraciones residen en `src/db/migrations/<NNN>_<nombre>.ts` (actualmente [`
 
 ---
 
-## 6. Pool, SSL e Índices en Producción
+## 7. Pool, SSL e Índices en Producción
 
 - Configurar `ssl: 'require'` (o `?sslmode=require` en `DATABASE_URL`) y límites de pool (`max`, `idle_timeout`, `connect_timeout`) en Fase 4.
 - Agregar índices compuestos en Fase 1–2 sobre `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
