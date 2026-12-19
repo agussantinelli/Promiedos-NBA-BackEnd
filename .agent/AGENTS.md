@@ -13,7 +13,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 
 | Fase | Resumen | Estado |
 |---|---|---|
-| **Fase 0** | Fundación, scaffold Bun + Elysia + Kysely, schema inicial, `.agent/` y `docs/` | 🟡 En progreso |
+| **Fase 0** | Fundación, scaffold Bun + Elysia + Kysely, schema inicial, `.agent/` y `docs/` | ✅ Completada |
 | **Fase 1** | Core NBA (`teams`, `games`, `players`), migraciones/seeds y tests 1:1 con `bun test` | ⬜ Pendiente |
 | **Fase 2** | Estadísticas avanzadas, boxscores completos y archivo histórico | ⬜ Pendiente |
 | **Fase 3** | Ingesta externa resiliente, partidos en vivo y capa de caché | ⬜ Pendiente |
