@@ -1,48 +1,70 @@
-import { pgTable, serial, text, integer, real, timestamp } from 'drizzle-orm/pg-core';
+import type { Generated, Insertable, Selectable, Updateable } from 'kysely';
 
-// NBA Teams
-export const teams = pgTable('teams', {
-  id: serial('id').primaryKey(),
-  name: text('name').notNull(),
-  abbreviation: text('abbreviation').notNull().unique(),
-  city: text('city').notNull(),
-  conference: text('conference').notNull(), // 'East' | 'West'
-  division: text('division').notNull(),
-  createdAt: timestamp('created_at').defaultNow(),
-});
+export type Conference = 'East' | 'West';
+export type GameStatus = 'scheduled' | 'live' | 'final';
 
-// NBA Players
-export const players = pgTable('players', {
-  id: serial('id').primaryKey(),
-  firstName: text('first_name').notNull(),
-  lastName: text('last_name').notNull(),
-  teamId: integer('team_id').references(() => teams.id),
-  position: text('position'),
-  jerseyNumber: integer('jersey_number'),
-  createdAt: timestamp('created_at').defaultNow(),
-});
+export interface TeamsTable {
+  id: Generated<number>;
+  name: string;
+  abbreviation: string;
+  city: string;
+  conference: Conference;
+  division: string;
+  createdAt: Generated<Date>;
+}
 
-// NBA Games
-export const games = pgTable('games', {
-  id: serial('id').primaryKey(),
-  homeTeamId: integer('home_team_id').references(() => teams.id).notNull(),
-  awayTeamId: integer('away_team_id').references(() => teams.id).notNull(),
-  homeScore: integer('home_score'),
-  awayScore: integer('away_score'),
-  status: text('status').notNull().default('scheduled'), // 'scheduled' | 'live' | 'final'
-  scheduledAt: timestamp('scheduled_at').notNull(),
-  createdAt: timestamp('created_at').defaultNow(),
-});
+export interface PlayersTable {
+  id: Generated<number>;
+  firstName: string;
+  lastName: string;
+  teamId: number | null;
+  position: string | null;
+  jerseyNumber: number | null;
+  createdAt: Generated<Date>;
+}
 
-// Player Game Stats
-export const playerStats = pgTable('player_stats', {
-  id: serial('id').primaryKey(),
-  playerId: integer('player_id').references(() => players.id).notNull(),
-  gameId: integer('game_id').references(() => games.id).notNull(),
-  points: integer('points').default(0),
-  rebounds: integer('rebounds').default(0),
-  assists: integer('assists').default(0),
-  steals: integer('steals').default(0),
-  blocks: integer('blocks').default(0),
-  minutes: real('minutes').default(0),
-});
+export interface GamesTable {
+  id: Generated<number>;
+  homeTeamId: number;
+  awayTeamId: number;
+  homeScore: number | null;
+  awayScore: number | null;
+  status: Generated<GameStatus>;
+  scheduledAt: Date;
+  createdAt: Generated<Date>;
+}
+
+export interface PlayerStatsTable {
+  id: Generated<number>;
+  playerId: number;
+  gameId: number;
+  points: Generated<number>;
+  rebounds: Generated<number>;
+  assists: Generated<number>;
+  steals: Generated<number>;
+  blocks: Generated<number>;
+  minutes: Generated<number>;
+}
+
+export interface Database {
+  teams: TeamsTable;
+  players: PlayersTable;
+  games: GamesTable;
+  playerStats: PlayerStatsTable;
+}
+
+export type TeamRow = Selectable<TeamsTable>;
+export type NewTeam = Insertable<TeamsTable>;
+export type TeamUpdate = Updateable<TeamsTable>;
+
+export type PlayerRow = Selectable<PlayersTable>;
+export type NewPlayer = Insertable<PlayersTable>;
+export type PlayerUpdate = Updateable<PlayersTable>;
+
+export type GameRow = Selectable<GamesTable>;
+export type NewGame = Insertable<GamesTable>;
+export type GameUpdate = Updateable<GamesTable>;
+
+export type PlayerStatsRow = Selectable<PlayerStatsTable>;
+export type NewPlayerStats = Insertable<PlayerStatsTable>;
+export type PlayerStatsUpdate = Updateable<PlayerStatsTable>;
