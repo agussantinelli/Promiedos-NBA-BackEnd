@@ -4,13 +4,14 @@
 
 ---
 
-## 1. Rol de Bun en el BackEnd
+## 1. Rol en el BackEnd
 
-En `Promiedos-NBA-BackEnd`, **Bun** actúa de forma unificada como:
+En `Promiedos-NBA-BackEnd`, **Bun** actúa como la plataforma única de ejecución y tooling del servidor, reemplazando Node.js, `tsx`, `dotenv`, `pnpm` (en este repo) y un test runner externo:
 1. **Runtime JavaScript/TypeScript nativo:** Ejecuta `.ts` directamente sin transpiladores externos (`tsx` eliminado).
-2. **Gestor de paquetes:** `bun install` con lockfile binario/texto `bun.lock`.
+2. **Gestor de paquetes:** `bun install` con lockfile `bun.lock`.
 3. **Bundler productivo:** `bun build src/index.ts --outdir dist --target bun` (empaquetó 326 módulos en ~127ms en Fase 0).
 4. **Test runner integrado:** `bun test` (`bun:test`) para suites unitarias 1:1 y de integración sin instalar Vitest ni Jest.
+5. **Carga nativa de entorno:** Lee `.env` automáticamente al arranque, eliminando la dependencia `dotenv`.
 
 ---
 
