@@ -13,10 +13,10 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/API%20Live-Pre--Production%20(Fase%200)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Health Status"/>
+  <img src="https://img.shields.io/badge/API%20Live-Pre--Production%20(Fase%200%20%E2%9C%85)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Health Status"/>
   <img src="https://img.shields.io/badge/Health%20Endpoint-GET%20%2Fhealth-2ea44f?style=for-the-badge" alt="Health Endpoint"/>
-  <img src="https://img.shields.io/badge/Tests-0%20Unit%20%7C%200%20Int%20%7C%200%20E2E-lightgrey?style=for-the-badge&logo=bun&logoColor=black" alt="Testing Status"/>
-  <img src="https://img.shields.io/badge/CI%2FCD-Pendiente%20(Fase%200)-informational?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
+  <img src="https://img.shields.io/badge/Tests-5%20Unit%20%7C%200%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
+  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
 </div>
 
 <div align="center">
@@ -76,7 +76,7 @@
     <tr>
       <td><strong>Fase 0</strong></td>
       <td>Fundación, scaffold Bun + Elysia + Kysely, documentación y gobierno <code>.agent/</code></td>
-      <td>🟡 En progreso</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 1</strong></td>
@@ -247,7 +247,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fase 0):</strong> El repositorio cuenta con <code>bun test</code> integrado en el runtime y comenzará a poblar sus suites en <strong>Fase 1</strong>.</p>
+  <p><strong>Estado real actual (Cierre Fase 0):</strong> <code>bun test</code> operativo con validación inicial de entorno (<code>src/utils/env.spec.ts</code>); las suites de dominio e integración se suman en Fases 1–2.</p>
 </blockquote>
 
 <table>
@@ -262,7 +262,7 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>0</code> archivos / <code>0</code> tests</td>
+      <td><code>1</code> archivo / <code>5</code> tests</td>
       <td><code>bun test</code> (<code>.spec.ts</code> colocated)</td>
       <td><strong>Obligatorio 1:1</strong> para cada archivo en <code>src/services/</code> y <code>src/utils/</code> (<code>test-enforcement</code>).</td>
     </tr>
@@ -325,6 +325,9 @@ bun test
 │       ├── skill-generator/SKILL.md
 │       ├── test/SKILL.md
 │       └── test-enforcement/SKILL.md
+├── .github/
+│   └── workflows/
+│       └── ci.yml                          # CI base (typecheck, lint, test, build)
 ├── docs/
 │   ├── code/
 │   │   ├── 01_ARCHITECTURE.md              # Capas, árbol, encastre y ciclo de vida
@@ -352,12 +355,17 @@ bun test
 │   │   ├── index.ts                        # Conexión Kysely + PostgresJSDialect + CamelCasePlugin
 │   │   ├── migrate.ts                      # Runner Kysely Migrator
 │   │   └── schema.ts                       # Tipos Database, *Table, *Row, New*, *Update
+│   ├── utils/
+│   │   ├── env.ts                          # Validación estricta de variables de entorno
+│   │   └── env.spec.ts                     # Tests unitarios 1:1 de loadEnv
 │   └── index.ts                            # Punto de entrada Bun + Elysia + CORS + GET /health
 ├── .env                                    # Variables locales (ignorado por git)
+├── .env.example                            # Plantilla versionada de variables de entorno
 ├── .gitignore
 ├── .npmrc
 ├── .prettierrc
 ├── bun.lock                                # Lockfile de Bun
+├── eslint.config.mjs                       # Configuración ESLint + typescript-eslint
 ├── LICENSE                                 # Copyright All Rights Reserved
 ├── package.json
 ├── README.md
@@ -431,7 +439,7 @@ bun test
     <tr>
       <td><strong>Fase 0</strong></td>
       <td>Fundación, stack y gobierno técnico</td>
-      <td>🟡 En progreso</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-0--fundación-stack-y-gobierno-técnico" target="_blank">Ver Fase 0</a></td>
     </tr>
     <tr>
