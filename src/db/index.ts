@@ -1,6 +1,13 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
+import { CamelCasePlugin, Kysely } from 'kysely';
+import { PostgresJSDialect } from 'kysely-postgres-js';
 import postgres from 'postgres';
-import * as schema from './schema.js';
+import type { Database } from './schema';
 
-const client = postgres(process.env.DATABASE_URL!);
-export const db = drizzle(client, { schema });
+export const pgClient = postgres(process.env.DATABASE_URL!);
+
+export const db = new Kysely<Database>({
+  dialect: new PostgresJSDialect({
+    postgres: pgClient,
+  }),
+  plugins: [new CamelCasePlugin()],
+});
