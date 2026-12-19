@@ -1,0 +1,67 @@
+# 🦊 Elysia Framework — Promiedos NBA BackEnd
+
+> **Documento:** `docs/tech/03_ELYSIA.md` · **Versión:** `elysia ^1.4.33` + `@elysiajs/cors ^1.4.3` · **Skill:** [`.agent/skills/elysia/SKILL.md`](../../.agent/skills/elysia/SKILL.md)
+
+---
+
+## 1. Arquitectura Modular por Plugins
+
+Elysia organiza cada dominio NBA como una instancia desacoplada registrada sobre la app principal (`createApp()` en `src/app.ts` desde Fase 1):
+
+```typescript
+import { Elysia, t } from 'elysia';
+
+export const gamesRoutes = new Elysia({ prefix: '/api/games' })
+  .get('/today', async () => getTodayGames())
+  .get(
+    '/:id',
+    async ({ params, status }) => {
+      const game = await getGameById(params.id);
+      return game ?? status(404, { error: 'Game not found' });
+    },
+    {
+      params: t.Object({
+        id: t.Numeric({ minimum: 1 }),
+      }),
+    },
+  );
+```
+
+### Reglas de Frontera
+- `src/routes/` solo valida entrada/salida y delega a `src/services/`.
+- Prohibido importar `db` (Kysely) dentro de rutas; prohibido pasar el `Context` de Elysia hacia `src/services/`.
+
+---
+
+## 2. Validación e Inferencia con TypeBox (`t`)
+
+Elysia integra **TypeBox (`t`)** de forma nativa:
+- **Fuente única de verdad:** Un schema `t.Object(...)` valida en runtime y genera automáticamente los tipos TypeScript de `params`, `query`, `body` y `response`.
+- **Coerción numérica:** `t.Numeric()` convierte strings de URL (`/api/games/42`) a `number` validado.
+- **Documentación futura:** Permite activar `@elysiajs/openapi` en Fase 1/2 sin duplicar contratos.
+
+---
+
+## 3. Lifecycle Hooks y Manejo de Errores
+
+| Hook Elysia | Uso en Promiedos NBA | Fase |
+|---|---|---|
+| `.use(cors(...))` | Lista blanca de orígenes desde `CORS_ORIGIN` (`src/index.ts`). | Fase 0 ✅ |
+| `.onError(...)` | Mapeo centralizado de errores de dominio (`400`, `404`, `422`, `500`) y reporte a Sentry. | Fase 1 / 4 |
+| `.onAfterHandle(...)` | Inyección de cabeceras OWASP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`). | Fase 4 |
+
+---
+
+## 4. Testing HTTP sin Puertos (`app.handle`)
+
+Al implementar `createApp()` en `src/app.ts` (Fase 1), Elysia permite testear rutas completas usando Web Standard `Request`/`Response`:
+```typescript
+const response = await app.handle(new Request('http://localhost/health'));
+expect(response.status).toBe(200);
+```
+
+---
+
+## 5. Integración Opcional con FrontEnd (Eden Treaty)
+
+Elysia ofrece `@elysiajs/eden` para consumir endpoints con autocompletado end-to-end. En nuestra arquitectura bi-repositorio, el FrontEnd SvelteKit consume JSON vía `fetch` en `src/lib/services/` para mantener ambos repos desacoplados, pudiendo evaluarse Eden si se publica el tipo `App` en el futuro.
