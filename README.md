@@ -36,6 +36,19 @@
 
 <hr/>
 
+<blockquote>
+  <p>
+    <strong>📌 Documentos Estratégicos del Ecosistema:</strong> Tanto la visión y alcance del proyecto
+    (<a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/MANIFEST.md" target="_blank"><strong><code>MANIFEST.md</code></strong></a>)
+    como el plan maestro unificado
+    (<a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md" target="_blank"><strong><code>ROADMAP.md</code></strong></a>)
+    se ubican exclusivamente en <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd" target="_blank"><code>Promiedos-NBA-FrontEnd</code></a>
+    <em>(local: <code>../Promiedos-NBA-FrontEnd/</code>)</em> e involucran ambos repositorios.
+  </p>
+</blockquote>
+
+<hr/>
+
 <h2>🎯 Objetivo, Propuesta de Valor y Etapas</h2>
 
 <p>
@@ -94,7 +107,7 @@
 </table>
 
 <p>
-  👉 Ver detalle completo en <a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a> y checklist ejecutable de ambos repos en
+  👉 Ver detalle completo en <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/MANIFEST.md" target="_blank"><strong><code>Promiedos-NBA-FrontEnd/MANIFEST.md</code></strong></a> y checklist ejecutable de ambos repos en
   <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md" target="_blank"><strong><code>Promiedos-NBA-FrontEnd/ROADMAP.md</code></strong></a>.
 </p>
 
@@ -355,7 +368,6 @@ pnpm lint
 ├── .prettierrc
 ├── drizzle.config.ts                       # Configuración de Drizzle Kit
 ├── LICENSE                                 # Copyright All Rights Reserved
-├── MANIFEST.md                             # Visión, alcance y DoD (centralizado)
 ├── package.json
 ├── pnpm-lock.yaml
 ├── README.md
@@ -368,7 +380,7 @@ pnpm lint
 
 <h3>Documentos Estratégicos</h3>
 <ul>
-  <li><a href="./MANIFEST.md"><strong><code>MANIFEST.md</code></strong></a> — Visión, problema, propuesta de valor, alcance (In/Out of Scope) y Definition of Done (para ambos repos).</li>
+  <li><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/MANIFEST.md" target="_blank"><strong><code>MANIFEST.md</code></strong></a> <em>(ubicado en <code>Promiedos-NBA-FrontEnd</code>)</em> — Visión, problema, propuesta de valor, alcance (In/Out of Scope) y Definition of Done (para ambos repos).</li>
   <li><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md" target="_blank"><strong><code>ROADMAP.md</code></strong></a> <em>(ubicado en <code>Promiedos-NBA-FrontEnd</code>)</em> — Plan maestro ejecutable por fases para ambos repos y contexto rápido para nuevas sesiones.</li>
 </ul>
 
