@@ -27,7 +27,7 @@ Es **OBLIGATORIO** respetar las skills aplicables del catálogo completo ([`glob
 
 ## 🛡️ Flujo de Implementación
 
-1. Verificar alcance y fase en `MANIFEST.md` y en `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
+1. Verificar alcance y fase en `../Promiedos-NBA-FrontEnd/MANIFEST.md` y `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
 2. Definir/actualizar el schema en `src/db/schema.ts` y migrar (`pnpm db:generate` → `pnpm db:migrate`).
 3. Implementar lógica en `src/services/` junto con su test unitario 1:1 (`.spec.ts`).
 4. Exponer el endpoint en `src/routes/<dominio>/` con JSON Schema y cubrirlo con test de integración.

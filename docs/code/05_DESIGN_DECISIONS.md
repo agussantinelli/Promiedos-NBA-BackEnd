@@ -38,7 +38,7 @@
 
 - **Estado:** ✅ Aceptado (Implementado en Fase 0)
 - **Contexto:** El proyecto se compone de dos repositorios independientes (`Promiedos-NBA-BackEnd` y `Promiedos-NBA-FrontEnd`). Duplicar `MANIFEST.md` o `ROADMAP.md` en ambos generaría desincronización inevitable.
-- **Decisión:** Mantener una única copia de cada documento estratégico cubriendo ambos repositorios: `MANIFEST.md` en `Promiedos-NBA-BackEnd` y `ROADMAP.md` exclusivamente en `Promiedos-NBA-FrontEnd`, enlazados mutuamente desde `README.md`, `.agent/AGENTS.md` y `readme-auto-sync`.
+- **Decisión:** Mantener una única copia de `MANIFEST.md` y `ROADMAP.md` cubriendo ambos repositorios exclusivamente en `Promiedos-NBA-FrontEnd`, enlazados desde `README.md`, `.agent/AGENTS.md` y `readme-auto-sync` de `Promiedos-NBA-BackEnd`.
 - **Consecuencias:** Una sola fuente de verdad estratégica y de fases para humanos y agentes IA, mientras cada repo conserva su propio `README.md`, `.agent/` y `docs/` técnicos.
 - **Cómo revertir / extender:** Si en el futuro ambos repos se consolidan en un monorepo (ej. pnpm workspaces), `MANIFEST.md` y `ROADMAP.md` subirían a la raíz del monorepo sin cambiar su contenido.
 

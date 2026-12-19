@@ -1,7 +1,7 @@
 # 🤖 Promiedos-NBA BackEnd — Guía Maestra Operativa (AGENTS.md)
 
 > **Punto de entrada obligatorio para agentes IA y desarrolladores.**
-> Antes de modificar código o arquitectura, leé este documento junto con [`MANIFEST.md`](../MANIFEST.md), [`ROADMAP.md`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md) *(ubicado en `../Promiedos-NBA-FrontEnd/ROADMAP.md`)* y las skills específicas de tu tarea.
+> Antes de modificar código o arquitectura, leé este documento junto con [`MANIFEST.md`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/MANIFEST.md) y [`ROADMAP.md`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md) *(ambos ubicados en `../Promiedos-NBA-FrontEnd/`)* y las skills específicas de tu tarea.
 
 ---
 
@@ -9,7 +9,7 @@
 
 **Promiedos-NBA BackEnd** es la API REST del ecosistema **Promiedos NBA** (repo hermano: [`Promiedos-NBA-FrontEnd`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd)). Centraliza los resultados de la NBA, boxscores, estadísticas avanzadas (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`), datos históricos y fichas de franquicias en español, sobre una base preparada para escalar a múltiples ligas de baloncesto.
 
-Este repositorio aloja `MANIFEST.md` para ambos repositorios, mientras que el plan maestro `ROADMAP.md` se ubica exclusivamente en `Promiedos-NBA-FrontEnd` e involucra ambos repos.
+Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican exclusivamente en `Promiedos-NBA-FrontEnd` e involucran ambos repositorios.
 
 | Fase | Resumen | Estado |
 |---|---|---|
@@ -57,7 +57,6 @@ Promiedos-NBA-BackEnd/
 │   │   └── schema.ts             # Esquema relacional único (teams, players, games, player_stats)
 │   └── index.ts                  # Entrypoint Fastify v5 + CORS + GET /health
 ├── drizzle.config.ts             # Configuración de Drizzle Kit (dialect postgresql, out ./drizzle)
-├── MANIFEST.md                   # Documento rector centralizado (ambos repos)
 ├── package.json
 └── tsconfig.json
 ```
@@ -105,7 +104,7 @@ Promiedos-NBA-BackEnd/
    - Política estricta **Sin Comentarios** en código de producción (nombres autoexplicativos), prohibido `any`, prohibido código muerto y cumplimiento de SOLID/DRY.
    - `snake_case` obligatorio en tablas y columnas SQL; `camelCase` en TypeScript; `kebab-case` en nombres de archivo.
 5. **Sincronización Documental (`readme-auto-sync`):**
-   - Todo cambio estructural, de schema, endpoints, comandos o fase debe actualizar `README.md`, `MANIFEST.md`, `.agent/AGENTS.md` y coordinar los checkboxes correspondientes en `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
+   - Todo cambio estructural, de schema, endpoints, comandos o fase debe actualizar `README.md`, `.agent/AGENTS.md` y coordinar las actualizaciones correspondientes en `../Promiedos-NBA-FrontEnd/MANIFEST.md` y `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
 6. **Prohibición del Navegador (`no-browser`):**
    - Está terminantemente prohibido invocar el subagente de navegador bajo cualquier circunstancia.
 

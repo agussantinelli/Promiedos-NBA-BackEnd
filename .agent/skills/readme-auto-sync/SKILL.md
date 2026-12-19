@@ -28,6 +28,6 @@ Directrices obligatorias para evitar deriva documental entre el código real y l
    - **CUÁNDO:** Al agregar scripts en `package.json` o sumar/eliminar suites de tests.
    - **QUÉ HACER:** Actualizar la tabla de comandos y los **conteos reales exactos** (Unit / Integration / E2E) en `README.md`, `docs/guides/02_TESTING.md` y en el bloque de contexto rápido de `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
 
-5. **Avance de Fases y Alcance (`../Promiedos-NBA-FrontEnd/ROADMAP.md` y `MANIFEST.md`):**
+5. **Avance de Fases y Alcance (`../Promiedos-NBA-FrontEnd/ROADMAP.md` y `../Promiedos-NBA-FrontEnd/MANIFEST.md`):**
    - **CUÁNDO:** Al completar cualquier ítem del checklist de una fase, cerrar una fase o tomar una decisión que cambie alcance/arquitectura.
-   - **QUÉ HACER:** Marcar `- [x]` en `../Promiedos-NBA-FrontEnd/ROADMAP.md` (único roadmap del proyecto para ambos repos), refrescar su bloque *Contexto Rápido para Nuevas Sesiones*, actualizar la tabla resumen del Roadmap en `README.md`, y si cambió el alcance o la arquitectura base, actualizar `MANIFEST.md` y registrar el ADR en `docs/code/05_DESIGN_DECISIONS.md`.
+   - **QUÉ HACER:** Marcar `- [x]` en `../Promiedos-NBA-FrontEnd/ROADMAP.md` (único roadmap del proyecto para ambos repos), refrescar su bloque *Contexto Rápido para Nuevas Sesiones*, actualizar la tabla resumen del Roadmap en `README.md`, y si cambió el alcance o la arquitectura base, actualizar `../Promiedos-NBA-FrontEnd/MANIFEST.md` y registrar el ADR en `docs/code/05_DESIGN_DECISIONS.md`.
