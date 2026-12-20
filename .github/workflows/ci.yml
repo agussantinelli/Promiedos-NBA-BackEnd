@@ -9,6 +9,20 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: ci_runner
+          POSTGRES_DB: ci_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_runner -d ci_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -17,5 +31,14 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run lint
-      - run: bun test
+      - name: Run unit tests (without DB)
+        run: bun test src/
+      - name: Migrate, seed and run integration tests
+        env:
+          DATABASE_URL: postgresql://ci_runner@localhost:5432/ci_test_db
+          NODE_ENV: test
+        run: |
+          bun run db:migrate
+          bun run db:seed
+          bun test tests/integration/
       - run: bun run build
