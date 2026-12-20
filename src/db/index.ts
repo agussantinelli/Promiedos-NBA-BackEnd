@@ -1,9 +1,12 @@
 import { CamelCasePlugin, Kysely } from 'kysely';
 import { PostgresJSDialect } from 'kysely-postgres-js';
 import postgres from 'postgres';
+import { loadEnv } from '../utils/env';
 import type { Database } from './schema';
 
-export const pgClient = postgres(process.env.DATABASE_URL!);
+const env = loadEnv();
+
+export const pgClient = postgres(env.databaseUrl);
 
 export const db = new Kysely<Database>({
   dialect: new PostgresJSDialect({
