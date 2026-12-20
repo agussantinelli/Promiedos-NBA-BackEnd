@@ -45,7 +45,7 @@ export const db = new Kysely<Database>({
 ```
 
 - **`PostgresJSDialect`:** Conecta Kysely sobre el driver rápido `postgres-js`.
-- **`CamelCasePlugin`:** Traduce automáticamente identificadores `camelCase` en TypeScript (`firstName`, `homeTeamId`, `playerStats`) a `snake_case` en PostgreSQL (`first_name`, `home_team_id`, `player_stats`).
+- **`CamelCasePlugin` (y detalle JSONB):** Traduce identificadores `camelCase` en TS a `snake_case` en PostgreSQL. Como transforma resultados de forma global, si una columna `jsonb` almacena claves literales que no deben mutar, hay que tenerlo en cuenta al diseñar ese payload.
 
 ---
 
@@ -59,9 +59,9 @@ La interfaz `Database` declara cada tabla y expone tipos derivados con los helpe
 
 ---
 
-## 5. Ejemplos de Código en Promiedos NBA
+## 5. Buenas Prácticas y Ejemplos de Código en Promiedos NBA
 
-### Ejemplo 1 — Consulta con Filtro y Columnas Explícitas
+### Ejemplo 1 — Consulta Explícita (`executeTakeFirst` sin `SELECT *`)
 ```typescript
 import { db } from '../db';
 import type { Conference, TeamRow } from '../db/schema';
@@ -78,7 +78,33 @@ export async function getTeamsByConference(
 }
 ```
 
-### Ejemplo 2 — `JOIN` y Agregación Estadística (`PPG` y `Stocks`)
+### Ejemplo 2 — Anidación en 1 Round-Trip (`jsonArrayFrom` de `kysely/helpers/postgres`)
+Evita queries N+1 al traer un equipo con su plantel o un partido con su boxscore en una sola consulta PostgreSQL (`json_agg` + `coalesce`):
+```typescript
+import { jsonArrayFrom } from 'kysely/helpers/postgres';
+import { db } from '../db';
+
+export async function getTeamWithRoster(teamId: number) {
+  return db
+    .selectFrom('teams')
+    .select((eb) => [
+      'teams.id',
+      'teams.name',
+      'teams.abbreviation',
+      jsonArrayFrom(
+        eb
+          .selectFrom('players')
+          .select(['players.id', 'players.firstName', 'players.lastName', 'players.position'])
+          .whereRef('players.teamId', '=', 'teams.id')
+          .orderBy('players.lastName', 'asc'),
+      ).as('roster'),
+    ])
+    .where('teams.id', '=', teamId)
+    .executeTakeFirst();
+}
+```
+
+### Ejemplo 3 — `JOIN` y Agregación Estadística (`PPG` y `Stocks`)
 ```typescript
 import { sql } from 'kysely';
 import { db } from '../db';
@@ -101,7 +127,8 @@ export async function getStocksLeaders(limit: number) {
 }
 ```
 
-### Ejemplo 3 — Transacción e `INSERT ... ON CONFLICT` Idempotente (Seeds / Ingesta)
+### Ejemplo 4 — Transacción (`trx`) e `INSERT ... ON CONFLICT` Idempotente
+Dentro de `db.transaction().execute(async (trx) => ...)`, usar **siempre `trx`** (nunca `db` global) para garantizar atomicidad y rollback automático ante excepciones:
 ```typescript
 import { db } from '../db';
 import type { NewTeam } from '../db/schema';
@@ -132,12 +159,13 @@ export async function upsertTeams(rows: NewTeam[]): Promise<void> {
 
 Las migraciones residen en `src/db/migrations/<NNN>_<nombre>.ts` (actualmente [`001_initial_schema.ts`](../../src/db/migrations/001_initial_schema.ts)) y se ejecutan con `bun run db:migrate` ([`src/db/migrate.ts`](../../src/db/migrate.ts)):
 - Importar `Migrator` y `FileMigrationProvider` desde `'kysely/migration'`.
-- Cada migración exporta `up(db)` y `down(db)` usando `db.schema` (DDL tipado).
+- Cada migración exporta `up(db)` y `down(db)` usando `db.schema` (DDL transaccional en PostgreSQL).
 - Al cerrar la ejecución, `migrate.ts` cierra el pool con `await pgClient.end()`.
+- **Nota de producción (PgBouncer / Poolers):** Ejecutar `db:migrate` siempre contra la URL de conexión **directa** a PostgreSQL (puerto `5432`), no a través de un pooler en modo *transaction pooling*, para no interferir con el `pg_advisory_lock` de Kysely.
 
 ---
 
 ## 7. Pool, SSL e Índices en Producción
 
-- Configurar `ssl: 'require'` (o `?sslmode=require` en `DATABASE_URL`) y límites de pool (`max`, `idle_timeout`, `connect_timeout`) en Fase 4.
-- Agregar índices compuestos en Fase 1–2 sobre `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
+- Configurar `ssl: 'require'` (o `?sslmode=require` en `DATABASE_URL`) y límites de pool (`max`, `idle_timeout`, `connect_timeout`) en Fase 8–9.
+- Agregar índices compuestos en Fase 1–4 sobre `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
