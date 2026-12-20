@@ -4,13 +4,25 @@ import postgres from 'postgres';
 import { loadEnv } from '../utils/env';
 import type { Database } from './schema';
 
-const env = loadEnv();
+let cachedPgClient: ReturnType<typeof postgres> | undefined;
+let cachedDb: Kysely<Database> | undefined;
 
-export const pgClient = postgres(env.databaseUrl);
+export function getPgClient() {
+  if (!cachedPgClient) {
+    const env = loadEnv();
+    cachedPgClient = postgres(env.databaseUrl);
+  }
+  return cachedPgClient;
+}
 
-export const db = new Kysely<Database>({
-  dialect: new PostgresJSDialect({
-    postgres: pgClient,
-  }),
-  plugins: [new CamelCasePlugin()],
-});
+export function getDb(): Kysely<Database> {
+  if (!cachedDb) {
+    cachedDb = new Kysely<Database>({
+      dialect: new PostgresJSDialect({
+        postgres: getPgClient(),
+      }),
+      plugins: [new CamelCasePlugin()],
+    });
+  }
+  return cachedDb;
+}

@@ -1,11 +1,11 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { FileMigrationProvider, Migrator } from 'kysely/migration';
-import { db, pgClient } from './index';
+import { getDb, getPgClient } from './index';
 
 async function runMigrations(): Promise<void> {
   const migrator = new Migrator({
-    db,
+    db: getDb(),
     provider: new FileMigrationProvider({
       fs,
       path,
@@ -23,7 +23,7 @@ async function runMigrations(): Promise<void> {
     }
   }
 
-  await pgClient.end();
+  await getPgClient().end();
 
   if (error) {
     console.error(error);

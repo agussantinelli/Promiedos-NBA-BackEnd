@@ -1,8 +1,8 @@
-import { db, pgClient } from './index';
+import { getDb, getPgClient } from './index';
 import { NBA_FRANCHISES } from './teams-data';
 
 async function runSeed(): Promise<void> {
-  await db.transaction().execute(async (trx) => {
+  await getDb().transaction().execute(async (trx) => {
     const league = await trx
       .insertInto('leagues')
       .values({
@@ -161,7 +161,7 @@ async function runSeed(): Promise<void> {
   });
 
   console.log('Seed completed: NBA league, active season, 30 franchises and sample data');
-  await pgClient.end();
+  await getPgClient().end();
 }
 
 await runSeed();
