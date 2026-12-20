@@ -4,15 +4,15 @@
 
 ---
 
-## 1. Estado Real Actual (Cierre Fase 2)
+## 1. Estado Real Actual (Fase 3 completada)
 
 | Tipo de Prueba | Archivos Actuales | Casos Actuales | Estado |
 |---|---|---|---|
-| **Unit Tests** | `6` | `22` | `bun test src/` en verde (`env`, `errors`, `nba-date`, `team`, `game`, `player`) |
+| **Unit Tests** | `11` | `50` | `bun test src/` en verde (`repositories`, `services`, `utils` en subcarpetas `tests/`) |
 | **Integration Tests** | `4` | `16` | `bun test tests/integration/` en verde (`health`, `teams`, `games`, `players`) |
 | **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 9**) |
 
-> **Verificación disponible hoy (Fase 0):** `bun run typecheck` (`tsc --noEmit`), `bun run build` y `bun run format`.
+> **Verificación disponible hoy:** `bun run typecheck` (`tsc --noEmit`), `bun run lint`, `bun run build` y `bun run format`.
 
 ---
 
@@ -20,9 +20,9 @@
 
 ```mermaid
 flowchart TB
-    E2E["E2E (Playwright en FrontEnd)\nFlujos críticos usuario → UI → API → DB"]
+    E2E["E2E (Playwright en FrontEnd — Fase 9)\nFlujos críticos usuario → UI → API → DB"]
     INT["Integration (bun test + app.handle(Request) + PostgreSQL Test)\nRutas reales, TypeBox, Kysely queries, códigos HTTP"]
-    UNIT["Unit (bun test — Cobertura 1:1 obligatoria)\nsrc/services/*.spec.ts · src/utils/*.spec.ts · src/integrations/*.spec.ts"]
+    UNIT["Unit (bun test — Cobertura 1:1 en subcarpetas tests/)\nsrc/repositories/tests/*.spec.ts · src/services/tests/*.spec.ts · src/utils/tests/*.spec.ts"]
 
     E2E --- INT --- UNIT
 ```
