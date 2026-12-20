@@ -44,26 +44,26 @@
 ### 3.2 Partidos y Resultados (`src/routes/games/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/games/today` | — | ⬜ Fase 1 | Partidos programados, en juego o finalizados de la jornada NBA actual. |
-| `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ⬜ Fase 1 | Partidos de una fecha específica. |
-| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ⬜ Fase 1 / 2 | Detalle completo del partido, parciales por cuarto, boxscore y líderes. |
-| `GET` | `/api/games/live` | — | ⬜ Fase 3 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
+| `GET` | `/api/games/today` | — | ✅ Fase 2 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`). |
+| `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 | Partidos de una fecha específica. |
+| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 4 (boxscore) | Detalle del partido, parciales por cuarto y equipos. |
+| `GET` | `/api/games/live` | — | ⬜ Fase 6 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
 ### 3.3 Equipos / Franquicias (`src/routes/teams/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/teams` | `?conference=East\|West&division=...` | ⬜ Fase 1 | Listado de las 30 franquicias NBA. |
-| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ⬜ Fase 1 / 2 | Ficha de franquicia: ciudad, conferencia, división, estadio, campeonatos e idiosincrasia. |
+| `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 | Listado de las 30 franquicias NBA. |
+| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), logo y campeonatos. |
 | `GET` | `/api/teams/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 4 | Estadísticas agregadas y récord del equipo en la temporada. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ⬜ Fase 5 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ⬜ Fase 1 | Listado paginado y filtrable de jugadores. |
-| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ⬜ Fase 1 | Ficha biográfica y equipo actual del jugador. |
-| `GET` | `/api/players/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 2 | Promedios y totales por temporada (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `MPG`). |
-| `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks&season=...&limit=20` | ⬜ Fase 2 | Ranking de líderes estadísticos de la temporada por métrica. |
+| `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ✅ Fase 2 | Listado paginado y filtrable de jugadores (`{ items, pagination }`). |
+| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 | Ficha biográfica (`photoUrl`, dorsal, posición) y equipo actual del jugador. |
+| `GET` | `/api/players/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 4 | Promedios y totales por temporada (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `MPG`). |
+| `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks&season=...&limit=20` | ⬜ Fase 4 | Ranking de líderes estadísticos de la temporada por métrica. |
 
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
