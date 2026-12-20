@@ -14,11 +14,11 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | Fase | Resumen | Estado |
 |---|---|---|
 | **Fase 0** | Fundación, scaffold Bun + Elysia + Kysely, schema inicial, `.agent/` y `docs/` | ✅ Completada |
-| **Fase 1** | Core NBA (`teams`, `games`, `players`), migraciones/seeds y tests 1:1 con `bun test` | ⬜ Pendiente |
-| **Fase 2** | Estadísticas avanzadas, boxscores completos y archivo histórico | ⬜ Pendiente |
-| **Fase 3** | Ingesta externa resiliente, partidos en vivo y capa de caché | ⬜ Pendiente |
-| **Fase 4** | Hardening OWASP, observabilidad, E2E y despliegue productivo | ⬜ Pendiente |
-| **Fase 5** | Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League) | ⬜ Pendiente |
+| **Fase 1** | Base de datos PostgreSQL, migraciones `001` + `002` y `seed.ts` NBA | ✅ Completada |
+| **Fase 2** | Core NBA (`teams`, `games`, `players`, `standings`), repositorios y `bun test` | ✅ Completada |
+| **Fase 3** | Integración con FrontEnd (`/` + `/standings` + `/teams` + `/games/[id]`) | ✅ Completada |
+| **Fase 4** | Estadísticas avanzadas (`Stocks`), boxscores completos y `broadcasters` | ⬜ Pendiente |
+| **Fase 5** | Archivo histórico (NBA/ABA, HoF, Dato del día) y coordenadas para mapa | ⬜ Pendiente |
 
 ---
 
@@ -74,7 +74,7 @@ Promiedos-NBA-BackEnd/
 - `bun run start` — Arranca el build productivo (`bun run dist/index.js`).
 - `bun run test` — Ejecuta la suite de tests con `bun test`.
 - `bun run format` — Formatea `src/**/*.ts` con Prettier.
-- `bun run lint` — Ejecuta ESLint sobre `src/**/*.ts` *(pendiente instalar ESLint en cierre de Fase 0)*.
+- `bun run lint` — Ejecuta ESLint sobre `src/**/*.ts`.
 - `bun run db:migrate` — Ejecuta migraciones pendientes en PostgreSQL con Kysely `Migrator`.
 
 ### Variables de Entorno (`.env` — cargado automáticamente por Bun)
