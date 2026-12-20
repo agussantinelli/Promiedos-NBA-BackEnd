@@ -1,6 +1,6 @@
 # 🔄 Ingesta de Datos Externos NBA, Resiliencia y Caché
 
-> **Documento:** `docs/tech/05_DATA_INGESTION_AND_CACHE.md` · **Fase de implementación:** Fase 3 (Diseño arquitectónico base definido desde Fase 0)
+> **Documento:** `docs/tech/05_DATA_INGESTION_AND_CACHE.md` · **Contrato:** `src/integrations/nba-provider.ts` (Fase 4) · **Implementación:** Fase 5+
 
 ---
 
@@ -23,7 +23,20 @@ flowchart LR
 
 ---
 
-## 2. Patrones de Resiliencia para `src/integrations/`
+## 2. Investigación y Selección de Proveedores en Tiempo Real (Fase 4)
+
+| Proveedor | Costo / Límites | Tiempo Real (`live`, `clock`, boxscore) | Cobertura Standings / Broadcasters / Noticias | Rol Elegido en `NbaDataProvider` |
+|---|---|---|---|---|
+| **`cdn.nba.com` (feeds oficiales JSON)** | Gratis (CDN público sin API key) | Sí, tiempo real (`todaysScoreboard_00.json`, `boxscore_{id}.json`) | Incluye estado en vivo, parciales y broadcasters oficiales; requiere caché en servidor para evitar bloqueos de IP | **Fuente primaria en vivo** (marcadores, reloj, boxscores, broadcasters) detrás de `CacheStore` + PostgreSQL |
+| **`balldontlie` (REST API)** | Gratis (`5 req/min`, API key) · Pagos para live/stats avanzadas | Solo en planes pagos | Excelente historial, equipos, jugadores y OpenAPI estable | **Fuente secundaria / histórica y fallback** |
+| **`API-NBA` (API-Sports / RapidAPI)** | Gratis (`100 req/día`) | Restringido/retrasado en plan gratuito | Multi-liga (útil para Fase 11) + standings | **Candidato multi-liga** (Fase 11) |
+| **ESPN / Feeds RSS NBA** | Gratis (feeds públicos) | Titulares y crónicas en minutos | Ideal para noticias en tiempo real (`/api/news`) | **Fuente de noticias** para Fase 5/8 |
+
+> **Decisión (ADR-07):** Arquitectura híbrida detrás de [`src/integrations/nba-provider.ts`](../../src/integrations/nba-provider.ts), usando `cdn.nba.com` como fuente primaria en vivo (siempre cacheada en BackEnd) + `balldontlie` como respaldo histórico + feeds RSS para noticias.
+
+---
+
+## 3. Patrones de Resiliencia para `src/integrations/`
 
 Todo cliente externo que se implemente en Fase 3 deberá cumplir:
 - **Adaptador Desacoplado:** Interfaz de dominio (`NbaDataProvider`) independiente del proveedor concreto (permite cambiar de API externa sin tocar `src/services/` ni `src/db/`).
