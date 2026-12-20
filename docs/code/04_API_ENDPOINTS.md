@@ -54,7 +54,8 @@
 |---|---|---|---|---|
 | `GET` | `/api/teams` | `?conference=East\|West&division=...` | ⬜ Fase 1 | Listado de las 30 franquicias NBA. |
 | `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ⬜ Fase 1 / 2 | Ficha de franquicia: ciudad, conferencia, división, estadio, campeonatos e idiosincrasia. |
-| `GET` | `/api/teams/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 2 | Estadísticas agregadas y récord del equipo en la temporada. |
+| `GET` | `/api/teams/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 4 | Estadísticas agregadas y récord del equipo en la temporada. |
+| `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ⬜ Fase 5 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -67,10 +68,11 @@
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/history/mvps` | `?from=...&to=...` | ⬜ Fase 2 | Ganadores históricos del premio MVP por temporada. |
-| `GET` | `/api/history/champions` | `?from=...&to=...` | ⬜ Fase 2 | Campeones históricos de la NBA y resultados de Finales. |
-| `GET` | `/api/history/hall-of-fame` | `?year=...` | ⬜ Fase 2 | Miembros ingresados al Naismith Basketball Hall of Fame. |
-| `GET` | `/api/history/all-star` | `?season=...` | ⬜ Fase 2 | Participaciones y MVPs del All-Star Game. |
+| `GET` | `/api/history/mvps` | `?from=...&to=...` | ⬜ Fase 5 | Ganadores históricos del premio MVP por temporada. |
+| `GET` | `/api/history/champions` | `?league=all\|nba\|aba&from=...&to=...` | ⬜ Fase 5 | Historial completo de títulos **NBA y ABA**, resultados de Finales y quintetos campeones. |
+| `GET` | `/api/history/hall-of-fame` | `?year=...&teamId=...` | ⬜ Fase 5 | Miembros ingresados al Naismith Basketball Hall of Fame. |
+| `GET` | `/api/history/all-star` | `?season=...` | ⬜ Fase 5 | Participaciones y MVPs del All-Star Game. |
+| `GET` | `/api/history/fact-of-the-day` | `?date=YYYY-MM-DD` (opcional) | ⬜ Fase 5 | **Dato del día**: efeméride o curiosidad estadística NBA/ABA en español. |
 
 ---
 
