@@ -2,6 +2,7 @@ import { Elysia } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { gamesRoutes } from './routes/games';
 import { playersRoutes } from './routes/players';
+import { standingsRoutes } from './routes/standings';
 import { teamsRoutes } from './routes/teams';
 import { AppError } from './utils/errors';
 import type { AppEnv } from './utils/env';
@@ -54,7 +55,8 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
     .get('/health', () => ({ status: 'ok' }))
     .use(teamsRoutes)
     .use(gamesRoutes)
-    .use(playersRoutes);
+    .use(playersRoutes)
+    .use(standingsRoutes);
 }
 
 export type App = ReturnType<typeof createApp>;
