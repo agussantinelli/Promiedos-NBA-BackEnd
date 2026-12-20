@@ -23,9 +23,17 @@ En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Va
 
 ---
 
-## 2. Arquitectura Modular por Plugins
+## 2. Regla Crítica: Method Chaining Continuo
 
-Elysia organiza cada dominio NBA como una instancia desacoplada registrada sobre la app principal (`createApp()` en `src/app.ts` desde Fase 1):
+El sistema de tipos de Elysia es dinámico: **cada llamada (`.use()`, `.get()`, `.post()`, `.onError()`) retorna un nuevo tipo TypeScript enriquecido**.
+- **✅ Correcto:** Encadenar métodos de forma fluida sobre `new Elysia(...)`.
+- **❌ Anti-patrón:** Guardar `const app = new Elysia(); app.get(...);` en líneas separadas sin reasignar/encadenar rompe la inferencia de `params`, `query`, `store` y del tipo `App`.
+
+---
+
+## 3. Arquitectura Modular por Plugins (`src/routes/`)
+
+Cada dominio NBA se define como plugin con prefijo explícito y se compone en `createApp()` (`src/app.ts` desde Fase 2):
 
 ```typescript
 import { Elysia, t } from 'elysia';
@@ -52,28 +60,28 @@ export const gamesRoutes = new Elysia({ prefix: '/api/games' })
 
 ---
 
-## 3. Validación e Inferencia con TypeBox (`t`)
+## 4. TypeBox (`t`), `.model()` y Compilación AoT
 
-Elysia integra **TypeBox (`t`)** de forma nativa:
-- **Fuente única de verdad:** Un schema `t.Object(...)` valida en runtime y genera automáticamente los tipos TypeScript de `params`, `query`, `body` y `response`.
-- **Coerción numérica:** `t.Numeric()` convierte strings de URL (`/api/games/42`) a `number` validado.
-- **Documentación futura:** Permite activar `@elysiajs/openapi` en Fase 1/2 sin duplicar contratos.
+Elysia compila los schemas TypeBox **Ahead-of-Time (AoT)** al arranque del servidor, no en cada request:
+- **Modelos reutilizables (`.model()`):** Registrar DTOs compartidos y extraer tipos estáticos con `typeof model.models.<nombre>.static` para pasarlos a `src/services/` sin duplicar interfaces.
+- **Coerción automática (`t.Numeric()`):** Convierte parámetros de URL o query strings numéricos (`/api/games/42?limit=20`) a `number` validado.
+- **OpenAPI futuro:** Al declarar schemas `params`, `query` y `response`, se puede habilitar `@elysiajs/openapi` sin esfuerzo extra.
 
 ---
 
-## 4. Lifecycle Hooks y Manejo de Errores
+## 5. Lifecycle Hooks y Manejo de Errores
 
 | Hook Elysia | Uso en Promiedos NBA | Fase |
 |---|---|---|
 | `.use(cors(...))` | Lista blanca de orígenes desde `CORS_ORIGIN` (`src/index.ts`). | Fase 0 ✅ |
-| `.onError(...)` | Mapeo centralizado de errores de dominio (`400`, `404`, `422`, `500`) y reporte a Sentry. | Fase 1 / 4 |
-| `.onAfterHandle(...)` | Inyección de cabeceras OWASP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`). | Fase 4 |
+| `.onError(...)` | Mapeo centralizado de errores de dominio (`400`, `404`, `422`, `500`) y reporte a Sentry. | Fase 2 / 8 |
+| `.onAfterHandle(...)` | Inyección de cabeceras OWASP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`). | Fase 8 |
 
 ---
 
-## 5. Testing HTTP sin Puertos (`app.handle`)
+## 6. Testing HTTP sin Puertos (`app.handle`)
 
-Al implementar `createApp()` en `src/app.ts` (Fase 1), Elysia permite testear rutas completas usando Web Standard `Request`/`Response`:
+Al implementar `createApp()` en `src/app.ts` (Fase 2), Elysia permite testear rutas completas usando Web Standard `Request`/`Response`:
 ```typescript
 const response = await app.handle(new Request('http://localhost/health'));
 expect(response.status).toBe(200);
@@ -81,6 +89,6 @@ expect(response.status).toBe(200);
 
 ---
 
-## 6. Integración Opcional con FrontEnd (Eden Treaty)
+## 7. Integración Opcional con FrontEnd (Eden Treaty)
 
-Elysia ofrece `@elysiajs/eden` para consumir endpoints con autocompletado end-to-end. En nuestra arquitectura bi-repositorio, el FrontEnd SvelteKit consume JSON vía `fetch` en `src/lib/services/` para mantener ambos repos desacoplados, pudiendo evaluarse Eden si se publica el tipo `App` en el futuro.
+Exportar `export type App = typeof app` habilita consumir endpoints con `@elysiajs/eden` (autocompletado end-to-end sin codegen). En nuestra arquitectura bi-repositorio, el FrontEnd SvelteKit consume JSON vía `fetch` en `src/lib/services/` para mantener ambos repos desacoplados, pudiendo evaluarse Eden si se publica el tipo `App` en el futuro.
