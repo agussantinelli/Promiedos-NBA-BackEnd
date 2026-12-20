@@ -61,3 +61,11 @@
 - **Decisión:** Usar `t` nativo de Elysia para validar `params`, `query`, `body` y `response` en lugar de mantener interfaces TS duplicadas o librerías externas.
 - **Consecuencias:** Fuente única de verdad para contratos HTTP, menor código repetitivo y habilitación futura de `@elysiajs/openapi` o `@elysiajs/eden` sin reescribir rutas.
 - **Cómo revertir / extender:** Si se requiere validar payloads externos complejos en `src/integrations/`, se pueden reutilizar schemas TypeBox directamente en los adaptadores.
+
+---
+
+## ADR-07: Arquitectura Híbrida de Proveedores NBA en Tiempo Real (Fase 4)
+- **Estado:** Aceptada
+- **Contexto:** Ningún proveedor gratuito individual cubre simultáneamente tiempo real sin delay, historial profundo y noticias sin límites estrictos (`balldontlie` free limita a `5 req/min` y restringe live; `API-NBA` free limita a `100 req/día`; `cdn.nba.com` ofrece feeds en vivo reales sin API key pero es no-documentado).
+- **Decisión:** Desacoplar la ingesta mediante la interfaz [`NbaDataProvider`](../../src/integrations/nba-provider.ts), combinando `cdn.nba.com` (vivo/boxscores/broadcasters) detrás de `CacheStore` + PostgreSQL, `balldontlie` como respaldo/histórico y feeds RSS oficiales para `/api/news`.
+- **Cómo revertir / extender:** Implementar un nuevo adaptador que cumpla `NbaDataProvider` sin modificar `src/services/` ni `src/routes/`.
