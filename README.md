@@ -307,16 +307,12 @@
 <h3>Comandos de Verificación y Calidad</h3>
 <pre><code># Chequeo de tipos TypeScript estricto
 bun run typecheck
-
 # Bundle productivo para Bun
 bun run build
-
 # Formateo con Prettier
 bun run format
-
 # Linting (script definido; requiere instalar ESLint en cierre de Fase 0)
 bun run lint
-
 # Tests integrados con Bun (se poblarán desde Fase 1)
 bun test
 </code></pre>
