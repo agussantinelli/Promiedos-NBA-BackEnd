@@ -452,7 +452,7 @@ bun test
     <tr>
       <td><strong>Fase 1</strong></td>
       <td>Base de datos PostgreSQL, migraciones Kysely y seeds NBA</td>
-      <td>🟡 En progreso</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-1--base-de-datos-migraciones-y-seeds-nba" target="_blank">Ver Fase 1</a></td>
     </tr>
     <tr>
