@@ -74,7 +74,8 @@ erDiagram
 |---|---|---|
 | `leagues` | Fase 1 / 5 | Desacopla el dominio para escalar de NBA a JJOO, EuroLeague, ACB, LNB y G League. |
 | `seasons` | Fase 1 | Temporadas por liga (ej.: `2025-26`, `regular`, `playoffs`). |
-| `teams` (extensión) | Fase 1 / 2 | `founded_year`, `arena`, `primary_color`, `secondary_color`, `logo_url`, `championships`, `history_summary`. |
+| `teams` (extensión) | Fase 1 / 5 | `founded_year`, `arena`, `arena_image_url`, `primary_color`, `secondary_color`, `logo_url`, `championships`, `history_summary`. |
+| `players` (extensión) | Fase 1 | `photo_url` (headshot del jugador). |
 | `games` (extensión) | Fase 1 / 3 | `season_id`, `period`, `clock`, `quarter_scores` (JSONB), `external_id` único para upsert idempotente. |
 | `player_stats` (extensión) | Fase 2 | `turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`. |
 | `team_season_stats` | Fase 2 | Clasificaciones, victorias/derrotas, racha (`streak`), puntos a favor/en contra y diferencial por temporada. |
