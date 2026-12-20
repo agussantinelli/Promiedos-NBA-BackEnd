@@ -17,10 +17,10 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/API%20Live-Local%20Core%20(Fase%202%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Health Status"/>
+  <img src="https://img.shields.io/badge/API%20Live-Local%20Core%20(Fase%204%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Health Status"/>
   <img src="https://img.shields.io/badge/Health%20Endpoint-GET%20%2Fhealth-2ea44f?style=for-the-badge" alt="Health Endpoint"/>
-  <img src="https://img.shields.io/badge/Tests-22%20Unit%20%7C%2016%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
-  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
+  <img src="https://img.shields.io/badge/Tests-50%20Unit%20%7C%2016%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
+  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(Postgres%2016)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
 </div>
 
 <div align="center">
@@ -333,7 +333,8 @@ bun test
 │   ├── tech/                               # Stack, Bun, Elysia, Kysely, ingesta/caché y cloud
 │   └── guides/                             # Setup, testing, convenciones, deploy y runbook
 ├── src/
-│   ├── db/                                 # Conexión Kysely, migraciones, schema y seed
+│   ├── db/                                 # Conexión Kysely lazy, migraciones, schema y seed
+│   ├── integrations/                       # Contrato NbaDataProvider (Fase 4)
 │   ├── repositories/                       # Queries Kysely y mapeo a DTO (+ tests/)
 │   ├── routes/                             # Plugins Elysia por dominio (/api/*)
 │   ├── services/                           # Lógica de dominio desacoplada (+ tests/)
@@ -438,9 +439,9 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 4</strong></td>
-      <td>Investigación de APIs en tiempo real y cliente HTTP (<code>Eden Treaty</code> / <code>ky</code>)</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-4--investigación-de-apis-en-tiempo-real-y-cliente-http" target="_blank">Ver Fase 4</a></td>
+      <td>Investigación de APIs en tiempo real, contrato <code>NbaDataProvider</code> y migración FE a <strong>Eden Treaty</strong></td>
+      <td>✅ Completada</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-4--investigación-de-apis-en-tiempo-real-y-migración-a-eden-treaty" target="_blank">Ver Fase 4</a></td>
     </tr>
     <tr>
       <td><strong>Fase 5</strong></td>
