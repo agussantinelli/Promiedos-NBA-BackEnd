@@ -49,9 +49,10 @@
 | `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 4 (boxscore) | Detalle del partido, parciales por cuarto y equipos. |
 | `GET` | `/api/games/live` | — | ⬜ Fase 6 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
-### 3.3 Equipos / Franquicias (`src/routes/teams/`)
+### 3.3 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
+| `GET` | `/api/standings` | — | ✅ Fase 3 | Tabla de posiciones por conferencia (`east`, `west`) con `rank`, `played`, `wins`, `losses`, `winPct`, `gamesBehind` (`DJ`), `homeRecord`, `awayRecord` e `isNbaCupWinner`. |
 | `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 | Listado de las 30 franquicias NBA. |
 | `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), logo y campeonatos. |
 | `GET` | `/api/teams/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 4 | Estadísticas agregadas y récord del equipo en la temporada. |
