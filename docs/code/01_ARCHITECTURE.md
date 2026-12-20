@@ -13,9 +13,10 @@ flowchart TD
     Client["Promiedos-NBA-FrontEnd (SvelteKit)\nHTTP / JSON"] --> Entry["src/index.ts / src/app.ts\nBun + Elysia (CORS, Security, RateLimit)"]
     Entry --> Routes["HTTP Layer — src/routes/<dominio>/\nValidación TypeBox (t) + Tipado Inferido"]
     Routes --> Services["Service Layer — src/services/\nLógica de Dominio NBA + Cálculos + Caché"]
+    Services --> Repositories["Repository Layer — src/repositories/\nQueries Kysely + Mapeo a DTO (src/types/)"]
     Services --> Utils["Shared Utilities — src/utils/\nFormateo, fechas ET/UTC, fórmulas puras"]
-    Services --> DB["Data Layer — src/db/\nKysely (index.ts + schema.ts + migrations/)"]
-    Services -. "Fase 3" .-> Integrations["Integrations Layer — src/integrations/\nAdaptadores resilientes a APIs NBA externas"]
+    Repositories --> DB["Data Layer — src/db/\nKysely (index.ts + schema.ts + migrations/)"]
+    Services -. "Fase 6" .-> Integrations["Integrations Layer — src/integrations/\nAdaptadores resilientes a APIs NBA externas"]
     DB --> PG[("PostgreSQL\nvia postgres-js")]
 ```
 
@@ -24,10 +25,11 @@ flowchart TD
 | Capa | Puede importar de | Prohibido importar de |
 |---|---|---|
 | `src/index.ts` | `src/app.ts`, `elysia`, `@elysiajs/cors` | Consultas Kysely directas |
-| `src/routes/**` | `src/services/**`, `elysia` (`t`) | `src/db/**` directamente |
-| `src/services/**` | `src/db/**`, `src/utils/**`, `src/integrations/**` | `elysia`, objetos HTTP / `Request` |
+| `src/routes/**` | `src/services/**`, `src/types/**`, `elysia` (`t`) | `src/db/**`, `src/repositories/**` |
+| `src/services/**` | `src/repositories/**`, `src/types/**`, `src/utils/**`, `src/integrations/**` | `kysely`, `src/db/**`, `elysia`, objetos HTTP |
+| `src/repositories/**` | `src/db/**`, `src/types/**`, `kysely` | `src/routes/**`, `src/services/**`, `elysia` |
 | `src/utils/**` | Solo funciones puras y tipos TS | `src/db/**`, `elysia`, estado global mutable |
-| `src/db/**` | `kysely`, `kysely-postgres-js`, `postgres` | `src/routes/**`, `src/services/**` |
+| `src/db/**` | `kysely`, `kysely-postgres-js`, `postgres` | `src/routes/**`, `src/services/**`, `src/repositories/**` |
 
 ---
 
