@@ -62,3 +62,4 @@
 | `format` | `prettier --write "src/**/*.ts"` | ✅ Operativo |
 | `lint` | `eslint "{src}/**/*.ts" --fix` | ⚠️ Requiere instalar `eslint` (Fase 0) |
 | `db:migrate` | `bun run src/db/migrate.ts` | ✅ Operativo |
+| `db:seed` | `bun run src/db/seed.ts` | ✅ Operativo |
