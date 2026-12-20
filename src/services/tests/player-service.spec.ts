@@ -1,91 +1,74 @@
 import { describe, expect, it, mock } from 'bun:test';
-import type { Kysely } from 'kysely';
-import type { Database } from '../../db/schema';
+import type { PlayerRepository } from '../../repositories/player-repository';
+import type { PlayerDto } from '../../types/player';
 import { NotFoundError } from '../../utils/errors';
 import { getPlayerById, listPlayers } from '../player-service';
 
-function createPlayerDbMock(rows: unknown[], countRow: { total: string } | undefined, singleRow: unknown) {
-  const builder = {
-    leftJoin: mock(() => builder),
-    where: mock(() => builder),
-    select: mock(() => builder),
-    orderBy: mock(() => builder),
-    limit: mock(() => builder),
-    offset: mock(() => builder),
-    execute: mock(async () => rows),
-    executeTakeFirst: mock(async () => (singleRow !== undefined ? singleRow : countRow)),
-  };
-
-  const database = {
-    selectFrom: mock(() => builder),
-  } as unknown as Kysely<Database>;
-
-  return { database };
-}
-
-const samplePlayerRow = {
+const samplePlayer: PlayerDto = {
   id: 1,
   firstName: 'LeBron',
   lastName: 'James',
   position: 'F',
   jerseyNumber: 23,
   photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
-  teamId: 14,
-  teamName: 'Lakers',
-  teamAbbreviation: 'LAL',
-  teamCity: 'Los Angeles',
+  team: {
+    id: 14,
+    name: 'Lakers',
+    abbreviation: 'LAL',
+    city: 'Los Angeles',
+  },
 };
 
 describe('player-service', () => {
-  it('returns paginated players with team summary', async () => {
-    const { database } = createPlayerDbMock([samplePlayerRow], { total: '1' }, undefined);
+  it('returns paginated players and computes totalPages', async () => {
+    const findPaginated = mock(async () => ({ items: [samplePlayer], total: 26 }));
+    const repository: PlayerRepository = {
+      findPaginated,
+      findById: mock(async () => undefined),
+    };
 
-    const result = await listPlayers({ page: 1, limit: 25, search: 'LeBron' }, database);
+    const result = await listPlayers({ page: 1, limit: 25, search: 'LeBron' }, repository);
 
+    expect(findPaginated).toHaveBeenCalledWith({ page: 1, limit: 25, search: 'LeBron' });
     expect(result).toEqual({
-      items: [
-        {
-          id: 1,
-          firstName: 'LeBron',
-          lastName: 'James',
-          position: 'F',
-          jerseyNumber: 23,
-          photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
-          team: {
-            id: 14,
-            name: 'Lakers',
-            abbreviation: 'LAL',
-            city: 'Los Angeles',
-          },
-        },
-      ],
+      items: [samplePlayer],
       pagination: {
         page: 1,
         limit: 25,
-        total: 1,
-        totalPages: 1,
+        total: 26,
+        totalPages: 2,
       },
     });
   });
 
-  it('maps player without team to null team', async () => {
-    const freeAgent = {
-      ...samplePlayerRow,
-      teamId: null,
-      teamName: null,
-      teamAbbreviation: null,
-      teamCity: null,
+  it('returns zero totalPages when repository returns empty results', async () => {
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async () => undefined),
     };
-    const { database } = createPlayerDbMock([], undefined, freeAgent);
 
-    const result = await getPlayerById(1, database);
+    const result = await listPlayers({ page: 1, limit: 25 }, repository);
 
-    expect(result.team).toBeNull();
+    expect(result.pagination.totalPages).toBe(0);
+  });
+
+  it('returns player when id exists', async () => {
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async () => samplePlayer),
+    };
+
+    const result = await getPlayerById(1, repository);
+
+    expect(result).toEqual(samplePlayer);
   });
 
   it('throws NotFoundError when player does not exist', async () => {
-    const { database } = createPlayerDbMock([], undefined, undefined);
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async () => undefined),
+    };
 
-    await expect(getPlayerById(999, database)).rejects.toThrow(NotFoundError);
+    await expect(getPlayerById(999, repository)).rejects.toThrow(NotFoundError);
   });
 });
