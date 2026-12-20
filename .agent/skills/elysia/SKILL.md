@@ -1,40 +1,37 @@
 ---
 name: elysia
-description: Reglas de arquitectura core para Elysia, plugins, schemas TypeBox y manejo de errores en Promiedos-NBA BackEnd.
+description: Reglas y buenas prácticas obligatorias de Elysia (method chaining, plugins, TypeBox .model(), AoT, errores y testeo) en Promiedos-NBA BackEnd.
 ---
 
 # 🦊 Promiedos-NBA — Elysia Core Architecture
 
-Directrices para construir la API REST de Promiedos-NBA usando **Elysia** sobre **Bun**.
+Directrices obligatorias para construir la API REST de Promiedos-NBA usando **Elysia** sobre **Bun**.
 
 ## 🏗️ Estructura de Rutas
 
-Cada dominio NBA se organiza en su propia carpeta bajo `src/routes/`:
-
 ```text
 src/routes/
-├── games/
-│   └── index.ts     # GET /api/games/today, GET /api/games/:id, etc.
-├── teams/
-│   └── index.ts
-├── players/
-│   └── index.ts
-├── stats/
-│   └── index.ts
-└── history/
-    └── index.ts
+├── games/index.ts     # GET /api/games/today, /by-date, /live, /:id
+├── teams/index.ts     # GET /api/teams, /:id, /:id/stats
+├── players/index.ts   # GET /api/players, /:id, /:id/stats
+├── stats/index.ts     # GET /api/stats/leaders
+└── history/index.ts   # GET /api/history/*
 ```
 
 ## 📏 Reglas Obligatorias
 
-1. **Plugin por dominio:** Definir cada grupo de rutas como una instancia `new Elysia({ prefix: '/api/<dominio>' })` y registrarla en `src/app.ts` con `.use(...)`.
-2. **Schemas TypeBox (`t`):** Usar el builder `t` nativo de Elysia para validar `params`, `query`, `body` y `response`. No usar librerías externas de validación salvo necesidad justificada en ingesta externa.
-3. **Handlers Livianos:** Los handlers solo extraen `params`/`query`, llaman a `src/services/` y retornan el resultado o delegan errores HTTP con `status(...)`.
-4. **Sin Lógica SQL en Rutas:** Toda consulta Kysely reside exclusivamente en `src/services/`.
-5. **Tipado Inferido:** Aprovechar la inferencia automática de Elysia desde los schemas `t` sin usar `any`.
+1. **Method Chaining Estricto:** Encadenar siempre `.use()`, `.get()`, `.post()`, `.onError()` de forma fluida sobre la instancia `Elysia`. **Prohibido** asignar rutas intermedias a variables separadas sin encadenar, ya que rompe la inferencia genérica de tipos de Elysia.
+2. **Plugin por Dominio:** Definir cada grupo de rutas como `export const <dominio>Routes = new Elysia({ prefix: '/api/<dominio>' })...` y registrarlo en `src/app.ts` con `.use(...)`.
+3. **Schemas TypeBox (`t`) Estáticos y `.model()`:**
+   - Definir schemas `t.Object(...)` fuera de los handlers para que Elysia los compile AoT al arranque.
+   - Reutilizar DTOs con `.model({ ... })` y extraer tipos para servicios con `typeof model.models.<name>.static`.
+   - Usar `t.Numeric()` para coerción y validación de IDs/paginación en `params` y `query`.
+4. **Handlers Livianos y Sin SQL:** Los handlers solo validan entrada, delegan a `src/services/` y retornan el DTO o `status(404, ...)`. Cero imports de `src/db/` en `src/routes/`.
+5. **Manejo Global de Errores:** Centralizar errores de dominio y validación en `.onError(...)` global devolviendo respuestas JSON uniformes sin filtrar stack traces en producción.
+6. **Exportar `App` Type:** Exportar `export type App = typeof app` en `src/app.ts` para habilitar testing tipado e integración futura opcional con Eden Treaty.
 
 ## ✅ Checklist de Verificación
 
-- [ ] Prefijo `/api/<dominio>` registrado con `.use(...)`.
-- [ ] Todos los parámetros y queries validados con `t.Object(...)`.
-- [ ] Cero imports de `src/db/` dentro de `src/routes/`.
+- [ ] Encadenamiento fluido en todos los plugins y en `createApp()`.
+- [ ] Todos los `params`, `query` y `body` validados con TypeBox (`t`) estático.
+- [ ] Cero imports de `src/db/` en `src/routes/`.
