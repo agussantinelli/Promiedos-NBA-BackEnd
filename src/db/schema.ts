@@ -3,13 +3,41 @@ import type { Generated, Insertable, Selectable, Updateable } from 'kysely';
 export type Conference = 'East' | 'West';
 export type GameStatus = 'scheduled' | 'live' | 'final';
 
+export interface QuarterScores {
+  home: number[];
+  away: number[];
+}
+
+export interface LeaguesTable {
+  id: Generated<number>;
+  slug: string;
+  name: string;
+  quarterMinutes: Generated<number>;
+  createdAt: Generated<Date>;
+}
+
+export interface SeasonsTable {
+  id: Generated<number>;
+  leagueId: number;
+  label: string;
+  isActive: Generated<boolean>;
+  createdAt: Generated<Date>;
+}
+
 export interface TeamsTable {
   id: Generated<number>;
+  leagueId: number | null;
   name: string;
   abbreviation: string;
   city: string;
   conference: Conference;
   division: string;
+  foundedYear: number | null;
+  arena: string | null;
+  primaryColor: string | null;
+  secondaryColor: string | null;
+  logoUrl: string | null;
+  championships: Generated<number>;
   createdAt: Generated<Date>;
 }
 
@@ -25,11 +53,15 @@ export interface PlayersTable {
 
 export interface GamesTable {
   id: Generated<number>;
+  seasonId: number | null;
   homeTeamId: number;
   awayTeamId: number;
   homeScore: number | null;
   awayScore: number | null;
   status: Generated<GameStatus>;
+  period: number | null;
+  clock: string | null;
+  quarterScores: QuarterScores | null;
   scheduledAt: Date;
   createdAt: Generated<Date>;
 }
@@ -47,11 +79,21 @@ export interface PlayerStatsTable {
 }
 
 export interface Database {
+  leagues: LeaguesTable;
+  seasons: SeasonsTable;
   teams: TeamsTable;
   players: PlayersTable;
   games: GamesTable;
   playerStats: PlayerStatsTable;
 }
+
+export type LeagueRow = Selectable<LeaguesTable>;
+export type NewLeague = Insertable<LeaguesTable>;
+export type LeagueUpdate = Updateable<LeaguesTable>;
+
+export type SeasonRow = Selectable<SeasonsTable>;
+export type NewSeason = Insertable<SeasonsTable>;
+export type SeasonUpdate = Updateable<SeasonsTable>;
 
 export type TeamRow = Selectable<TeamsTable>;
 export type NewTeam = Insertable<TeamsTable>;
