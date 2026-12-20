@@ -48,9 +48,10 @@ describe('game-service', () => {
     );
   });
 
-  it('resolves NBA today date in America/New_York', async () => {
+  it('resolves NBA today date in America/New_York and queries its UTC range', async () => {
+    const findByUtcRange = mock(async () => [sampleGame]);
     const repository: GameRepository = {
-      findByUtcRange: mock(async () => [sampleGame]),
+      findByUtcRange,
       findById: mock(async () => undefined),
     };
 
@@ -58,15 +59,21 @@ describe('game-service', () => {
 
     expect(result.date).toBe('2026-01-14');
     expect(result.games).toEqual([sampleGame]);
+    expect(findByUtcRange).toHaveBeenCalledWith(
+      new Date('2026-01-14T05:00:00.000Z'),
+      new Date('2026-01-15T05:00:00.000Z'),
+    );
   });
 
-  it('throws BadRequestError on invalid date', async () => {
+  it('throws BadRequestError on invalid date without calling repository', async () => {
+    const findByUtcRange = mock(async () => []);
     const repository: GameRepository = {
-      findByUtcRange: mock(async () => []),
+      findByUtcRange,
       findById: mock(async () => undefined),
     };
 
     await expect(listGamesByDate('2026-02-30', repository)).rejects.toThrow(BadRequestError);
+    expect(findByUtcRange).not.toHaveBeenCalled();
   });
 
   it('returns game when id exists', async () => {

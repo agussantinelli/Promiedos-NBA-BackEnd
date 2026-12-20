@@ -27,6 +27,26 @@ describe('nba-date', () => {
     expect(end.toISOString()).toBe('2026-06-16T04:00:00.000Z');
   });
 
+  it('handles DST spring-forward and fall-back transitions accurately', () => {
+    const springForward = getNbaDayUtcRange('2026-03-08');
+    expect(springForward.start.toISOString()).toBe('2026-03-08T05:00:00.000Z');
+    expect(springForward.end.toISOString()).toBe('2026-03-09T04:00:00.000Z');
+
+    const fallBack = getNbaDayUtcRange('2026-11-01');
+    expect(fallBack.start.toISOString()).toBe('2026-11-01T04:00:00.000Z');
+    expect(fallBack.end.toISOString()).toBe('2026-11-02T05:00:00.000Z');
+  });
+
+  it('handles year rollover and leap-day validation', () => {
+    const yearEnd = getNbaDayUtcRange('2026-12-31');
+    expect(yearEnd.start.toISOString()).toBe('2026-12-31T05:00:00.000Z');
+    expect(yearEnd.end.toISOString()).toBe('2027-01-01T05:00:00.000Z');
+
+    const leapDay = getNbaDayUtcRange('2024-02-29');
+    expect(leapDay.start.toISOString()).toBe('2024-02-29T05:00:00.000Z');
+    expect(() => getNbaDayUtcRange('2025-02-29')).toThrow(BadRequestError);
+  });
+
   it('throws BadRequestError on malformed date string', () => {
     expect(() => getNbaDayUtcRange('2026/01/15')).toThrow(BadRequestError);
   });

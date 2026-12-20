@@ -25,6 +25,19 @@ const sampleDetail: TeamDetailDto = {
 };
 
 describe('team-service', () => {
+  it('lists teams with empty filters by default', async () => {
+    const findMany = mock(async () => [sampleSummary]);
+    const repository: TeamRepository = {
+      findMany,
+      findById: mock(async () => undefined),
+    };
+
+    const result = await listTeams(undefined, repository);
+
+    expect(result).toEqual([sampleSummary]);
+    expect(findMany).toHaveBeenCalledWith({});
+  });
+
   it('lists teams forwarding conference and division filters to repository', async () => {
     const findMany = mock(async () => [sampleSummary]);
     const repository: TeamRepository = {

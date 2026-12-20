@@ -20,25 +20,36 @@ const samplePlayer: PlayerDto = {
 };
 
 describe('player-service', () => {
-  it('returns paginated players and computes totalPages', async () => {
+  it('returns paginated players and computes totalPages for partial last page', async () => {
     const findPaginated = mock(async () => ({ items: [samplePlayer], total: 26 }));
     const repository: PlayerRepository = {
       findPaginated,
       findById: mock(async () => undefined),
     };
 
-    const result = await listPlayers({ page: 1, limit: 25, search: 'LeBron' }, repository);
+    const result = await listPlayers({ page: 1, limit: 10, search: 'LeBron' }, repository);
 
-    expect(findPaginated).toHaveBeenCalledWith({ page: 1, limit: 25, search: 'LeBron' });
+    expect(findPaginated).toHaveBeenCalledWith({ page: 1, limit: 10, search: 'LeBron' });
     expect(result).toEqual({
       items: [samplePlayer],
       pagination: {
         page: 1,
-        limit: 25,
+        limit: 10,
         total: 26,
-        totalPages: 2,
+        totalPages: 3,
       },
     });
+  });
+
+  it('computes exact totalPages when total is divisible by limit', async () => {
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [samplePlayer], total: 50 })),
+      findById: mock(async () => undefined),
+    };
+
+    const result = await listPlayers({ page: 2, limit: 25 }, repository);
+
+    expect(result.pagination.totalPages).toBe(2);
   });
 
   it('returns zero totalPages when repository returns empty results', async () => {

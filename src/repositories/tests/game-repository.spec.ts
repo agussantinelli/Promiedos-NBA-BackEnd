@@ -90,14 +90,43 @@ describe('game-repository', () => {
     ]);
   });
 
-  it('returns mapped game when id exists', async () => {
-    const { database } = createGameDbMock([], sampleJoinedRow);
+  it('returns empty array when no games match the UTC range', async () => {
+    const { database } = createGameDbMock([], undefined);
+    const repository = createGameRepository(database);
+
+    const games = await repository.findByUtcRange(
+      new Date('2026-07-15T04:00:00.000Z'),
+      new Date('2026-07-16T04:00:00.000Z'),
+    );
+
+    expect(games).toEqual([]);
+  });
+
+  it('preserves nullable fields for scheduled games', async () => {
+    const scheduledRow = {
+      ...sampleJoinedRow,
+      status: 'scheduled' as const,
+      period: null,
+      clock: null,
+      homeScore: null,
+      awayScore: null,
+      quarterScores: null,
+      homeTeamLogoUrl: null,
+      homeTeamPrimaryColor: null,
+    };
+    const { database } = createGameDbMock([], scheduledRow);
     const repository = createGameRepository(database);
 
     const game = await repository.findById(1);
 
-    expect(game?.id).toBe(1);
-    expect(game?.homeTeam.abbreviation).toBe('BOS');
+    expect(game?.status).toBe('scheduled');
+    expect(game?.period).toBeNull();
+    expect(game?.clock).toBeNull();
+    expect(game?.homeScore).toBeNull();
+    expect(game?.awayScore).toBeNull();
+    expect(game?.quarterScores).toBeNull();
+    expect(game?.homeTeam.logoUrl).toBeNull();
+    expect(game?.homeTeam.primaryColor).toBeNull();
   });
 
   it('returns undefined when game id does not exist', async () => {
