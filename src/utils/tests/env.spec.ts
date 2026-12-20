@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { loadEnv } from './env';
+import { loadEnv } from '../env';
 
 describe('loadEnv', () => {
   it('loads defaults for development when optional variables are omitted', () => {
