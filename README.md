@@ -17,9 +17,9 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/API%20Live-Pre--Production%20(Fase%200%20%E2%9C%85)-yellow?style=for-the-badge&logo=statuspage&logoColor=black" alt="Live Health Status"/>
+  <img src="https://img.shields.io/badge/API%20Live-Local%20Core%20(Fase%202%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Health Status"/>
   <img src="https://img.shields.io/badge/Health%20Endpoint-GET%20%2Fhealth-2ea44f?style=for-the-badge" alt="Health Endpoint"/>
-  <img src="https://img.shields.io/badge/Tests-5%20Unit%20%7C%200%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
+  <img src="https://img.shields.io/badge/Tests-22%20Unit%20%7C%2016%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(CI%20Base)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
 </div>
 
@@ -119,7 +119,7 @@
 
 <h2>📡 Funcionalidades Principales y Superficie de API</h2>
 
-<h3>Estado Actual (Fase 0 — Implementado)</h3>
+<h3>Estado Actual (Fase 2 — Implementado)</h3>
 <table>
   <thead>
     <tr>
@@ -135,6 +135,24 @@
       <td><code>/health</code></td>
       <td>✅ Implementado</td>
       <td>Health check básico del servidor (<code>{ "status": "ok" }</code>).</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/teams</code> · <code>/api/teams/:id</code></td>
+      <td>✅ Implementado</td>
+      <td>Listado filtrable (<code>conference</code>, <code>division</code>) y detalle de franquicia.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/games/today</code> · <code>/by-date</code> · <code>/:id</code></td>
+      <td>✅ Implementado</td>
+      <td>Partidos del día (<code>America/New_York</code>), por fecha y detalle.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/players</code> · <code>/api/players/:id</code></td>
+      <td>✅ Implementado</td>
+      <td>Listado paginado/buscable y detalle de jugador.</td>
     </tr>
   </tbody>
 </table>
@@ -251,7 +269,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Cierre Fase 0):</strong> <code>bun test</code> operativo con validación inicial de entorno (<code>src/utils/env.spec.ts</code>); las suites de dominio e integración se suman en Fases 1–2.</p>
+  <p><strong>Estado real actual (Cierre Fase 2):</strong> <code>bun test</code> con cobertura 1:1 en todos los servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
 </blockquote>
 
 <table>
@@ -266,14 +284,14 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>1</code> archivo / <code>5</code> tests</td>
+      <td><code>6</code> archivos / <code>22</code> tests</td>
       <td><code>bun test</code> (<code>.spec.ts</code> colocated)</td>
       <td><strong>Obligatorio 1:1</strong> para cada archivo en <code>src/services/</code> y <code>src/utils/</code> (<code>test-enforcement</code>).</td>
     </tr>
     <tr>
       <td><strong>Integration Tests</strong></td>
-      <td><code>0</code> archivos / <code>0</code> tests</td>
-      <td><code>bun test</code> + <code>app.handle(new Request(...))</code> + PostgreSQL de test</td>
+      <td><code>4</code> archivos / <code>16</code> tests</td>
+      <td><code>bun test</code> + <code>app.handle(new Request(...))</code> + PostgreSQL</td>
       <td>Flujos HTTP completos, validación TypeBox y queries reales Kysely.</td>
     </tr>
     <tr>
@@ -311,71 +329,25 @@ bun test
 <pre><code>Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # Skills normativas atómicas (17 skills)
-│       ├── bun/SKILL.md
-│       ├── code-quality/SKILL.md
-│       ├── elysia/SKILL.md
-│       ├── global-context/SKILL.md
-│       ├── global-skills/SKILL.md
-│       ├── integration-testing/SKILL.md
-│       ├── kysely/SKILL.md
-│       ├── naming-conventions/SKILL.md
-│       ├── nba-domain/SKILL.md
-│       ├── no-browser/SKILL.md
-│       ├── observability/SKILL.md
-│       ├── production-deploy/SKILL.md
-│       ├── readme-auto-sync/SKILL.md
-│       ├── security/SKILL.md
-│       ├── skill-generator/SKILL.md
-│       ├── test/SKILL.md
-│       └── test-enforcement/SKILL.md
-├── .github/
-│   └── workflows/
-│       └── ci.yml                          # CI base (typecheck, lint, test, build)
+│   └── skills/                             # 18 skills normativas atómicas
+├── .github/workflows/ci.yml                # CI base (typecheck, lint, test, build)
 ├── docs/
-│   ├── code/
-│   │   ├── 01_ARCHITECTURE.md              # Capas, árbol, encastre y ciclo de vida
-│   │   ├── 02_DOMAIN_AND_PERSISTENCE.md    # Dominio NBA, entidades Kysely y caché
-│   │   ├── 03_SECURITY.md                  # CORS, Rate Limit, secretos y OWASP
-│   │   ├── 04_API_ENDPOINTS.md             # Catálogo vivo de rutas y contratos REST
-│   │   └── 05_DESIGN_DECISIONS.md          # ADRs numerados (ADR-01..ADR-06)
-│   ├── tech/
-│   │   ├── 01_BACKEND_STACK.md             # Stack completo, versiones y scripts
-│   │   ├── 02_BUN.md                       # Runtime Bun, bundler, .env y bun test
-│   │   ├── 03_ELYSIA.md                    # Plugins Elysia, TypeBox (t), hooks y app.handle
-│   │   ├── 04_KYSELY.md                    # PostgreSQL, Kysely, CamelCasePlugin y migraciones
-│   │   ├── 05_DATA_INGESTION_AND_CACHE.md  # Ingesta externa resiliente y estrategia caché
-│   │   └── 06_OBSERVABILITY_AND_CLOUD.md   # Logging, health checks, Sentry e infra cloud
-│   └── guides/
-│       ├── 01_GETTING_STARTED.md           # Setup local paso a paso
-│       ├── 02_TESTING.md                   # Pirámide de pruebas y ejecución con Bun
-│       ├── 03_CONVENTIONS.md               # Convenciones de código y naming
-│       ├── 04_PRODUCTION_DEPLOY.md         # Manual de despliegue productivo
-│       └── 05_TROUBLESHOOTING_RUNBOOK.md   # Runbook de incidencias y diagnóstico
+│   ├── code/                               # Arquitectura, dominio/DB, seguridad, API y ADRs
+│   ├── tech/                               # Stack, Bun, Elysia, Kysely, ingesta/caché y cloud
+│   └── guides/                             # Setup, testing, convenciones, deploy y runbook
 ├── src/
-│   ├── db/
-│   │   ├── migrations/
-│   │   │   ├── 001_initial_schema.ts       # Migración inicial (teams, players, games, player_stats)
-│   │   │   └── 002_leagues_seasons_and_franchise_details.ts # Ligas, temporadas, franquicias e índices
-│   │   ├── index.ts                        # Conexión Kysely + PostgresJSDialect + CamelCasePlugin
-│   │   ├── migrate.ts                      # Runner Kysely Migrator
-│   │   ├── schema.ts                       # Tipos Database, *Table, *Row, New*, *Update
-│   │   ├── seed.ts                         # Seed idempotente (NBA, temporada activa, 30 equipos)
-│   │   └── teams-data.ts                   # Catálogo oficial de las 30 franquicias NBA
-│   ├── utils/
-│   │   ├── env.ts                          # Validación estricta de variables de entorno
-│   │   └── env.spec.ts                     # Tests unitarios 1:1 de loadEnv
-│   └── index.ts                            # Punto de entrada Bun + Elysia + CORS + GET /health
-├── .env                                    # Variables locales (ignorado por git)
+│   ├── db/                                 # Conexión Kysely, migraciones, schema y seed
+│   ├── repositories/                       # Queries Kysely y mapeo a DTO (+ tests/)
+│   ├── routes/                             # Plugins Elysia por dominio (/api/*)
+│   ├── services/                           # Lógica de dominio desacoplada (+ tests/)
+│   ├── types/                              # DTOs y contratos por dominio
+│   ├── utils/                              # Env, errores y fechas NBA (+ tests/)
+│   ├── app.ts                              # Factory createApp() testeable con app.handle
+│   └── index.ts                            # Entrypoint Bun + Elysia + graceful shutdown
+├── tests/integration/                      # Tests HTTP E2E de endpoints contra PostgreSQL
 ├── .env.example                            # Plantilla versionada de variables de entorno
-├── .gitignore
-├── .npmrc
-├── .prettierrc
-├── bun.lock                                # Lockfile de Bun
-├── eslint.config.mjs                       # Configuración ESLint + typescript-eslint
-├── LICENSE                                 # Copyright All Rights Reserved
+├── bun.lock
 ├── package.json
-├── README.md
 └── tsconfig.json
 </code></pre>
 
@@ -392,7 +364,7 @@ bun test
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 17 skills normativas del BackEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 18 skills normativas del BackEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -458,7 +430,7 @@ bun test
     <tr>
       <td><strong>Fase 2</strong></td>
       <td>BackEnd Core API (<code>teams</code>, <code>games</code>, <code>players</code>) + <code>bun test</code></td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-2--backend-core-api--testing-bun-test" target="_blank">Ver Fase 2</a></td>
     </tr>
     <tr>
