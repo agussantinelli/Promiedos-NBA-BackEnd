@@ -1,5 +1,9 @@
 <h1 align="center">🏀 Promiedos NBA – BackEnd</h1>
 
+<p align="center">
+  <img src="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/src/public/logo-escudo-completo.png" alt="Promiedos NBA Logo" width="250" height="250">
+</p>
+
 <div align="center">
   <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd" target="_blank" style="text-decoration: none;">
     <img src="https://img.shields.io/badge/💻%20Repo%20Frontend-SvelteKit%202%20%7C%20Svelte%205-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Repo Frontend"/>
