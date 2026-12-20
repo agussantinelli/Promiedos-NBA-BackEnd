@@ -355,10 +355,13 @@ bun test
 ├── src/
 │   ├── db/
 │   │   ├── migrations/
-│   │   │   └── 001_initial_schema.ts       # Migración inicial (teams, players, games, player_stats)
+│   │   │   ├── 001_initial_schema.ts       # Migración inicial (teams, players, games, player_stats)
+│   │   │   └── 002_leagues_seasons_and_franchise_details.ts # Ligas, temporadas, franquicias e índices
 │   │   ├── index.ts                        # Conexión Kysely + PostgresJSDialect + CamelCasePlugin
 │   │   ├── migrate.ts                      # Runner Kysely Migrator
-│   │   └── schema.ts                       # Tipos Database, *Table, *Row, New*, *Update
+│   │   ├── schema.ts                       # Tipos Database, *Table, *Row, New*, *Update
+│   │   ├── seed.ts                         # Seed idempotente (NBA, temporada activa, 30 equipos)
+│   │   └── teams-data.ts                   # Catálogo oficial de las 30 franquicias NBA
 │   ├── utils/
 │   │   ├── env.ts                          # Validación estricta de variables de entorno
 │   │   └── env.spec.ts                     # Tests unitarios 1:1 de loadEnv
@@ -449,7 +452,7 @@ bun test
     <tr>
       <td><strong>Fase 1</strong></td>
       <td>Base de datos PostgreSQL, migraciones Kysely y seeds NBA</td>
-      <td>⬜ Pendiente</td>
+      <td>🟡 En progreso</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-1--base-de-datos-migraciones-y-seeds-nba" target="_blank">Ver Fase 1</a></td>
     </tr>
     <tr>
@@ -634,6 +637,10 @@ bun run dev
     <tr>
       <td><code>bun run db:migrate</code></td>
       <td>Aplica las migraciones pendientes de <code>src/db/migrations/</code> con Kysely <code>Migrator</code>.</td>
+    </tr>
+    <tr>
+      <td><code>bun run db:seed</code></td>
+      <td>Carga de forma idempotente la liga NBA, temporada activa, 30 franquicias y muestra inicial.</td>
     </tr>
   </tbody>
 </table>
