@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { pgClient } from './db';
+import { getPgClient } from './db';
 import { loadEnv } from './utils/env';
 
 const env = loadEnv();
@@ -9,7 +9,7 @@ console.log(`Promiedos-NBA BackEnd running at http://${app.server?.hostname}:${a
 
 async function shutdown(): Promise<void> {
   await app.stop();
-  await pgClient.end();
+  await getPgClient().end();
   process.exit(0);
 }
 
