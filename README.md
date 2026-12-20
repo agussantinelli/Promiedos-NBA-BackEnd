@@ -84,27 +84,27 @@
     </tr>
     <tr>
       <td><strong>Fase 1</strong></td>
-      <td>Core NBA (<code>teams</code>, <code>games</code>, <code>players</code>), migraciones/seeds y tests 1:1 con <code>bun test</code></td>
-      <td>⬜ Pendiente</td>
+      <td>Base de datos PostgreSQL, migraciones Kysely (<code>001</code> + <code>002</code>) y <code>seed.ts</code> NBA</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 2</strong></td>
-      <td>Estadísticas avanzadas, boxscores completos y archivo histórico</td>
-      <td>⬜ Pendiente</td>
+      <td>Core NBA (<code>teams</code>, <code>games</code>, <code>players</code>, <code>standings</code>), repositorios y <code>bun test</code></td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 3</strong></td>
-      <td>Ingesta externa resiliente, datos en vivo y capa de caché</td>
-      <td>⬜ Pendiente</td>
+      <td>FrontEnd Layout WCAG 2.1, <code>src/lib/api/client.ts</code>, Vitest y vistas core (<code>/</code>, <code>/standings</code>, <code>/teams</code>, <code>/games/[id]</code>)</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 4</strong></td>
-      <td>Hardening OWASP, observabilidad, E2E y deploy en producción</td>
+      <td>Estadísticas avanzadas (<code>Stocks</code>), boxscores completos y transmisiones oficiales</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 5</strong></td>
-      <td>Expansión multi-liga (FIBA, EuroLeague, ACB, LNB, G League)</td>
+      <td>Archivo histórico (NBA/ABA, HoF, Dato del día) y mapa interactivo de clubes</td>
       <td>⬜ Pendiente</td>
     </tr>
   </tbody>
@@ -254,8 +254,9 @@
 
 <h3>Capas del Sistema</h3>
 <ol>
-  <li><strong>HTTP Layer (<code>src/routes/</code> — planificada Fase 1 + <code>src/index.ts</code>):</strong> Plugins Elysia por dominio, validación de entrada con TypeBox (<code>t</code>) y respuestas HTTP. Sin lógica de negocio.</li>
-  <li><strong>Service Layer (<code>src/services/</code> — planificada Fase 1):</strong> Reglas de dominio NBA, agregaciones estadísticas, coordinación de caché y queries Kysely.</li>
+  <li><strong>HTTP Layer (<code>src/routes/</code> + <code>src/app.ts</code>):</strong> Plugins Elysia por dominio (<code>teams</code>, <code>games</code>, <code>players</code>, <code>standings</code>), validación con TypeBox (<code>t</code>) y respuestas HTTP.</li>
+  <li><strong>Service Layer (<code>src/services/</code>):</strong> Reglas de dominio NBA, desacopladas de Kysely y del <code>Context</code> HTTP.</li>
+  <li><strong>Repository Layer (<code>src/repositories/</code>):</strong> Queries Kysely type-safe y mapeo a DTOs (<code>src/types/</code>).</li>
   <li><strong>Data Layer (<code>src/db/</code>):</strong> Cliente Kysely + <code>PostgresJSDialect</code> + <code>CamelCasePlugin</code> (<code>src/db/index.ts</code>), tipos <code>Database</code> (<code>src/db/schema.ts</code>) y migraciones versionadas (<code>src/db/migrations/</code>).</li>
 </ol>
 
@@ -269,7 +270,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Cierre Fase 2):</strong> <code>bun test</code> con cobertura 1:1 en todos los servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
+  <p><strong>Estado real actual (Fase 3 completada):</strong> <code>bun test</code> con cobertura 1:1 en repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
 </blockquote>
 
 <table>
@@ -284,9 +285,9 @@
   <tbody>
     <tr>
       <td><strong>Unit Tests</strong></td>
-      <td><code>6</code> archivos / <code>22</code> tests</td>
-      <td><code>bun test</code> (<code>.spec.ts</code> colocated)</td>
-      <td><strong>Obligatorio 1:1</strong> para cada archivo en <code>src/services/</code> y <code>src/utils/</code> (<code>test-enforcement</code>).</td>
+      <td><code>11</code> archivos / <code>50</code> tests</td>
+      <td><code>bun test</code> (en subcarpetas <code>tests/</code>)</td>
+      <td><strong>Obligatorio 1:1</strong> para <code>src/repositories/</code>, <code>src/services/</code> y <code>src/utils/</code> (<code>test-enforcement</code>, <code>test-structure</code>).</td>
     </tr>
     <tr>
       <td><strong>Integration Tests</strong></td>
@@ -364,7 +365,7 @@ bun test
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 18 skills normativas del BackEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 19 skills normativas del BackEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -435,8 +436,8 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 3</strong></td>
-      <td>FrontEnd Layout WCAG 2.1, <code>api-client</code>, Vitest 1:1 y vistas core</td>
-      <td>⬜ Pendiente</td>
+      <td>FrontEnd Layout WCAG 2.1, <code>src/lib/api/client.ts</code>, Vitest 1:1 y vistas core (<code>/</code>, <code>/standings</code>, <code>/teams</code>, <code>/games/[id]</code>)</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-3--frontend-layout-diseño-base-y-vistas-core" target="_blank">Ver Fase 3</a></td>
     </tr>
     <tr>
