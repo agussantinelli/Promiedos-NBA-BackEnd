@@ -1,7 +1,7 @@
 <h1 align="center">🏀 Promiedos NBA – BackEnd</h1>
 
 <p align="center">
-  <img src="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/src/public/logo-escudo-completo.png" alt="Promiedos NBA Logo" width="250" height="250">
+  <img src="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/src/lib/assets/logo-escudo-completo.png" alt="Promiedos NBA Logo" width="250" height="250">
 </p>
 
 <div align="center">
