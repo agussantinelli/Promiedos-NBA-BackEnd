@@ -329,7 +329,7 @@ bun test
 <pre><code>Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 18 skills normativas atómicas
+│   └── skills/                             # 19 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (typecheck, lint, test, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, dominio/DB, seguridad, API y ADRs
