@@ -43,7 +43,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                 # Esta guía operativa
-│   └── skills/<skill>/SKILL.md   # 17 skills normativas atómicas
+│   └── skills/<skill>/SKILL.md   # 18 skills normativas atómicas
 ├── docs/
 │   ├── code/                     # Arquitectura, dominio/DB, seguridad, API y ADRs
 │   ├── tech/                     # Stack, Kysely/PostgreSQL, ingesta/caché y cloud
@@ -61,7 +61,7 @@ Promiedos-NBA-BackEnd/
 └── tsconfig.json
 ```
 
-> **Carpetas planificadas desde Fase 1:** `src/app.ts` (`createApp()`), `src/routes/<dominio>/`, `src/services/`, `src/utils/`, `src/integrations/`, `tests/integration/`.
+> **Carpetas planificadas y activas por dominio:** `src/app.ts` (`createApp()`), `src/routes/<dominio>/`, `src/services/`, `src/repositories/` (queries Kysely), `src/types/` (DTOs por dominio), `src/utils/`, `src/integrations/`, `tests/integration/`.
 
 ---
 
@@ -91,9 +91,9 @@ Promiedos-NBA-BackEnd/
 ## 5. Reglas Arquitectónicas Fundamentales
 
 1. **Dependencias Unidireccionales entre Capas:**
-   - `src/routes/` (HTTP Layer) → `src/services/` (Service Layer) → `src/db/` (Data Layer).
-   - **Prohibido** ejecutar queries Kysely directamente dentro de un handler Elysia.
-   - **Prohibido** acoplar `src/services/` a objetos `Context` o respuestas HTTP de Elysia.
+   - `src/routes/` (HTTP Layer) → `src/services/` (Service Layer) → `src/repositories/` (Repository Layer / Kysely) → `src/db/` (Data Layer).
+   - **Prohibido** importar `kysely` o `src/db/` dentro de `src/routes/` o `src/services/`.
+   - **Prohibido** acoplar `src/services/` o `src/repositories/` a objetos `Context` o respuestas HTTP de Elysia.
 2. **HTTP & Routing (Elysia):**
    - Cada dominio NBA se registra como plugin `new Elysia({ prefix: '/api/<dominio>' })` con validación nativa mediante **TypeBox (`t`)**.
 3. **Testing 1:1 (`test-enforcement`):**
@@ -126,6 +126,7 @@ Promiedos-NBA-BackEnd/
 | 12 | `observability` | Logging estructurado, health checks, request IDs y Sentry | [SKILL.md](./skills/observability/SKILL.md) |
 | 13 | `test` | Estándares de testing unitario con `bun test`, AAA y mocking limpio | [SKILL.md](./skills/test/SKILL.md) |
 | 14 | `test-enforcement` | Regla de cobertura 1:1 obligatoria en `src/services/` y `src/utils/` | [SKILL.md](./skills/test-enforcement/SKILL.md) |
-| 15 | `integration-testing` | Tests de integración HTTP (`app.handle(new Request(...))`) + PostgreSQL de test | [SKILL.md](./skills/integration-testing/SKILL.md) |
-| 16 | `production-deploy` | Checklist y reglas de despliegue productivo con Bun, migraciones y rollback | [SKILL.md](./skills/production-deploy/SKILL.md) |
-| 17 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
+| 15 | `test-structure` | Organización de unit tests en subcarpetas `tests/` por directorio | [SKILL.md](./skills/test-structure/SKILL.md) |
+| 16 | `integration-testing` | Tests de integración HTTP (`app.handle(new Request(...))`) + PostgreSQL de test | [SKILL.md](./skills/integration-testing/SKILL.md) |
+| 17 | `production-deploy` | Checklist y reglas de despliegue productivo con Bun, migraciones y rollback | [SKILL.md](./skills/production-deploy/SKILL.md) |
+| 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
