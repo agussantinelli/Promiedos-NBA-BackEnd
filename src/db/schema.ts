@@ -34,6 +34,7 @@ export interface TeamsTable {
   division: string;
   foundedYear: number | null;
   arena: string | null;
+  arenaImageUrl: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
   logoUrl: string | null;
@@ -48,6 +49,7 @@ export interface PlayersTable {
   teamId: number | null;
   position: string | null;
   jerseyNumber: number | null;
+  photoUrl: string | null;
   createdAt: Generated<Date>;
 }
 
