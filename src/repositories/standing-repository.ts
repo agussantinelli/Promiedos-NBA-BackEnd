@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import { db } from '../db';
+import { getDb } from '../db';
 import type { Conference, Database } from '../db/schema';
 
 export interface StandingTeamRecord {
@@ -24,10 +24,12 @@ export interface StandingRepository {
   findFinalGames(): Promise<CompletedGameRecord[]>;
 }
 
-export function createStandingRepository(database: Kysely<Database> = db): StandingRepository {
+export function createStandingRepository(database?: Kysely<Database>): StandingRepository {
+  const resolveDb = () => database ?? getDb();
+
   return {
     async findTeams() {
-      return database
+      return resolveDb()
         .selectFrom('teams')
         .select(['id', 'name', 'abbreviation', 'city', 'conference', 'division', 'logoUrl'])
         .orderBy('city', 'asc')
@@ -36,7 +38,7 @@ export function createStandingRepository(database: Kysely<Database> = db): Stand
     },
 
     async findFinalGames() {
-      const rows = await database
+      const rows = await resolveDb()
         .selectFrom('games')
         .select(['homeTeamId', 'awayTeamId', 'homeScore', 'awayScore'])
         .where('status', '=', 'final')

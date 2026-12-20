@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import { db } from '../db';
+import { getDb } from '../db';
 import type { Database } from '../db/schema';
 import type { ListTeamsFilters, TeamDetailDto, TeamSummaryDto } from '../types/team';
 
@@ -8,10 +8,12 @@ export interface TeamRepository {
   findById(id: number): Promise<TeamDetailDto | undefined>;
 }
 
-export function createTeamRepository(database: Kysely<Database> = db): TeamRepository {
+export function createTeamRepository(database?: Kysely<Database>): TeamRepository {
+  const resolveDb = () => database ?? getDb();
+
   return {
     async findMany(filters) {
-      let query = database
+      let query = resolveDb()
         .selectFrom('teams')
         .select([
           'id',
@@ -38,7 +40,7 @@ export function createTeamRepository(database: Kysely<Database> = db): TeamRepos
     },
 
     async findById(id) {
-      return database
+      return resolveDb()
         .selectFrom('teams')
         .select([
           'id',

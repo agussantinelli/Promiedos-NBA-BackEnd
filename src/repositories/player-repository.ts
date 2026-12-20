@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import { db } from '../db';
+import { getDb } from '../db';
 import type { Database } from '../db/schema';
 import type { ListPlayersFilters, PlayerDto } from '../types/player';
 
@@ -46,12 +46,14 @@ function mapPlayerRow(row: JoinedPlayerRow): PlayerDto {
   };
 }
 
-export function createPlayerRepository(database: Kysely<Database> = db): PlayerRepository {
+export function createPlayerRepository(database?: Kysely<Database>): PlayerRepository {
+  const resolveDb = () => database ?? getDb();
+
   return {
     async findPaginated(filters) {
       const offset = (filters.page - 1) * filters.limit;
 
-      let baseQuery = database
+      let baseQuery = resolveDb()
         .selectFrom('players as p')
         .leftJoin('teams as t', 't.id', 'p.teamId');
 
@@ -99,7 +101,7 @@ export function createPlayerRepository(database: Kysely<Database> = db): PlayerR
     },
 
     async findById(id) {
-      const row = await database
+      const row = await resolveDb()
         .selectFrom('players as p')
         .leftJoin('teams as t', 't.id', 'p.teamId')
         .select([

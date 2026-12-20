@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely';
-import { db } from '../db';
+import { getDb } from '../db';
 import type { Database, GameStatus, QuarterScores } from '../db/schema';
 import type { GameDto } from '../types/game';
 
@@ -89,10 +89,12 @@ function baseGamesQuery(database: Kysely<Database>) {
     ]);
 }
 
-export function createGameRepository(database: Kysely<Database> = db): GameRepository {
+export function createGameRepository(database?: Kysely<Database>): GameRepository {
+  const resolveDb = () => database ?? getDb();
+
   return {
     async findByUtcRange(start, end) {
-      const rows = await baseGamesQuery(database)
+      const rows = await baseGamesQuery(resolveDb())
         .where('g.scheduledAt', '>=', start)
         .where('g.scheduledAt', '<', end)
         .orderBy('g.scheduledAt', 'asc')
@@ -103,7 +105,7 @@ export function createGameRepository(database: Kysely<Database> = db): GameRepos
     },
 
     async findById(id) {
-      const row = await baseGamesQuery(database).where('g.id', '=', id).executeTakeFirst();
+      const row = await baseGamesQuery(resolveDb()).where('g.id', '=', id).executeTakeFirst();
       return row ? mapGameRow(row) : undefined;
     },
   };
