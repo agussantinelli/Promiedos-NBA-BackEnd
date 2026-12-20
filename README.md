@@ -466,15 +466,15 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Seguridad OWASP, CSP, rate limit y observabilidad</td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--seguridad-hardening-y-observabilidad" target="_blank">Ver Fase 8</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--suite-e2e-funcional-playwright" target="_blank">Ver Fase 8</a></td>
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Suite E2E Playwright, auditoría y lanzamiento a producción</td>
+      <td>Hardening OWASP, CSP, rate limit, observabilidad y producción</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--suite-e2e-auditoría-y-lanzamiento-a-producción" target="_blank">Ver Fase 9</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--hardening-observabilidad-y-lanzamiento-a-producción" target="_blank">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
