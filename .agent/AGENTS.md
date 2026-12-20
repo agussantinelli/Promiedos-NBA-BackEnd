@@ -43,7 +43,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                 # Esta guía operativa
-│   └── skills/<skill>/SKILL.md   # 18 skills normativas atómicas
+│   └── skills/<skill>/SKILL.md   # 19 skills normativas atómicas
 ├── docs/
 │   ├── code/                     # Arquitectura, dominio/DB, seguridad, API y ADRs
 │   ├── tech/                     # Stack, Kysely/PostgreSQL, ingesta/caché y cloud
@@ -130,3 +130,4 @@ Promiedos-NBA-BackEnd/
 | 16 | `integration-testing` | Tests de integración HTTP (`app.handle(new Request(...))`) + PostgreSQL de test | [SKILL.md](./skills/integration-testing/SKILL.md) |
 | 17 | `production-deploy` | Checklist y reglas de despliegue productivo con Bun, migraciones y rollback | [SKILL.md](./skills/production-deploy/SKILL.md) |
 | 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
+| 19 | `env-config` | Prohibición de hardcodear variables/URLs/fallbacks de entorno en código | [SKILL.md](./skills/env-config/SKILL.md) |

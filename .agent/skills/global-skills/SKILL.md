@@ -27,6 +27,7 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 16. **[integration-testing](../integration-testing/SKILL.md):** Tests de integración HTTP (`app.handle(new Request(...))`) con base de datos PostgreSQL de test.
 17. **[production-deploy](../production-deploy/SKILL.md):** Variables de entorno, build `bun`, migraciones seguras y checklist de deploy.
 18. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
+19. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs/fallbacks de entorno en código y lectura centralizada desde `.env`.
 
 ## 🛠️ Uso
 
