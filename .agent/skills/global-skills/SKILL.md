@@ -23,9 +23,10 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 12. **[observability](../observability/SKILL.md):** Pino logging estructurado, health checks, trazabilidad y Sentry.
 13. **[test](../test/SKILL.md):** Estándar de tests unitarios con `bun test`, patrón AAA y mocking determinista.
 14. **[test-enforcement](../test-enforcement/SKILL.md):** Cobertura obligatoria 1:1 para archivos en `src/services/` y `src/utils/`.
-15. **[integration-testing](../integration-testing/SKILL.md):** Tests de integración HTTP (`app.handle(new Request(...))`) con base de datos PostgreSQL de test.
-16. **[production-deploy](../production-deploy/SKILL.md):** Variables de entorno, build `bun`, migraciones seguras y checklist de deploy.
-17. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
+15. **[test-structure](../test-structure/SKILL.md):** Organización obligatoria de unit tests dentro de subcarpetas `tests/` por directorio.
+16. **[integration-testing](../integration-testing/SKILL.md):** Tests de integración HTTP (`app.handle(new Request(...))`) con base de datos PostgreSQL de test.
+17. **[production-deploy](../production-deploy/SKILL.md):** Variables de entorno, build `bun`, migraciones seguras y checklist de deploy.
+18. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
 
 ## 🛠️ Uso
 

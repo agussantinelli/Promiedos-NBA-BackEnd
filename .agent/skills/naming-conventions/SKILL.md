@@ -13,6 +13,8 @@ Estándares de naming para un codebase consistente y profesional.
 |------|-----------|---------|
 | Routes / Handlers | `kebab-case` | `game-routes.ts` |
 | Services | `kebab-case` | `game-service.ts` |
+| Repositories | `kebab-case` | `game-repository.ts` |
+| Tipos / DTOs | `kebab-case.ts` | `src/types/game.ts` |
 | DB Schema | `schema.ts` (único archivo) | `src/db/schema.ts` |
 | Migraciones | `NNN_kebab_or_snake.ts` | `001_initial_schema.ts` |
 | Directorios | `kebab-case` | `src/routes/player-stats/` |
