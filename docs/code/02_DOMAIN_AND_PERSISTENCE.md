@@ -78,8 +78,11 @@ erDiagram
 | `games` (extensión) | Fase 1 / 3 | `season_id`, `period`, `clock`, `quarter_scores` (JSONB), `external_id` único para upsert idempotente. |
 | `player_stats` (extensión) | Fase 2 | `turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`, `started`. |
 | `team_season_stats` | Fase 2 | Clasificaciones, victorias/derrotas, racha (`streak`), puntos a favor/en contra y diferencial por temporada. |
-| `awards` | Fase 2 | Logros individuales (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-Star`, `Hall of Fame`). |
-| `historical_records` | Fase 2 | Récords históricos (máximos de puntos, triples, asistencias, rachas). |
+| `awards` | Fase 5 | Logros individuales (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `All-Star`, `Hall of Fame`). |
+| `championships` & `championship_lineups` | Fase 5 | Historial completo de títulos **NBA y ABA** (`'NBA' \| 'ABA'`, serie, rival, coach) y quintetos titulares de esos equipos campeones. |
+| `team_hall_of_fame` | Fase 5 | Miembros del Naismith Basketball Hall of Fame vinculados a cada franquicia (año de inducción y etapa). |
+| `daily_facts` | Fase 5 | Curiosidades, récords y efemérides NBA/ABA en español para el **Dato del día** (selección determinista por fecha). |
+| `historical_records` | Fase 5 | Récords históricos (máximos de puntos, triples, asistencias, rachas). |
 
 ---
 
@@ -88,8 +91,8 @@ erDiagram
 1. **Módulo `games` (`src/services/game-service.ts` — Fase 1):**
    - Consulta partidos del día (`today`), por fecha específica (`by-date`), en vivo (`live`) y detalle completo con boxscore.
    - Aplica la convención de jornada NBA (corte horario `America/New_York` para evitar que partidos nocturnos queden divididos por medianoche UTC).
-2. **Módulo `teams` (`src/services/team-service.ts` — Fase 1):**
-   - Listado de franquicias filtrable por conferencia/división, ficha histórica/cultural y estadísticas agregadas de temporada.
+2. **Módulo `teams` (`src/services/team-service.ts` — Fase 2 / 5):**
+   - Listado de franquicias filtrable por conferencia/división, ficha histórica/cultural, títulos NBA/ABA, miembros del Hall of Fame de la franquicia y estadísticas agregadas de temporada.
 3. **Módulo `players` (`src/services/player-service.ts` — Fase 1):**
    - Búsqueda y filtrado de jugadores, ficha biográfica y promedios por temporada.
 4. **Módulo `stats` (`src/services/stats-service.ts` — Fase 2):**
@@ -101,8 +104,8 @@ erDiagram
      - `SPG = totalSteals / gamesPlayed`
      - `Stocks = steals + blocks` (y promedio `SPG + BPG`)
    - Protección obligatoria contra división por cero (`gamesPlayed === 0 => 0`).
-5. **Módulo `history` (`src/services/history-service.ts` — Fase 2):**
-   - Consultas de campeones, finales, MVPs, ingresos al Hall of Fame y selecciones All-Star.
+5. **Módulo `history` (`src/services/history-service.ts` — Fase 5):**
+   - Consultas de campeones **NBA y ABA** con sus quintetos titulares históricos, finales, MVPs, ingresos al Hall of Fame (general y por franquicia), selecciones All-Star y el **Dato del día** (`fact-of-the-day`).
 
 ---
 
