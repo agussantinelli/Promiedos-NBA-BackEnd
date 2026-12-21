@@ -47,25 +47,45 @@ src/
 └── index.ts                       # Instancia Elysia, @elysiajs/cors, GET /health y Bun server
 ```
 
-### Estructura Objetivo (Fases 1–3)
+### Estructura Real Implementada
 ```text
 src/
-├── app.ts              # Factory createApp() testeable con app.handle(new Request(...))
-├── index.ts            # Bootstrapping del servidor Bun + Elysia y listen()
+├── app.ts                    # Factory createApp() testeable con app.handle(new Request(...))
+├── index.ts                  # Bootstrapping del servidor Bun + Elysia, sync inicial y graceful shutdown
 ├── db/
-│   ├── index.ts        # Pool postgres-js + Kysely client
-│   ├── migrate.ts      # Runner Kysely Migrator
-│   ├── schema.ts       # Esquema relacional NBA / multi-liga
-│   └── seed.ts         # Seeds idempotentes (30 franquicias + muestra)
-├── routes/
-│   ├── games/index.ts
-│   ├── teams/index.ts
-│   ├── players/index.ts
-│   ├── stats/index.ts
-│   └── history/index.ts
-├── services/           # Lógica de negocio + tests colocated (*.spec.ts)
-├── providers/          # Clientes y proveedores externos NBA resilientes (Fase 3)
-└── utils/              # Helpers puros + tests colocated (*.spec.ts)
+│   ├── index.ts              # Pool postgres-js + Kysely client lazy + CamelCasePlugin
+│   ├── migrate.ts            # Runner Kysely Migrator
+│   ├── migrations/           # 001..007 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures)
+│   ├── schema.ts             # Tipos Database, *Table, *Row, New*, *Update
+│   ├── seed.ts               # Seed idempotente (liga NBA, temporada activa y 30 franquicias)
+│   ├── teams-data.ts         # Catálogo base de las 30 franquicias
+│   └── team-details-data.ts  # Nicknames, head coaches y coordenadas/datos de arenas
+├── providers/                # Proveedores externos NBA, RSS, http-client y MemoryCacheStore (+ tests/)
+├── repositories/             # Queries Kysely y mapeo a DTO (+ tests/)
+├── routes/                   # Plugins Elysia: games, standings, teams, players, news, sync
+├── services/                 # Lógica de dominio desacoplada (+ tests/)
+├── types/                    # DTOs y contratos por dominio
+└── utils/                    # Env (loadEnv), errores (AppError), logger y fechas NBA (+ tests/)
+```
+
+### Ejemplo Real — Factory `createApp()` (`src/app.ts`)
+```typescript
+export function createApp(options: CreateAppOptions = {}) {
+  const env = options.corsOrigin ? null : loadEnv();
+  const corsOrigin = options.corsOrigin ?? env?.corsOrigin ?? '';
+
+  return new Elysia()
+    .use(cors({ origin: corsOrigin === '*' ? true : corsOrigin }))
+    .onRequest(({ request }) => { /* requestId + timer */ })
+    .onAfterResponse(({ request, set }) => { /* structured request log */ })
+    .onError(({ code, error, request, set }) => { /* AppError / validation / 500 */ })
+    .get('/health', () => ({ status: 'ok' }))
+    .use(gamesRoutes)
+    .use(standingsRoutes)
+    .use(teamsRoutes)
+    .use(playersRoutes)
+    .use(newsRoutes);
+}
 ```
 
 ---
