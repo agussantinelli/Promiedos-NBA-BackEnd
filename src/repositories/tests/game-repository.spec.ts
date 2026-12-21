@@ -32,6 +32,7 @@ const sampleJoinedRow = {
   homeScore: 114,
   awayScore: 109,
   quarterScores: { home: [28, 30, 27, 29], away: [26, 28, 29, 26] },
+  broadcasters: [],
   scheduledAt: new Date('2026-01-15T00:30:00.000Z'),
   homeTeamId: 2,
   homeTeamName: 'Celtics',
@@ -69,6 +70,7 @@ describe('game-repository', () => {
         homeScore: 114,
         awayScore: 109,
         quarterScores: { home: [28, 30, 27, 29], away: [26, 28, 29, 26] },
+        broadcasters: [],
         scheduledAt: '2026-01-15T00:30:00.000Z',
         homeTeam: {
           id: 2,

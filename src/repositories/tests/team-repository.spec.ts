@@ -84,6 +84,14 @@ describe('team-repository', () => {
       foundedYear: 1946,
       arena: 'TD Garden',
       arenaImageUrl: '/images/arenas/bos.webp',
+      nickname: "The C's",
+      headCoach: 'Joe Mazzulla',
+      arenaCapacity: 19156,
+      arenaOpenedYear: 1995,
+      arenaAddress: '100 Legends Way, Boston, MA 02114',
+      latitude: 42.3662,
+      longitude: -71.0621,
+      isNbaCupWinner: false,
     };
     const { database } = createTeamDbMock([], detail);
     const repository = createTeamRepository(database);

@@ -33,6 +33,7 @@ describe('standing-repository', () => {
         conference: 'East' as const,
         division: 'Atlantic',
         logoUrl: null,
+        isNbaCupWinner: false,
       },
     ];
     const { database } = createStandingDbMock(sampleTeams, []);
