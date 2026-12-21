@@ -58,6 +58,7 @@ export interface TeamsTable {
 
 export interface PlayersTable {
   id: Generated<number>;
+  externalId: string | null;
   firstName: string;
   lastName: string;
   teamId: number | null;
@@ -98,11 +99,23 @@ export interface PlayerStatsTable {
   minutes: Generated<number>;
 }
 
+export interface PlayerTeamTenuresTable {
+  id: Generated<number>;
+  playerId: number;
+  teamId: number;
+  jerseyNumber: number | null;
+  position: string | null;
+  isActive: Generated<boolean>;
+  joinedAt: Generated<Date>;
+  leftAt: Date | null;
+}
+
 export interface Database {
   leagues: LeaguesTable;
   seasons: SeasonsTable;
   teams: TeamsTable;
   players: PlayersTable;
+  playerTeamTenures: PlayerTeamTenuresTable;
   games: GamesTable;
   playerStats: PlayerStatsTable;
 }
