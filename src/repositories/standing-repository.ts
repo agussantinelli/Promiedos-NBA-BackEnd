@@ -10,6 +10,7 @@ export interface StandingTeamRecord {
   conference: Conference;
   division: string;
   logoUrl: string | null;
+  isNbaCupWinner: boolean;
 }
 
 export interface CompletedGameRecord {
@@ -31,7 +32,16 @@ export function createStandingRepository(database?: Kysely<Database>): StandingR
     async findTeams() {
       return resolveDb()
         .selectFrom('teams')
-        .select(['id', 'name', 'abbreviation', 'city', 'conference', 'division', 'logoUrl'])
+        .select([
+          'id',
+          'name',
+          'abbreviation',
+          'city',
+          'conference',
+          'division',
+          'logoUrl',
+          'isNbaCupWinner',
+        ])
         .orderBy('city', 'asc')
         .orderBy('name', 'asc')
         .execute();

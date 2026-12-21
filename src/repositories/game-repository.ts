@@ -1,10 +1,11 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
-import type { Database, GameStatus, QuarterScores } from '../db/schema';
+import type { BroadcasterInfo, Database, GameStatus, QuarterScores } from '../db/schema';
 import type { GameDto } from '../types/game';
 
 export interface GameRepository {
   findByUtcRange(start: Date, end: Date): Promise<GameDto[]>;
+  findLiveGames(): Promise<GameDto[]>;
   findById(id: number): Promise<GameDto | undefined>;
 }
 
@@ -16,6 +17,7 @@ interface JoinedGameRow {
   homeScore: number | null;
   awayScore: number | null;
   quarterScores: QuarterScores | null;
+  broadcasters: BroadcasterInfo[];
   scheduledAt: Date;
   homeTeamId: number;
   homeTeamName: string;
@@ -31,6 +33,21 @@ interface JoinedGameRow {
   awayTeamPrimaryColor: string | null;
 }
 
+function normalizeBroadcasters(value: BroadcasterInfo[] | string | null | undefined): BroadcasterInfo[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return Array.isArray(parsed) ? (parsed as BroadcasterInfo[]) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 function mapGameRow(row: JoinedGameRow): GameDto {
   return {
     id: row.id,
@@ -40,6 +57,7 @@ function mapGameRow(row: JoinedGameRow): GameDto {
     homeScore: row.homeScore,
     awayScore: row.awayScore,
     quarterScores: row.quarterScores,
+    broadcasters: normalizeBroadcasters(row.broadcasters),
     scheduledAt: row.scheduledAt.toISOString(),
     homeTeam: {
       id: row.homeTeamId,
@@ -73,6 +91,7 @@ function baseGamesQuery(database: Kysely<Database>) {
       'g.homeScore',
       'g.awayScore',
       'g.quarterScores',
+      'g.broadcasters',
       'g.scheduledAt',
       'ht.id as homeTeamId',
       'ht.name as homeTeamName',
@@ -97,6 +116,16 @@ export function createGameRepository(database?: Kysely<Database>): GameRepositor
       const rows = await baseGamesQuery(resolveDb())
         .where('g.scheduledAt', '>=', start)
         .where('g.scheduledAt', '<', end)
+        .orderBy('g.scheduledAt', 'asc')
+        .orderBy('g.id', 'asc')
+        .execute();
+
+      return rows.map(mapGameRow);
+    },
+
+    async findLiveGames() {
+      const rows = await baseGamesQuery(resolveDb())
+        .where('g.status', '=', 'live')
         .orderBy('g.scheduledAt', 'asc')
         .orderBy('g.id', 'asc')
         .execute();

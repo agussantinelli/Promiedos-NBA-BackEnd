@@ -1,11 +1,21 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
 import type { Database } from '../db/schema';
-import type { ListTeamsFilters, TeamDetailDto, TeamSummaryDto } from '../types/team';
+import type { ExternalTeamRoster } from '../integrations/nba-provider';
+import type {
+  ListTeamsFilters,
+  TeamDetailDto,
+  TeamRecentGameDto,
+  TeamRosterPlayerDto,
+  TeamSummaryDto,
+} from '../types/team';
 
 export interface TeamRepository {
   findMany(filters: ListTeamsFilters): Promise<TeamSummaryDto[]>;
   findById(id: number): Promise<TeamDetailDto | undefined>;
+  findRecentGames(teamId: number, limit: number): Promise<TeamRecentGameDto[]>;
+  findRosterPlayers(teamId: number): Promise<TeamRosterPlayerDto[]>;
+  syncRoster?(teamId: number, roster: ExternalTeamRoster): Promise<void>;
 }
 
 export function createTeamRepository(database?: Kysely<Database>): TeamRepository {
@@ -52,6 +62,14 @@ export function createTeamRepository(database?: Kysely<Database>): TeamRepositor
           'foundedYear',
           'arena',
           'arenaImageUrl',
+          'nickname',
+          'headCoach',
+          'arenaCapacity',
+          'arenaOpenedYear',
+          'arenaAddress',
+          'latitude',
+          'longitude',
+          'isNbaCupWinner',
           'logoUrl',
           'primaryColor',
           'secondaryColor',
@@ -59,6 +77,220 @@ export function createTeamRepository(database?: Kysely<Database>): TeamRepositor
         ])
         .where('id', '=', id)
         .executeTakeFirst();
+    },
+
+    async findRecentGames(teamId, limit) {
+      const rows = await resolveDb()
+        .selectFrom('games as g')
+        .innerJoin('teams as ht', 'ht.id', 'g.homeTeamId')
+        .innerJoin('teams as at', 'at.id', 'g.awayTeamId')
+        .select([
+          'g.id as gameId',
+          'g.scheduledAt',
+          'g.homeTeamId',
+          'g.awayTeamId',
+          'g.homeScore',
+          'g.awayScore',
+          'ht.name as homeName',
+          'ht.abbreviation as homeAbbreviation',
+          'ht.city as homeCity',
+          'ht.logoUrl as homeLogoUrl',
+          'at.name as awayName',
+          'at.abbreviation as awayAbbreviation',
+          'at.city as awayCity',
+          'at.logoUrl as awayLogoUrl',
+        ])
+        .where('g.status', '=', 'final')
+        .where('g.homeScore', 'is not', null)
+        .where('g.awayScore', 'is not', null)
+        .where((eb) => eb.or([eb('g.homeTeamId', '=', teamId), eb('g.awayTeamId', '=', teamId)]))
+        .orderBy('g.scheduledAt', 'desc')
+        .limit(limit)
+        .execute();
+
+      return rows.map((row) => {
+        const isHome = row.homeTeamId === teamId;
+        const teamScore = (isHome ? row.homeScore : row.awayScore) ?? 0;
+        const opponentScore = (isHome ? row.awayScore : row.homeScore) ?? 0;
+
+        return {
+          gameId: row.gameId,
+          scheduledAt: row.scheduledAt.toISOString(),
+          isHome,
+          opponent: isHome
+            ? {
+                id: row.awayTeamId,
+                name: row.awayName,
+                abbreviation: row.awayAbbreviation,
+                city: row.awayCity,
+                logoUrl: row.awayLogoUrl,
+              }
+            : {
+                id: row.homeTeamId,
+                name: row.homeName,
+                abbreviation: row.homeAbbreviation,
+                city: row.homeCity,
+                logoUrl: row.homeLogoUrl,
+              },
+          teamScore,
+          opponentScore,
+          result: teamScore >= opponentScore ? 'W' : 'L',
+        };
+      });
+    },
+
+    async findRosterPlayers(teamId) {
+      const tenurePlayers = await resolveDb()
+        .selectFrom('playerTeamTenures as t')
+        .innerJoin('players as p', 'p.id', 't.playerId')
+        .select([
+          'p.id',
+          'p.firstName',
+          'p.lastName',
+          't.position',
+          't.jerseyNumber',
+          'p.birthDate',
+          'p.height',
+          'p.photoUrl',
+        ])
+        .where('t.teamId', '=', teamId)
+        .where('t.isActive', '=', true)
+        .orderBy('t.jerseyNumber', 'asc')
+        .orderBy('p.lastName', 'asc')
+        .execute();
+
+      if (tenurePlayers.length > 0) {
+        return tenurePlayers;
+      }
+
+      return resolveDb()
+        .selectFrom('players')
+        .select([
+          'id',
+          'firstName',
+          'lastName',
+          'position',
+          'jerseyNumber',
+          'birthDate',
+          'height',
+          'photoUrl',
+        ])
+        .where('teamId', '=', teamId)
+        .orderBy('jerseyNumber', 'asc')
+        .orderBy('lastName', 'asc')
+        .execute();
+    },
+
+    async syncRoster(teamId, roster) {
+      await resolveDb()
+        .transaction()
+        .execute(async (trx) => {
+          if (roster.headCoach) {
+            await trx
+              .updateTable('teams')
+              .set({ headCoach: roster.headCoach })
+              .where('id', '=', teamId)
+              .execute();
+          }
+
+          const activePlayerIds: number[] = [];
+          const now = new Date();
+
+          for (const entry of roster.players) {
+            const existingByExternal = await trx
+              .selectFrom('players')
+              .select(['id'])
+              .where('externalId', '=', entry.externalId)
+              .executeTakeFirst();
+
+            let playerId: number;
+            if (existingByExternal) {
+              playerId = existingByExternal.id;
+              await trx
+                .updateTable('players')
+                .set({
+                  firstName: entry.firstName,
+                  lastName: entry.lastName,
+                  teamId,
+                  position: entry.position,
+                  jerseyNumber: entry.jerseyNumber,
+                  birthDate: entry.birthDate,
+                  height: entry.height,
+                  photoUrl: entry.photoUrl,
+                })
+                .where('id', '=', playerId)
+                .execute();
+            } else {
+              const inserted = await trx
+                .insertInto('players')
+                .values({
+                  externalId: entry.externalId,
+                  firstName: entry.firstName,
+                  lastName: entry.lastName,
+                  teamId,
+                  position: entry.position,
+                  jerseyNumber: entry.jerseyNumber,
+                  birthDate: entry.birthDate,
+                  height: entry.height,
+                  photoUrl: entry.photoUrl,
+                })
+                .returning(['id'])
+                .executeTakeFirstOrThrow();
+              playerId = inserted.id;
+            }
+
+            activePlayerIds.push(playerId);
+
+            await trx
+              .updateTable('playerTeamTenures')
+              .set({ isActive: false, leftAt: now })
+              .where('playerId', '=', playerId)
+              .where('teamId', '!=', teamId)
+              .where('isActive', '=', true)
+              .execute();
+
+            const activeTenure = await trx
+              .selectFrom('playerTeamTenures')
+              .select(['id'])
+              .where('playerId', '=', playerId)
+              .where('teamId', '=', teamId)
+              .where('isActive', '=', true)
+              .executeTakeFirst();
+
+            if (activeTenure) {
+              await trx
+                .updateTable('playerTeamTenures')
+                .set({
+                  jerseyNumber: entry.jerseyNumber,
+                  position: entry.position,
+                })
+                .where('id', '=', activeTenure.id)
+                .execute();
+            } else {
+              await trx
+                .insertInto('playerTeamTenures')
+                .values({
+                  playerId,
+                  teamId,
+                  jerseyNumber: entry.jerseyNumber,
+                  position: entry.position,
+                  isActive: true,
+                  joinedAt: now,
+                })
+                .execute();
+            }
+          }
+
+          if (activePlayerIds.length > 0) {
+            await trx
+              .updateTable('playerTeamTenures')
+              .set({ isActive: false, leftAt: now })
+              .where('teamId', '=', teamId)
+              .where('isActive', '=', true)
+              .where('playerId', 'not in', activePlayerIds)
+              .execute();
+          }
+        });
     },
   };
 }
