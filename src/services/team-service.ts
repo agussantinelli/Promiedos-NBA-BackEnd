@@ -17,6 +17,11 @@ export interface TeamRosterOptions {
   cache?: CacheStore;
 }
 
+export interface TeamRecentGamesOptions {
+  syncRecentGames?: (teamAbbreviation: string, limit: number) => Promise<number>;
+  cache?: CacheStore;
+}
+
 export async function listTeams(
   filters: ListTeamsFilters = {},
   repository: TeamRepository = teamRepository,
@@ -41,8 +46,19 @@ export async function getTeamRecentGames(
   id: number,
   limit = DEFAULT_RECENT_GAMES_LIMIT,
   repository: TeamRepository = teamRepository,
+  options: TeamRecentGamesOptions = {},
 ): Promise<TeamRecentGameDto[]> {
-  await getTeamById(id, repository);
+  const team = await getTeamById(id, repository);
+  const cache = options.cache ?? defaultCacheStore;
+  const syncKey = `recent-games:synced:team:${id}`;
+
+  if (options.syncRecentGames && !cache.get<boolean>(syncKey)) {
+    const synced = await options.syncRecentGames(team.abbreviation, limit).catch(() => 0);
+    if (synced > 0) {
+      cache.set(syncKey, true, CACHE_TTL_MS.STANDINGS);
+    }
+  }
+
   return repository.findRecentGames(id, limit);
 }
 

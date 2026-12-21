@@ -66,4 +66,5 @@ export interface NbaDataProvider {
   fetchStandings(): Promise<ExternalTeamStanding[]>;
   fetchNews(limit?: number): Promise<ExternalNewsItem[]>;
   fetchTeamRoster?(teamAbbreviation: string): Promise<ExternalTeamRoster>;
+  fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
 }

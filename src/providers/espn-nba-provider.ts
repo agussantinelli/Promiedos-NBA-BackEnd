@@ -68,6 +68,42 @@ const EspnScoreboardSchema = t.Object({
   ),
 });
 
+const EspnScheduleSchema = t.Object({
+  events: t.Array(
+    t.Object({
+      id: t.String({ minLength: 1 }),
+      date: t.String(),
+      competitions: t.Array(
+        t.Object({
+          status: t.Object({
+            period: t.Optional(t.Number()),
+            type: t.Object({
+              state: t.String(),
+              completed: t.Optional(t.Boolean()),
+            }),
+          }),
+          competitors: t.Array(
+            t.Object({
+              homeAway: t.Union([t.Literal('home'), t.Literal('away')]),
+              team: t.Object({
+                abbreviation: t.String({ minLength: 2 }),
+              }),
+              score: t.Optional(
+                t.Union([
+                  t.String(),
+                  t.Object({
+                    value: t.Number(),
+                  }),
+                ]),
+              ),
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
+
 const EspnStandingsSchema = t.Object({
   children: t.Array(
     t.Object({
@@ -401,5 +437,71 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     });
 
     return { headCoach, players };
+  }
+
+  async fetchTeamRecentGames(
+    teamAbbreviation: string,
+    limit = 10,
+  ): Promise<ExternalGameSnapshot[]> {
+    if (!this.config.rosterBaseUrl) {
+      return [];
+    }
+
+    const upper = teamAbbreviation.toUpperCase();
+    const slug = ESPN_REVERSE_ABBR_MAP[upper] ?? upper.toLowerCase();
+    const base = this.config.rosterBaseUrl.replace(/\/+$/, '');
+    const url = `${base}/${slug}/schedule`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnScheduleSchema, payload)) {
+      throw new Error('Malformed ESPN schedule payload');
+    }
+
+    const completed: ExternalGameSnapshot[] = [];
+    for (const event of payload.events) {
+      const comp = event.competitions[0];
+      if (!comp) {
+        continue;
+      }
+      const isFinal = comp.status.type.completed === true || mapEspnState(comp.status.type.state) === 'final';
+      if (!isFinal) {
+        continue;
+      }
+      const home = comp.competitors.find((c) => c.homeAway === 'home');
+      const away = comp.competitors.find((c) => c.homeAway === 'away');
+      if (!home || !away || home.score === undefined || away.score === undefined) {
+        continue;
+      }
+      const homeScore = typeof home.score === 'string' ? Number(home.score) : home.score.value;
+      const awayScore = typeof away.score === 'string' ? Number(away.score) : away.score.value;
+      if (!Number.isFinite(homeScore) || !Number.isFinite(awayScore)) {
+        continue;
+      }
+
+      completed.push({
+        externalId: event.id,
+        homeTeamAbbreviation: normalizeAbbr(home.team.abbreviation),
+        awayTeamAbbreviation: normalizeAbbr(away.team.abbreviation),
+        status: 'final',
+        period: comp.status.period ?? 4,
+        clock: null,
+        homeScore,
+        awayScore,
+        quarterScores: null,
+        scheduledAt: new Date(event.date),
+        broadcasters: [],
+      });
+    }
+
+    return completed
+      .sort((a, b) => b.scheduledAt.getTime() - a.scheduledAt.getTime())
+      .slice(0, limit);
   }
 }

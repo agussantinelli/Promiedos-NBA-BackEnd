@@ -1,6 +1,8 @@
 import { Elysia, t } from 'elysia';
+import { getDb } from '../../db';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { teamRepository } from '../../repositories/team-repository';
+import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
 import {
   getTeamById,
   getTeamRecentGames,
@@ -34,6 +36,16 @@ function createRosterProvider() {
   });
 }
 
+function createRecentGamesSyncHandler() {
+  const provider = createRosterProvider();
+  if (!provider) {
+    return undefined;
+  }
+  const syncService = new LiveSyncService(provider, createLiveSyncRepository(getDb));
+  return (teamAbbreviation: string, limit: number) =>
+    syncService.syncTeamRecentGames(teamAbbreviation, limit);
+}
+
 export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
   .get(
     '/',
@@ -47,7 +59,9 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
     '/:id/recent-games',
     async ({ params, query }) => {
       const limit = query.limit ? Math.min(20, Number(query.limit)) : undefined;
-      return getTeamRecentGames(Number(params.id), limit);
+      return getTeamRecentGames(Number(params.id), limit, teamRepository, {
+        syncRecentGames: createRecentGamesSyncHandler(),
+      });
     },
     {
       params: teamIdParamsSchema,

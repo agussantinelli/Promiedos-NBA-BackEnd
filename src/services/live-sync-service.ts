@@ -41,11 +41,8 @@ export class LiveSyncService {
     return utc.toISOString().slice(0, 10);
   }
 
-  async syncDate(dateStr: string): Promise<number> {
-    const prevDate = this.shiftDate(dateStr, -1);
-    const [currentGames, prevGames, seasonId, teamMap] = await Promise.all([
-      this.provider.fetchScoreboardByDate(dateStr),
-      this.provider.fetchScoreboardByDate(prevDate),
+  private async upsertSnapshots(snapshots: ExternalGameSnapshot[]): Promise<number> {
+    const [seasonId, teamMap] = await Promise.all([
       this.repository.findActiveSeasonId(),
       this.repository.findTeamIdMap(),
     ]);
@@ -53,7 +50,7 @@ export class LiveSyncService {
     const seen = new Set<string>();
     let syncedGames = 0;
 
-    for (const snapshot of [...prevGames, ...currentGames]) {
+    for (const snapshot of snapshots) {
       if (seen.has(snapshot.externalId)) {
         continue;
       }
@@ -69,9 +66,29 @@ export class LiveSyncService {
       syncedGames++;
     }
 
+    return syncedGames;
+  }
+
+  async syncDate(dateStr: string): Promise<number> {
+    const prevDate = this.shiftDate(dateStr, -1);
+    const [currentGames, prevGames] = await Promise.all([
+      this.provider.fetchScoreboardByDate(dateStr),
+      this.provider.fetchScoreboardByDate(prevDate),
+    ]);
+
+    const syncedGames = await this.upsertSnapshots([...prevGames, ...currentGames]);
+
     this.cache.delete('games:live');
     this.cache.delete(`games:date:${dateStr}`);
     return syncedGames;
+  }
+
+  async syncTeamRecentGames(teamAbbreviation: string, limit = 10): Promise<number> {
+    if (!this.provider.fetchTeamRecentGames) {
+      return 0;
+    }
+    const snapshots = await this.provider.fetchTeamRecentGames(teamAbbreviation, limit);
+    return this.upsertSnapshots(snapshots);
   }
 
   async syncToday(now: Date = new Date()): Promise<LiveSyncResult> {
@@ -116,6 +133,21 @@ export function createLiveSyncRepository(
 
     async upsertGame(seasonId, homeTeamId, awayTeamId, snapshot) {
       const broadcastersJson = sql<BroadcasterInfo[]>`${JSON.stringify(snapshot.broadcasters)}::jsonb`;
+      const updateFields: Record<string, unknown> = {
+        homeScore: snapshot.homeScore,
+        awayScore: snapshot.awayScore,
+        status: snapshot.status,
+        period: snapshot.period,
+        clock: snapshot.clock,
+        scheduledAt: snapshot.scheduledAt,
+      };
+      if (snapshot.quarterScores !== null) {
+        updateFields.quarterScores = snapshot.quarterScores;
+      }
+      if (snapshot.broadcasters.length > 0) {
+        updateFields.broadcasters = broadcastersJson;
+      }
+
       await getDbFn()
         .insertInto('games')
         .values({
@@ -132,18 +164,7 @@ export function createLiveSyncRepository(
           broadcasters: broadcastersJson,
           scheduledAt: snapshot.scheduledAt,
         })
-        .onConflict((oc) =>
-          oc.column('externalId').doUpdateSet({
-            homeScore: snapshot.homeScore,
-            awayScore: snapshot.awayScore,
-            status: snapshot.status,
-            period: snapshot.period,
-            clock: snapshot.clock,
-            quarterScores: snapshot.quarterScores,
-            broadcasters: broadcastersJson,
-            scheduledAt: snapshot.scheduledAt,
-          }),
-        )
+        .onConflict((oc) => oc.column('externalId').doUpdateSet(updateFields))
         .execute();
     },
 
