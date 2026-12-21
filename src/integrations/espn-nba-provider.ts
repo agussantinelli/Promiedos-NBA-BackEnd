@@ -1,0 +1,291 @@
+import { t } from 'elysia';
+import { Value } from '@sinclair/typebox/value';
+import type { Conference, GameStatus } from '../db/schema';
+import { fetchExternalJson, type HttpClientOptions } from './http-client';
+import type {
+  ExternalBroadcaster,
+  ExternalGameSnapshot,
+  ExternalNewsItem,
+  ExternalTeamStanding,
+  NbaDataProvider,
+} from './nba-provider';
+
+const BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const ESPN_ABBR_MAP: Record<string, string> = {
+  GS: 'GSW',
+  NO: 'NOP',
+  NY: 'NYK',
+  SA: 'SAS',
+  UTAH: 'UTA',
+  WSH: 'WAS',
+};
+
+const EspnCompetitorSchema = t.Object({
+  homeAway: t.Union([t.Literal('home'), t.Literal('away')]),
+  team: t.Object({
+    abbreviation: t.String({ minLength: 2 }),
+  }),
+  score: t.Optional(t.String()),
+  linescores: t.Optional(
+    t.Array(
+      t.Object({
+        value: t.Number(),
+      }),
+    ),
+  ),
+});
+
+const EspnScoreboardSchema = t.Object({
+  events: t.Array(
+    t.Object({
+      id: t.String({ minLength: 1 }),
+      date: t.String(),
+      competitions: t.Array(
+        t.Object({
+          status: t.Object({
+            period: t.Optional(t.Number()),
+            displayClock: t.Optional(t.String()),
+            type: t.Object({
+              state: t.String(),
+            }),
+          }),
+          competitors: t.Array(EspnCompetitorSchema),
+          broadcasts: t.Optional(
+            t.Array(
+              t.Object({
+                market: t.Optional(t.String()),
+                names: t.Optional(t.Array(t.String())),
+              }),
+            ),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
+
+const EspnStandingsSchema = t.Object({
+  children: t.Array(
+    t.Object({
+      name: t.String(),
+      standings: t.Object({
+        entries: t.Array(
+          t.Object({
+            team: t.Object({
+              abbreviation: t.String({ minLength: 2 }),
+            }),
+            stats: t.Array(
+              t.Object({
+                name: t.String(),
+                value: t.Optional(t.Number()),
+                displayValue: t.Optional(t.String()),
+              }),
+            ),
+          }),
+        ),
+      }),
+    }),
+  ),
+});
+
+export interface EspnNbaProviderConfig {
+  scoreboardUrl: string | null;
+  standingsUrl?: string | null;
+  httpOptions?: HttpClientOptions;
+  newsProvider?: { fetchNews(limit?: number): Promise<ExternalNewsItem[]> };
+}
+
+function normalizeAbbr(raw: string): string {
+  const upper = raw.toUpperCase();
+  return ESPN_ABBR_MAP[upper] ?? upper;
+}
+
+function mapEspnState(state: string): GameStatus {
+  if (state === 'in') {
+    return 'live';
+  }
+  if (state === 'post') {
+    return 'final';
+  }
+  return 'scheduled';
+}
+
+function mapArgentinaBroadcaster(rawName: string): ExternalBroadcaster | null {
+  const lower = rawName.trim().toLowerCase();
+  if (!lower) {
+    return null;
+  }
+  if (lower.includes('league pass')) {
+    return { name: 'NBA League Pass', scope: 'streaming' };
+  }
+  if (lower.includes('espn') || lower === 'abc' || lower.includes('disney')) {
+    return { name: 'ESPN / Disney+', scope: 'national' };
+  }
+  if (lower.includes('prime video') || lower.includes('amazon')) {
+    return { name: 'Prime Video', scope: 'streaming' };
+  }
+  if (lower === 'tnt' || lower.includes('tnt ') || lower.includes('trutv') || lower === 'max') {
+    return { name: 'TNT / Max', scope: 'national' };
+  }
+  return null;
+}
+
+function mapBroadcasters(
+  broadcasts?: Array<{ market?: string; names?: string[] }>,
+): ExternalBroadcaster[] {
+  if (!broadcasts) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const result: ExternalBroadcaster[] = [];
+  for (const item of broadcasts) {
+    for (const name of item.names ?? []) {
+      const mapped = mapArgentinaBroadcaster(name);
+      if (!mapped || seen.has(mapped.name)) {
+        continue;
+      }
+      seen.add(mapped.name);
+      result.push(mapped);
+    }
+  }
+  if (result.length === 0 && broadcasts.length > 0) {
+    result.push({ name: 'NBA League Pass', scope: 'streaming' });
+  }
+  return result;
+}
+
+function parseSplitRecord(displayValue?: string): { wins: number; losses: number } {
+  if (!displayValue) {
+    return { wins: 0, losses: 0 };
+  }
+  const [w, l] = displayValue.split('-').map(Number);
+  return {
+    wins: Number.isFinite(w) ? w : 0,
+    losses: Number.isFinite(l) ? l : 0,
+  };
+}
+
+export class EspnNbaDataProvider implements NbaDataProvider {
+  readonly name = 'espn-nba';
+  private readonly config: EspnNbaProviderConfig;
+
+  constructor(config: EspnNbaProviderConfig) {
+    this.config = config;
+  }
+
+  async fetchScoreboardByDate(dateStr: string): Promise<ExternalGameSnapshot[]> {
+    if (!this.config.scoreboardUrl) {
+      return [];
+    }
+
+    const compactDate = dateStr.replaceAll('-', '');
+    const separator = this.config.scoreboardUrl.includes('?') ? '&' : '?';
+    const url = `${this.config.scoreboardUrl}${separator}dates=${compactDate}`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnScoreboardSchema, payload)) {
+      throw new Error('Malformed ESPN scoreboard payload');
+    }
+
+    const games: ExternalGameSnapshot[] = [];
+    for (const event of payload.events) {
+      const comp = event.competitions[0];
+      if (!comp) {
+        continue;
+      }
+      const home = comp.competitors.find((c) => c.homeAway === 'home');
+      const away = comp.competitors.find((c) => c.homeAway === 'away');
+      if (!home || !away) {
+        continue;
+      }
+
+      const status = mapEspnState(comp.status.type.state);
+      const homePeriods = home.linescores?.map((l) => l.value) ?? [];
+      const awayPeriods = away.linescores?.map((l) => l.value) ?? [];
+
+      games.push({
+        externalId: event.id,
+        homeTeamAbbreviation: normalizeAbbr(home.team.abbreviation),
+        awayTeamAbbreviation: normalizeAbbr(away.team.abbreviation),
+        status,
+        period: status === 'scheduled' ? null : (comp.status.period ?? null),
+        clock: status === 'live' ? (comp.status.displayClock ?? null) : null,
+        homeScore: status === 'scheduled' ? null : Number(home.score ?? 0),
+        awayScore: status === 'scheduled' ? null : Number(away.score ?? 0),
+        quarterScores:
+          homePeriods.length > 0 && awayPeriods.length > 0
+            ? { home: homePeriods, away: awayPeriods }
+            : null,
+        scheduledAt: new Date(event.date),
+        broadcasters: mapBroadcasters(comp.broadcasts),
+      });
+    }
+
+    return games;
+  }
+
+  async fetchStandings(): Promise<ExternalTeamStanding[]> {
+    if (!this.config.standingsUrl) {
+      return [];
+    }
+
+    const payload = await fetchExternalJson<unknown>(this.config.standingsUrl, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnStandingsSchema, payload)) {
+      throw new Error('Malformed ESPN standings payload');
+    }
+
+    const result: ExternalTeamStanding[] = [];
+    for (const conf of payload.children) {
+      const conference: Conference = conf.name.toLowerCase().includes('east') ? 'East' : 'West';
+
+      for (const entry of conf.standings.entries) {
+        const statByName = new Map(entry.stats.map((s) => [s.name, s]));
+        const wins = Math.trunc(statByName.get('wins')?.value ?? 0);
+        const losses = Math.trunc(statByName.get('losses')?.value ?? 0);
+        const home = parseSplitRecord(statByName.get('Home')?.displayValue);
+        const away = parseSplitRecord(statByName.get('Road')?.displayValue);
+        const lastTen = statByName.get('Last Ten Games')?.displayValue ?? '0-0';
+        const streak = statByName.get('streak')?.displayValue ?? '—';
+
+        result.push({
+          teamAbbreviation: normalizeAbbr(entry.team.abbreviation),
+          conference,
+          wins,
+          losses,
+          homeWins: home.wins,
+          homeLosses: home.losses,
+          awayWins: away.wins,
+          awayLosses: away.losses,
+          lastTen,
+          streak,
+          isNbaCupWinner: false,
+        });
+      }
+    }
+
+    return result;
+  }
+
+  async fetchNews(limit = 20): Promise<ExternalNewsItem[]> {
+    if (!this.config.newsProvider) {
+      return [];
+    }
+    return this.config.newsProvider.fetchNews(limit);
+  }
+}
