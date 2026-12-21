@@ -1,5 +1,5 @@
 import { getDb, getPgClient } from './index';
-import { SEED_ROSTER_PLAYERS, TEAM_DETAILS_BY_ABBR } from './team-details-data';
+import { TEAM_DETAILS_BY_ABBR } from './team-details-data';
 import { NBA_FRANCHISES } from './teams-data';
 
 async function runSeed(): Promise<void> {
@@ -75,53 +75,9 @@ async function runSeed(): Promise<void> {
         .execute();
     }
 
-    const allTeams = await trx.selectFrom('teams').select(['id', 'abbreviation']).execute();
-    const allTeamMap = new Map(allTeams.map((team) => [team.abbreviation, team.id]));
-
-    for (const player of SEED_ROSTER_PLAYERS) {
-      const teamId = allTeamMap.get(player.teamAbbreviation) ?? null;
-      const photoUrl = `https://cdn.nba.com/headshots/nba/latest/1040x760/${player.nbaPlayerId}.png`;
-
-      const existing = await trx
-        .selectFrom('players')
-        .select(['id'])
-        .where('firstName', '=', player.firstName)
-        .where('lastName', '=', player.lastName)
-        .executeTakeFirst();
-
-      if (existing) {
-        await trx
-          .updateTable('players')
-          .set({
-            teamId,
-            position: player.position,
-            jerseyNumber: player.jerseyNumber,
-            birthDate: player.birthDate,
-            height: player.height,
-            photoUrl,
-          })
-          .where('id', '=', existing.id)
-          .execute();
-      } else {
-        await trx
-          .insertInto('players')
-          .values({
-            firstName: player.firstName,
-            lastName: player.lastName,
-            teamId,
-            position: player.position,
-            jerseyNumber: player.jerseyNumber,
-            birthDate: player.birthDate,
-            height: player.height,
-            photoUrl,
-          })
-          .execute();
-      }
-    }
-
   });
 
-  console.log('Seed completed: NBA league, active season, 30 franchises and roster players');
+  console.log('Seed completed: NBA league, active season and 30 franchises');
   await getPgClient().end();
 }
 
