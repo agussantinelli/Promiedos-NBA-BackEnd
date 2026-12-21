@@ -8,6 +8,12 @@ export interface QuarterScores {
   away: number[];
 }
 
+export interface BroadcasterInfo {
+  name: string;
+  scope: 'national' | 'local' | 'streaming';
+  url?: string;
+}
+
 export interface LeaguesTable {
   id: Generated<number>;
   slug: string;
@@ -75,6 +81,7 @@ export interface GamesTable {
   period: number | null;
   clock: string | null;
   quarterScores: QuarterScores | null;
+  broadcasters: Generated<BroadcasterInfo[]>;
   scheduledAt: Date;
   createdAt: Generated<Date>;
 }
