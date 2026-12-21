@@ -13,6 +13,11 @@ describe('loadEnv', () => {
       host: '0.0.0.0',
       corsOrigin: '*',
       nodeEnv: 'development',
+      enableLiveSync: false,
+      nbaScoreboardUrl: null,
+      nbaStandingsUrl: null,
+      nbaNewsRssUrl: null,
+      nbaRosterBaseUrl: null,
     });
   });
 
@@ -66,6 +71,11 @@ describe('loadEnv', () => {
       host: '127.0.0.1',
       corsOrigin: 'https://promiedos-nba.example.com',
       nodeEnv: 'production',
+      enableLiveSync: false,
+      nbaScoreboardUrl: null,
+      nbaStandingsUrl: null,
+      nbaNewsRssUrl: null,
+      nbaRosterBaseUrl: null,
     });
   });
 
