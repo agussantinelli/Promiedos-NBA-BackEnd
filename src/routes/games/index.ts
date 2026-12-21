@@ -1,19 +1,46 @@
 import { Elysia, t } from 'elysia';
-import { getGameById, listGamesByDate, listTodayGames } from '../../services/game-service';
+import { getDb } from '../../db';
+import { EspnNbaDataProvider } from '../../integrations/espn-nba-provider';
+import { gameRepository } from '../../repositories/game-repository';
+import {
+  getGameById,
+  listGamesByDate,
+  listLiveGames,
+  listTodayGames,
+} from '../../services/game-service';
+import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
+import { loadEnv } from '../../utils/env';
 
 const byDateQuerySchema = t.Object({
   date: t.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' }),
 });
 
 const gameIdParamsSchema = t.Object({
-  id: t.Numeric({ minimum: 1 }),
+  id: t.String({ pattern: '^[1-9]\\d*$' }),
 });
 
+function createSyncDateHandler(): ((dateStr: string) => Promise<number>) | undefined {
+  const env = loadEnv();
+  if (!env.nbaScoreboardUrl || env.nodeEnv === 'test') {
+    return undefined;
+  }
+  const provider = new EspnNbaDataProvider({
+    scoreboardUrl: env.nbaScoreboardUrl,
+    standingsUrl: env.nbaStandingsUrl,
+  });
+  const syncService = new LiveSyncService(provider, createLiveSyncRepository(getDb));
+  return (dateStr: string) => syncService.syncDate(dateStr);
+}
+
 export const gamesRoutes = new Elysia({ prefix: '/api/games' })
-  .get('/today', async () => listTodayGames())
-  .get('/by-date', async ({ query }) => listGamesByDate(query.date), {
-    query: byDateQuerySchema,
-  })
-  .get('/:id', async ({ params }) => getGameById(params.id), {
+  .get('/today', async () => listTodayGames(new Date(), gameRepository, { syncDate: createSyncDateHandler() }))
+  .get('/live', async () => listLiveGames())
+  .get(
+    '/by-date',
+    async ({ query }) =>
+      listGamesByDate(query.date, gameRepository, { syncDate: createSyncDateHandler() }),
+    { query: byDateQuerySchema },
+  )
+  .get('/:id', async ({ params }) => getGameById(Number(params.id)), {
     params: gameIdParamsSchema,
   });

@@ -1,15 +1,17 @@
 import { Elysia, t } from 'elysia';
 import { getPlayerById, listPlayers } from '../../services/player-service';
 
+const positiveIntString = t.String({ pattern: '^[1-9]\\d*$' });
+
 const listPlayersQuerySchema = t.Object({
-  teamId: t.Optional(t.Numeric({ minimum: 1 })),
+  teamId: t.Optional(positiveIntString),
   search: t.Optional(t.String({ minLength: 1 })),
-  page: t.Optional(t.Numeric({ minimum: 1 })),
-  limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+  page: t.Optional(positiveIntString),
+  limit: t.Optional(positiveIntString),
 });
 
 const playerIdParamsSchema = t.Object({
-  id: t.Numeric({ minimum: 1 }),
+  id: positiveIntString,
 });
 
 export const playersRoutes = new Elysia({ prefix: '/api/players' })
@@ -17,13 +19,13 @@ export const playersRoutes = new Elysia({ prefix: '/api/players' })
     '/',
     async ({ query }) =>
       listPlayers({
-        teamId: query.teamId,
+        teamId: query.teamId ? Number(query.teamId) : undefined,
         search: query.search,
-        page: query.page ?? 1,
-        limit: query.limit ?? 25,
+        page: query.page ? Number(query.page) : 1,
+        limit: query.limit ? Math.min(100, Number(query.limit)) : 25,
       }),
     { query: listPlayersQuerySchema },
   )
-  .get('/:id', async ({ params }) => getPlayerById(params.id), {
+  .get('/:id', async ({ params }) => getPlayerById(Number(params.id)), {
     params: playerIdParamsSchema,
   });
