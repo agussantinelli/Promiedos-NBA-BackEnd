@@ -61,7 +61,7 @@ Promiedos-NBA-BackEnd/
 └── tsconfig.json
 ```
 
-> **Carpetas planificadas y activas por dominio:** `src/app.ts` (`createApp()`), `src/routes/<dominio>/`, `src/services/`, `src/repositories/` (queries Kysely), `src/types/` (DTOs por dominio), `src/utils/`, `src/integrations/`, `tests/integration/`.
+> **Carpetas planificadas y activas por dominio:** `src/app.ts` (`createApp()`), `src/routes/<dominio>/`, `src/services/`, `src/repositories/` (queries Kysely), `src/types/` (DTOs por dominio), `src/utils/`, `src/providers/`, `tests/integration/`.
 
 ---
 

@@ -12,7 +12,7 @@ Convención obligatoria de organización de archivos de test para mantener limpi
 1. **Subcarpeta `tests/` por Directorio Testeado:** Todo directorio bajo `src/` que tenga tests unitarios (`*.spec.ts`) **DEBE** alojarlos dentro de una subcarpeta `tests/` propia, nunca sueltos junto a los archivos de producción.
    - `src/utils/env.ts` → `src/utils/tests/env.spec.ts`
    - `src/services/team-service.ts` → `src/services/tests/team-service.spec.ts`
-   - `src/integrations/nba-client.ts` → `src/integrations/tests/nba-client.spec.ts`
+   - `src/providers/nba-client.ts` → `src/providers/tests/nba-client.spec.ts`
 2. **Imports Relativos:** Desde `<dir>/tests/<nombre>.spec.ts`, importar el módulo bajo prueba con `../<nombre>` (y dependencias hermanas con `../../...`).
 3. **Integración en Raíz:** Los tests de integración HTTP (`app.handle(new Request(...))`) viven en `tests/integration/<dominio>.integration.spec.ts`.
 4. **Prohibido Sueltos en `src/`:** No dejar archivos `*.spec.ts` ni `*.test.ts` directamente en `src/utils/` o `src/services/` fuera de su carpeta `tests/`.

@@ -11,7 +11,7 @@ Para garantizar la fiabilidad del dominio NBA, toda lógica de negocio debe tene
 
 1. **Lógica de Servicio (1:1):** Todo archivo en `src/services/` DEBE tener su test en `src/services/tests/[nombre].spec.ts`.
 2. **Utilidades (1:1):** Todo archivo en `src/utils/` DEBE tener su test en `src/utils/tests/[nombre].spec.ts`.
-3. **Integraciones:** Todo adaptador en `src/integrations/` DEBE tener tests de parsing y resiliencia en `src/integrations/tests/[nombre].spec.ts`.
+3. **Proveedores externos:** Todo adaptador en `src/providers/` DEBE tener tests de parsing y resiliencia en `src/providers/tests/[nombre].spec.ts`.
 4. **Rutas (Handlers):** Los endpoints en `src/routes/` se validan mediante tests de integración (`integration-testing`) usando `app.handle(new Request(...))` en `tests/integration/`.
 5. **Creación Simultánea:** Si creás un archivo de servicio o utilidad, su `tests/[nombre].spec.ts` DEBE crearse en el mismo paso/PR.
 

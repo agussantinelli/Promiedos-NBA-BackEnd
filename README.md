@@ -359,7 +359,7 @@ bun test
 │   └── guides/                             # Setup, testing, convenciones, deploy y runbook
 ├── src/
 │   ├── db/                                 # Conexión Kysely lazy, migraciones, schema y seed
-│   ├── integrations/                       # Contrato NbaDataProvider (Fase 4)
+│   ├── providers/                          # Proveedores externos NBA, RSS, HTTP client y caché
 │   ├── repositories/                       # Queries Kysely y mapeo a DTO (+ tests/)
 │   ├── routes/                             # Plugins Elysia por dominio (/api/*)
 │   ├── services/                           # Lógica de dominio desacoplada (+ tests/)

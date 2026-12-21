@@ -30,7 +30,7 @@
 - **Contexto:** Mantener tests rápidos y código desacoplado desde el primer día evita que el código HTTP se mezcle con queries SQL y cálculos estadísticos.
 - **Decisión:** Separar estrictamente HTTP (`src/routes/`), Lógica de Dominio (`src/services/`), Utilidades puras (`src/utils/`) y Persistencia (`src/db/`). Prohibir queries Drizzle en rutas y objetos HTTP de Elysia en servicios.
 - **Consecuencias:** Permite cobertura unitaria 1:1 en `src/services/` y `src/utils/` sin levantar PostgreSQL y tests de integración HTTP limpios con `app.handle(new Request(...))`.
-- **Cómo revertir / extender:** Si un dominio crece en complejidad (ej. motor de ingesta en Fase 3), se puede añadir una capa de repositorio o adaptadores (`src/integrations/`) entre servicios y fuentes externas sin romper las rutas.
+- **Cómo revertir / extender:** Si un dominio crece en complejidad (ej. motor de ingesta en Fase 3), se puede añadir una capa de repositorio o adaptadores (`src/providers/`) entre servicios y fuentes externas sin romper las rutas.
 
 ---
 
@@ -50,7 +50,7 @@
 - **Contexto:** Aunque el MVP está enfocado 100% en la NBA, la visión contempla sumar JJOO, EuroLeague, EuroBasket, Liga ACB, Liga Nacional Argentina y G League.
 - **Decisión:** Diseñar la evolución de Fase 1 incorporando las entidades `leagues` y `seasons` y evitar hardcodear reglas exclusivamente NBA (como duración de cuartos de 12 min) en funciones genéricas.
 - **Consecuencias:** Costo mínimo en Fase 1 a cambio de evitar migraciones destructivas cuando se active la Fase 5.
-- **Cómo revertir / extender:** Cada nueva competición se añade como un registro en `leagues` con su adaptador de ingesta dedicado en `src/integrations/`.
+- **Cómo revertir / extender:** Cada nueva competición se añade como un registro en `leagues` con su adaptador de ingesta dedicado en `src/providers/`.
 
 ---
 
@@ -60,12 +60,12 @@
 - **Contexto:** Elysia incluye TypeBox (`t`) como primera clase, unificando validación runtime, generación automática de tipos TypeScript y soporte opcional de OpenAPI/Swagger.
 - **Decisión:** Usar `t` nativo de Elysia para validar `params`, `query`, `body` y `response` en lugar de mantener interfaces TS duplicadas o librerías externas.
 - **Consecuencias:** Fuente única de verdad para contratos HTTP, menor código repetitivo y habilitación futura de `@elysiajs/openapi` o `@elysiajs/eden` sin reescribir rutas.
-- **Cómo revertir / extender:** Si se requiere validar payloads externos complejos en `src/integrations/`, se pueden reutilizar schemas TypeBox directamente en los adaptadores.
+- **Cómo revertir / extender:** Si se requiere validar payloads externos complejos en `src/providers/`, se pueden reutilizar schemas TypeBox directamente en los adaptadores.
 
 ---
 
 ## ADR-07: Arquitectura Híbrida de Proveedores NBA en Tiempo Real (Fase 4)
 - **Estado:** Aceptada
 - **Contexto:** Ningún proveedor gratuito individual cubre simultáneamente tiempo real sin delay, historial profundo y noticias sin límites estrictos (`balldontlie` free limita a `5 req/min` y restringe live; `API-NBA` free limita a `100 req/día`; `cdn.nba.com` ofrece feeds en vivo reales sin API key pero es no-documentado).
-- **Decisión:** Desacoplar la ingesta mediante la interfaz [`NbaDataProvider`](../../src/integrations/nba-provider.ts), combinando `cdn.nba.com` (vivo/boxscores/broadcasters) detrás de `CacheStore` + PostgreSQL, `balldontlie` como respaldo/histórico y feeds RSS oficiales para `/api/news`.
+- **Decisión:** Desacoplar la ingesta mediante la interfaz [`NbaDataProvider`](../../src/providers/nba-provider.ts), combinando `cdn.nba.com` (vivo/boxscores/broadcasters) detrás de `CacheStore` + PostgreSQL, `balldontlie` como respaldo/histórico y feeds RSS oficiales para `/api/news`.
 - **Cómo revertir / extender:** Implementar un nuevo adaptador que cumpla `NbaDataProvider` sin modificar `src/services/` ni `src/routes/`.

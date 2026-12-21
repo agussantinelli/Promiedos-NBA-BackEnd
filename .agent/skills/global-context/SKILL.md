@@ -14,7 +14,7 @@ El BackEnd usa una arquitectura liviana, unidireccional y por capas:
 - **HTTP Layer (`src/routes/`):** Plugins y handlers Elysia con validación TypeBox (`t`). Sin lógica de negocio ni queries SQL.
 - **Service Layer (`src/services/`):** Lógica de dominio NBA, agregaciones estadísticas, caché y consultas Kysely.
 - **Data Layer (`src/db/`):** Tipos `Database` (`schema.ts`), migraciones (`migrations/`) y cliente Kysely (`index.ts`).
-- **Integrations Layer (`src/integrations/` — Fase 3):** Adaptadores resilientes hacia proveedores externos de datos NBA.
+- **Providers Layer (`src/providers/` — Fase 3):** Adaptadores resilientes hacia proveedores externos de datos NBA.
 
 ## ⚖️ Ley de Cumplimiento de Skills
 

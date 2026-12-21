@@ -16,7 +16,7 @@ flowchart TD
     Services --> Repositories["Repository Layer — src/repositories/\nQueries Kysely + Mapeo a DTO (src/types/)"]
     Services --> Utils["Shared Utilities — src/utils/\nFormateo, fechas ET/UTC, fórmulas puras"]
     Repositories --> DB["Data Layer — src/db/\nKysely (index.ts + schema.ts + migrations/)"]
-    Services -. "Fase 6" .-> Integrations["Integrations Layer — src/integrations/\nAdaptadores resilientes a APIs NBA externas"]
+    Services -. "Fase 6" .-> Providers["Providers Layer — src/providers/\nAdaptadores resilientes a APIs NBA externas"]
     DB --> PG[("PostgreSQL\nvia postgres-js")]
 ```
 
@@ -26,7 +26,7 @@ flowchart TD
 |---|---|---|
 | `src/index.ts` | `src/app.ts`, `elysia`, `@elysiajs/cors` | Consultas Kysely directas |
 | `src/routes/**` | `src/services/**`, `src/types/**`, `elysia` (`t`) | `src/db/**`, `src/repositories/**` |
-| `src/services/**` | `src/repositories/**`, `src/types/**`, `src/utils/**`, `src/integrations/**` | `kysely`, `src/db/**`, `elysia`, objetos HTTP |
+| `src/services/**` | `src/repositories/**`, `src/types/**`, `src/utils/**`, `src/providers/**` | `kysely`, `src/db/**`, `elysia`, objetos HTTP |
 | `src/repositories/**` | `src/db/**`, `src/types/**`, `kysely` | `src/routes/**`, `src/services/**`, `elysia` |
 | `src/utils/**` | Solo funciones puras y tipos TS | `src/db/**`, `elysia`, estado global mutable |
 | `src/db/**` | `kysely`, `kysely-postgres-js`, `postgres` | `src/routes/**`, `src/services/**`, `src/repositories/**` |
@@ -64,7 +64,7 @@ src/
 │   ├── stats/index.ts
 │   └── history/index.ts
 ├── services/           # Lógica de negocio + tests colocated (*.spec.ts)
-├── integrations/       # Clientes externos NBA resilientes (Fase 3)
+├── providers/          # Clientes y proveedores externos NBA resilientes (Fase 3)
 └── utils/              # Helpers puros + tests colocated (*.spec.ts)
 ```
 
