@@ -99,7 +99,7 @@ export class LiveSyncService {
     ]);
 
     const cupWinner = standings.find((entry) => entry.isNbaCupWinner)?.teamAbbreviation ?? null;
-    if (standings.length > 0) {
+    if (cupWinner) {
       await this.repository.updateNbaCupWinner(cupWinner);
     }
 
