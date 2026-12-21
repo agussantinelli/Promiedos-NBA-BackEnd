@@ -35,6 +35,14 @@ export interface TeamsTable {
   foundedYear: number | null;
   arena: string | null;
   arenaImageUrl: string | null;
+  nickname: string | null;
+  headCoach: string | null;
+  arenaCapacity: number | null;
+  arenaOpenedYear: number | null;
+  arenaAddress: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  isNbaCupWinner: Generated<boolean>;
   primaryColor: string | null;
   secondaryColor: string | null;
   logoUrl: string | null;
@@ -49,12 +57,15 @@ export interface PlayersTable {
   teamId: number | null;
   position: string | null;
   jerseyNumber: number | null;
+  birthDate: string | null;
+  height: string | null;
   photoUrl: string | null;
   createdAt: Generated<Date>;
 }
 
 export interface GamesTable {
   id: Generated<number>;
+  externalId: string | null;
   seasonId: number | null;
   homeTeamId: number;
   awayTeamId: number;
