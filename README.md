@@ -475,15 +475,21 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
-      <td>Hardening OWASP, CSP, rate limit, observabilidad y producción</td>
+      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--hardening-observabilidad-y-lanzamiento-a-producción" target="_blank">Ver Fase 10</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--seeding-histórico-masivo-y-recapitulación-integral-nbaaba" target="_blank">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
+      <td>Hardening OWASP, CSP, rate limit, observabilidad y producción</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--hardening-observabilidad-y-lanzamiento-a-producción" target="_blank">Ver Fase 11</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 12</strong></td>
       <td>Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--expansión-multi-liga" target="_blank">Ver Fase 11</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--expansión-multi-liga" target="_blank">Ver Fase 12</a></td>
     </tr>
   </tbody>
 </table>
