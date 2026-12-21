@@ -46,7 +46,7 @@
 |---|---|---|---|---|
 | `GET` | `/api/games/today` | — | ✅ Fase 2 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`). |
 | `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 | Partidos de una fecha específica. |
-| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 4 (boxscore) | Detalle del partido, parciales por cuarto y equipos. |
+| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ✅ Fase 5 (broadcasters) | Detalle del partido, parciales por cuarto, transmisores oficiales y equipos. |
 | `GET` | `/api/games/live` | — | ⬜ Fase 6 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
 ### 3.3 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
@@ -54,7 +54,11 @@
 |---|---|---|---|---|
 | `GET` | `/api/standings` | — | ✅ Fase 3 | Tabla de posiciones por conferencia (`east`, `west`) con `rank`, `played`, `wins`, `losses`, `winPct`, `gamesBehind` (`DJ`), `homeRecord`, `awayRecord` e `isNbaCupWinner`. |
 | `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 | Listado de las 30 franquicias NBA. |
-| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), logo y campeonatos. |
+| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), DT, logo y campeonatos. |
+| `GET` | `/api/teams/:id/recent-games` | `:id`, `?limit=10` | ✅ Fase 5 | Últimos partidos finalizados de la franquicia (sincronizados en vivo desde ESPN schedule con caché TTL). |
+| `GET` | `/api/teams/:id/roster` | `:id` (`integer > 0`) | ✅ Fase 5 | `headCoach` y plantel activo sincronizado desde ESPN (`player_team_tenures` con historial de traspasos). |
+| `GET` | `/api/news` | `?team=...&limit=20` | ✅ Fase 5 | Noticias NBA desde feeds RSS filtrables por franquicia. |
+| `POST` | `/api/sync/today` | — | ✅ Fase 5 | Sincronización manual de partidos del día, standings y campeón NBA Cup. |
 | `GET` | `/api/teams/:id/stats` | `:id`, `?season=2025-26` | ⬜ Fase 4 | Estadísticas agregadas y récord del equipo en la temporada. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ⬜ Fase 5 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 
