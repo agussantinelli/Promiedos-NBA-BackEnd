@@ -29,6 +29,8 @@ export interface ExternalTeamStanding {
   homeLosses: number;
   awayWins: number;
   awayLosses: number;
+  lastTen?: string;
+  streak?: string;
   isNbaCupWinner: boolean;
 }
 
@@ -42,9 +44,26 @@ export interface ExternalNewsItem {
   teamAbbreviations: string[];
 }
 
+export interface ExternalRosterPlayer {
+  externalId: string;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  jerseyNumber: number | null;
+  birthDate: string | null;
+  height: string | null;
+  photoUrl: string | null;
+}
+
+export interface ExternalTeamRoster {
+  headCoach: string | null;
+  players: ExternalRosterPlayer[];
+}
+
 export interface NbaDataProvider {
   readonly name: string;
   fetchScoreboardByDate(dateStr: string): Promise<ExternalGameSnapshot[]>;
   fetchStandings(): Promise<ExternalTeamStanding[]>;
   fetchNews(limit?: number): Promise<ExternalNewsItem[]>;
+  fetchTeamRoster?(teamAbbreviation: string): Promise<ExternalTeamRoster>;
 }

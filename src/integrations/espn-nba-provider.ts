@@ -6,6 +6,8 @@ import type {
   ExternalBroadcaster,
   ExternalGameSnapshot,
   ExternalNewsItem,
+  ExternalRosterPlayer,
+  ExternalTeamRoster,
   ExternalTeamStanding,
   NbaDataProvider,
 } from './nba-provider';
@@ -13,13 +15,13 @@ import type {
 const BROWSER_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-const ESPN_ABBR_MAP: Record<string, string> = {
-  GS: 'GSW',
-  NO: 'NOP',
-  NY: 'NYK',
-  SA: 'SAS',
-  UTAH: 'UTA',
-  WSH: 'WAS',
+const ESPN_REVERSE_ABBR_MAP: Record<string, string> = {
+  GSW: 'gs',
+  NOP: 'no',
+  NYK: 'ny',
+  SAS: 'sa',
+  UTA: 'utah',
+  WAS: 'wsh',
 };
 
 const EspnCompetitorSchema = t.Object({
@@ -90,12 +92,54 @@ const EspnStandingsSchema = t.Object({
   ),
 });
 
+const EspnRosterSchema = t.Object({
+  coach: t.Optional(
+    t.Array(
+      t.Object({
+        firstName: t.Optional(t.String()),
+        lastName: t.Optional(t.String()),
+      }),
+    ),
+  ),
+  athletes: t.Array(
+    t.Object({
+      id: t.String({ minLength: 1 }),
+      firstName: t.Optional(t.String()),
+      lastName: t.Optional(t.String()),
+      fullName: t.Optional(t.String()),
+      jersey: t.Optional(t.String()),
+      displayHeight: t.Optional(t.String()),
+      dateOfBirth: t.Optional(t.String()),
+      position: t.Optional(
+        t.Object({
+          abbreviation: t.Optional(t.String()),
+        }),
+      ),
+      headshot: t.Optional(
+        t.Object({
+          href: t.Optional(t.String()),
+        }),
+      ),
+    }),
+  ),
+});
+
 export interface EspnNbaProviderConfig {
   scoreboardUrl: string | null;
   standingsUrl?: string | null;
+  rosterBaseUrl?: string | null;
   httpOptions?: HttpClientOptions;
   newsProvider?: { fetchNews(limit?: number): Promise<ExternalNewsItem[]> };
 }
+
+const ESPN_ABBR_MAP: Record<string, string> = {
+  GS: 'GSW',
+  NO: 'NOP',
+  NY: 'NYK',
+  SA: 'SAS',
+  UTAH: 'UTA',
+  WSH: 'WAS',
+};
 
 function normalizeAbbr(raw: string): string {
   const upper = raw.toUpperCase();
@@ -165,6 +209,27 @@ function parseSplitRecord(displayValue?: string): { wins: number; losses: number
     wins: Number.isFinite(w) ? w : 0,
     losses: Number.isFinite(l) ? l : 0,
   };
+}
+
+function formatFeetInchesToMeters(raw?: string): string | null {
+  if (!raw) {
+    return null;
+  }
+  const match = /(\d+)'\s*(\d+)"?/.exec(raw);
+  if (!match) {
+    return raw;
+  }
+  const feet = Number(match[1]);
+  const inches = Number(match[2]);
+  const meters = (feet * 12 + inches) * 0.0254;
+  return `${meters.toFixed(2)} m`;
+}
+
+function splitFullName(fullName?: string): { firstName: string; lastName: string } {
+  const parts = (fullName ?? '').trim().split(/\s+/);
+  const firstName = parts[0] ?? '';
+  const lastName = parts.slice(1).join(' ');
+  return { firstName, lastName };
 }
 
 export class EspnNbaDataProvider implements NbaDataProvider {
@@ -287,5 +352,54 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       return [];
     }
     return this.config.newsProvider.fetchNews(limit);
+  }
+
+  async fetchTeamRoster(teamAbbreviation: string): Promise<ExternalTeamRoster> {
+    if (!this.config.rosterBaseUrl) {
+      return { headCoach: null, players: [] };
+    }
+
+    const upper = teamAbbreviation.toUpperCase();
+    const slug = ESPN_REVERSE_ABBR_MAP[upper] ?? upper.toLowerCase();
+    const base = this.config.rosterBaseUrl.replace(/\/+$/, '');
+    const url = `${base}/${slug}/roster`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnRosterSchema, payload)) {
+      throw new Error('Malformed ESPN roster payload');
+    }
+
+    const firstCoach = payload.coach?.[0];
+    const headCoach =
+      firstCoach?.firstName || firstCoach?.lastName
+        ? `${firstCoach.firstName ?? ''} ${firstCoach.lastName ?? ''}`.trim()
+        : null;
+
+    const players: ExternalRosterPlayer[] = payload.athletes.map((athlete) => {
+      const fallbackName = splitFullName(athlete.fullName);
+      const firstName = athlete.firstName?.trim() || fallbackName.firstName;
+      const lastName = athlete.lastName?.trim() || fallbackName.lastName;
+      const jerseyParsed = athlete.jersey ? Number(athlete.jersey) : NaN;
+
+      return {
+        externalId: athlete.id,
+        firstName,
+        lastName,
+        position: athlete.position?.abbreviation ?? null,
+        jerseyNumber: Number.isInteger(jerseyParsed) ? jerseyParsed : null,
+        birthDate: athlete.dateOfBirth ? athlete.dateOfBirth.slice(0, 10) : null,
+        height: formatFeetInchesToMeters(athlete.displayHeight),
+        photoUrl: athlete.headshot?.href ?? null,
+      };
+    });
+
+    return { headCoach, players };
   }
 }
