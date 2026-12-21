@@ -407,7 +407,8 @@ bun test
     <a href="./docs/tech/03_ELYSIA.md"><code>03_ELYSIA.md</code></a> ·
     <a href="./docs/tech/04_KYSELY.md"><code>04_KYSELY.md</code></a> ·
     <a href="./docs/tech/05_DATA_INGESTION_AND_CACHE.md"><code>05_DATA_INGESTION_AND_CACHE.md</code></a> ·
-    <a href="./docs/tech/06_OBSERVABILITY_AND_CLOUD.md"><code>06_OBSERVABILITY_AND_CLOUD.md</code></a>
+    <a href="./docs/tech/06_OBSERVABILITY_AND_CLOUD.md"><code>06_OBSERVABILITY_AND_CLOUD.md</code></a> ·
+    <a href="./docs/tech/07_API_PROVIDERS.md"><code>07_API_PROVIDERS.md</code></a>
   </li>
   <li>
     <strong>Guías Prácticas y Operación (<a href="./docs/guides/"><code>docs/guides/</code></a>):</strong>
