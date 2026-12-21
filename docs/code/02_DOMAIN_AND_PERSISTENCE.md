@@ -4,67 +4,47 @@
 
 ---
 
-## 1. Modelo de Datos Actual (Fase 0 — Implementado)
+## 1. Modelo de Datos Implementado (Migraciones `001`–`007`)
 
-Actualmente `src/db/schema.ts` y `src/db/migrations/001_initial_schema.ts` definen 4 tablas relacionales en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear `snake_case` ↔ `camelCase`):
+`src/db/schema.ts` y `src/db/migrations/001`..`007` definen el esquema relacional en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear automáticamente `snake_case` ↔ `camelCase`):
 
 ```mermaid
 erDiagram
-    TEAMS ||--o{ PLAYERS : "has"
+    LEAGUES ||--o{ SEASONS : "organizes"
+    LEAGUES ||--o{ TEAMS : "includes"
+    SEASONS ||--o{ GAMES : "contains"
+    TEAMS ||--o{ PLAYERS : "current_team"
+    TEAMS ||--o{ PLAYER_TEAM_TENURES : "tenures"
+    PLAYERS ||--o{ PLAYER_TEAM_TENURES : "history"
     TEAMS ||--o{ GAMES : "home_team"
     TEAMS ||--o{ GAMES : "away_team"
     PLAYERS ||--o{ PLAYER_STATS : "records"
     GAMES ||--o{ PLAYER_STATS : "includes"
-
-    TEAMS {
-        serial id PK
-        text name
-        text abbreviation UK
-        text city
-        text conference
-        text division
-        timestamp created_at
-    }
-    PLAYERS {
-        serial id PK
-        text first_name
-        text last_name
-        int team_id FK
-        text position
-        int jersey_number
-        timestamp created_at
-    }
-    GAMES {
-        serial id PK
-        int home_team_id FK
-        int away_team_id FK
-        int home_score
-        int away_score
-        text status
-        timestamp scheduled_at
-        timestamp created_at
-    }
-    PLAYER_STATS {
-        serial id PK
-        int player_id FK
-        int game_id FK
-        int points
-        int rebounds
-        int assists
-        int steals
-        int blocks
-        real minutes
-    }
 ```
 
-### Detalle de Tablas Existentes
+### Tablas Activas e Índices
 
-| Tabla SQL | Export TS | Propósito | Restricciones Clave |
+| Tabla SQL | Migración | Propósito | Campos y Restricciones Clave |
 |---|---|---|---|
-| `teams` | `teams` | Franquicias NBA (`name`, `abbreviation`, `city`, `conference`, `division`). | `abbreviation` único (`UNIQUE`), `conference` en `'East' \| 'West'`. |
-| `players` | `players` | Jugadores con posición, dorsal y vínculo opcional al equipo actual. | `team_id -> teams.id` (nullable para agentes libres/históricos). |
-| `games` | `games` | Partidos entre equipo local y visitante con marcador, fecha y estado. | `home_team_id`, `away_team_id -> teams.id`; `status` default `'scheduled'`. |
-| `player_stats` | `PlayerStatsTable` | Boxscore individual por partido (`points`, `rebounds`, `assists`, `steals`, `blocks`, `minutes`). | `player_id -> players.id`, `game_id -> games.id`. |
+| `leagues` | `002` | Soporte multi-liga (`nba`, futuro FIBA/EuroLeague). | `slug` único (`UNIQUE`), `name`, `quarter_minutes`. |
+| `seasons` | `002` | Temporadas por liga (`2025-26`, `2026-27`). | `league_id -> leagues.id`, `is_active`, `season_type`. |
+| `teams` | `001`–`003` | Las 30 franquicias NBA con ficha técnica y arena. | `abbreviation` único, `conference`, `division`, `head_coach`, `arena_capacity`, `latitude`, `longitude`, `is_nba_cup_winner`. |
+| `players` | `001`, `003`, `007` | Jugadores NBA sincronizados desde ESPN. | `external_id` único (índice parcial `WHERE external_id IS NOT NULL`), `team_id -> teams.id`, `birth_date`, `height`, `photo_url`. |
+| `player_team_tenures` | `007` | Historial de etapas por equipo (traspasos/trades). | `player_id`, `team_id`, `jersey_number`, `position`, `is_active`, `joined_at`, `left_at`. |
+| `games` | `001`, `004`–`006` | Partidos con marcador, parciales y señales TV. | `external_id` único, `scheduled_at` (`TIMESTAMPTZ`), `quarter_scores` (`jsonb`), `broadcasters` (`jsonb`). |
+| `player_stats` | `001` | Boxscore individual por partido. | `player_id`, `game_id`, `points`, `rebounds`, `assists`, `steals`, `blocks`, `minutes`. |
+
+### Ejemplo Real — Upsert de Traspasos en `player_team_tenures` (`src/repositories/team-repository.ts`)
+Cuando `EspnNbaDataProvider.fetchTeamRoster` sincroniza un plantel, si un jugador aparece en un nuevo equipo, `syncRoster` cierra su etapa anterior (`isActive: false`, `leftAt: now`) y abre una nueva sin perder su historial:
+```typescript
+await trx
+  .updateTable('playerTeamTenures')
+  .set({ isActive: false, leftAt: now })
+  .where('playerId', '=', playerId)
+  .where('teamId', '!=', teamId)
+  .where('isActive', '=', true)
+  .execute();
+```
 
 ---
 
