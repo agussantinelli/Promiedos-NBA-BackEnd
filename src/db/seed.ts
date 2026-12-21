@@ -48,6 +48,7 @@ async function runSeed(): Promise<void> {
           arenaAddress: details?.arenaAddress ?? null,
           latitude: details?.latitude ?? null,
           longitude: details?.longitude ?? null,
+          isNbaCupWinner: franchise.abbreviation === 'BOS',
         })
         .onConflict((oc) =>
           oc.column('abbreviation').doUpdateSet({
@@ -70,6 +71,7 @@ async function runSeed(): Promise<void> {
             primaryColor: franchise.primaryColor,
             secondaryColor: franchise.secondaryColor,
             championships: franchise.championships,
+            isNbaCupWinner: franchise.abbreviation === 'BOS',
           }),
         )
         .execute();
