@@ -1,4 +1,6 @@
-import type { GameStatus, QuarterScores } from '../db/schema';
+import type { BroadcasterInfo, GameStatus, QuarterScores } from '../db/schema';
+
+export type BroadcasterDto = BroadcasterInfo;
 
 export interface GameTeamDto {
   id: number;
@@ -17,6 +19,7 @@ export interface GameDto {
   homeScore: number | null;
   awayScore: number | null;
   quarterScores: QuarterScores | null;
+  broadcasters: BroadcasterDto[];
   scheduledAt: string;
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;

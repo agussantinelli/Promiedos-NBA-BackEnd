@@ -16,6 +16,8 @@ export interface TeamStandingDto {
   gamesBehind: number;
   homeRecord: string;
   awayRecord: string;
+  lastTen: string;
+  streak: string;
   isNbaCupWinner: boolean;
 }
 
