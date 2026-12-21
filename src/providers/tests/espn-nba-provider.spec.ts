@@ -162,4 +162,58 @@ describe('EspnNbaDataProvider', () => {
       ],
     });
   });
+
+  it('maps ESPN team schedule completed games sorted by most recent', async () => {
+    const provider = new EspnNbaDataProvider({
+      scoreboardUrl: null,
+      rosterBaseUrl: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams',
+      httpOptions: {
+        fetchFn: async () =>
+          new Response(
+            JSON.stringify({
+              events: [
+                {
+                  id: '401910100',
+                  date: '2026-12-10T00:00Z',
+                  competitions: [
+                    {
+                      status: { period: 4, type: { state: 'post', completed: true } },
+                      competitors: [
+                        { homeAway: 'home', team: { abbreviation: 'BOS' }, score: { value: 112 } },
+                        { homeAway: 'away', team: { abbreviation: 'NY' }, score: { value: 104 } },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  id: '401910200',
+                  date: '2026-12-22T00:00Z',
+                  competitions: [
+                    {
+                      status: { period: 0, type: { state: 'pre', completed: false } },
+                      competitors: [
+                        { homeAway: 'home', team: { abbreviation: 'BOS' } },
+                        { homeAway: 'away', team: { abbreviation: 'GS' } },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            }),
+            { status: 200 },
+          ),
+      },
+    });
+
+    const games = await provider.fetchTeamRecentGames('BOS', 5);
+    expect(games).toHaveLength(1);
+    expect(games[0]).toMatchObject({
+      externalId: '401910100',
+      homeTeamAbbreviation: 'BOS',
+      awayTeamAbbreviation: 'NYK',
+      status: 'final',
+      homeScore: 112,
+      awayScore: 104,
+    });
+  });
 });

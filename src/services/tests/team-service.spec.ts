@@ -117,16 +117,22 @@ describe('team-service', () => {
     await expect(getTeamById(999, repository)).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  it('returns recent games for an existing team', async () => {
+  it('returns recent games for an existing team and syncs once within TTL', async () => {
     const findRecentGames = mock(async () => [sampleRecentGame]);
+    const syncRecentGames = mock(async () => 5);
+    const cache = new MemoryCacheStore();
     const repository = createRepositoryMock({
       findById: mock(async () => sampleDetail),
       findRecentGames,
     });
 
-    const result = await getTeamRecentGames(2, 5, repository);
+    const first = await getTeamRecentGames(2, 5, repository, { syncRecentGames, cache });
+    const second = await getTeamRecentGames(2, 5, repository, { syncRecentGames, cache });
 
-    expect(result).toEqual([sampleRecentGame]);
+    expect(first).toEqual([sampleRecentGame]);
+    expect(second).toEqual([sampleRecentGame]);
+    expect(syncRecentGames).toHaveBeenCalledTimes(1);
+    expect(syncRecentGames).toHaveBeenCalledWith('BOS', 5);
     expect(findRecentGames).toHaveBeenCalledWith(2, 5);
   });
 

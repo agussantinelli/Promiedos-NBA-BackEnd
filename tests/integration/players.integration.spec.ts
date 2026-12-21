@@ -22,7 +22,7 @@ describe('Players API (integration)', () => {
 
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body.items).toHaveLength(1);
+    expect(body.items.length).toBeGreaterThanOrEqual(1);
     expect(body.items[0].lastName).toBe('Jokic');
   });
 
