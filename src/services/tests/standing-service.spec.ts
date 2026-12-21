@@ -11,6 +11,7 @@ const teams: StandingTeamRecord[] = [
     conference: 'East',
     division: 'Atlantic',
     logoUrl: null,
+    isNbaCupWinner: true,
   },
   {
     id: 2,
@@ -20,6 +21,7 @@ const teams: StandingTeamRecord[] = [
     conference: 'East',
     division: 'Atlantic',
     logoUrl: null,
+    isNbaCupWinner: false,
   },
   {
     id: 3,
@@ -29,6 +31,7 @@ const teams: StandingTeamRecord[] = [
     conference: 'West',
     division: 'Pacific',
     logoUrl: null,
+    isNbaCupWinner: false,
   },
 ];
 
