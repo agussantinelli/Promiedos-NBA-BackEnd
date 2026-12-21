@@ -103,8 +103,28 @@
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 5</strong></td>
-      <td>Archivo histórico (NBA/ABA, HoF, Dato del día) y mapa interactivo de clubes</td>
+      <td><strong>Fase 10</strong></td>
+      <td>Seeding histórico masivo NBA/ABA (relocalizaciones, escudos, quintetos campeones, FMVP y series)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 11</strong></td>
+      <td>Equipos Históricos icónicos y Mejor Jugador + Top 3 leyendas por franquicia (<code>/api/history/iconic-squads</code>, <code>/legends</code>)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 12</strong></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13</strong></td>
+      <td>Hardening, observabilidad, PostgreSQL TLS y deploy productivo</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 14</strong></td>
+      <td>Expansión multi-liga (FIBA, EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
     </tr>
   </tbody>
