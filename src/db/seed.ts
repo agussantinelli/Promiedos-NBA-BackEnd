@@ -1,4 +1,5 @@
 import { getDb, getPgClient } from './index';
+import { SEED_ROSTER_PLAYERS, TEAM_DETAILS_BY_ABBR } from './team-details-data';
 import { NBA_FRANCHISES } from './teams-data';
 
 async function runSeed(): Promise<void> {
@@ -19,7 +20,7 @@ async function runSeed(): Promise<void> {
       .returning(['id'])
       .executeTakeFirstOrThrow();
 
-    const season = await trx
+    await trx
       .insertInto('seasons')
       .values({
         leagueId: league.id,
@@ -31,15 +32,22 @@ async function runSeed(): Promise<void> {
           isActive: true,
         }),
       )
-      .returning(['id'])
-      .executeTakeFirstOrThrow();
+      .execute();
 
     for (const franchise of NBA_FRANCHISES) {
+      const details = TEAM_DETAILS_BY_ABBR[franchise.abbreviation];
       await trx
         .insertInto('teams')
         .values({
           leagueId: league.id,
           ...franchise,
+          nickname: details?.nickname ?? null,
+          headCoach: details?.headCoach ?? null,
+          arenaCapacity: details?.arenaCapacity ?? null,
+          arenaOpenedYear: details?.arenaOpenedYear ?? null,
+          arenaAddress: details?.arenaAddress ?? null,
+          latitude: details?.latitude ?? null,
+          longitude: details?.longitude ?? null,
         })
         .onConflict((oc) =>
           oc.column('abbreviation').doUpdateSet({
@@ -51,6 +59,13 @@ async function runSeed(): Promise<void> {
             foundedYear: franchise.foundedYear,
             arena: franchise.arena,
             arenaImageUrl: franchise.arenaImageUrl,
+            nickname: details?.nickname ?? null,
+            headCoach: details?.headCoach ?? null,
+            arenaCapacity: details?.arenaCapacity ?? null,
+            arenaOpenedYear: details?.arenaOpenedYear ?? null,
+            arenaAddress: details?.arenaAddress ?? null,
+            latitude: details?.latitude ?? null,
+            longitude: details?.longitude ?? null,
             logoUrl: franchise.logoUrl,
             primaryColor: franchise.primaryColor,
             secondaryColor: franchise.secondaryColor,
@@ -60,107 +75,53 @@ async function runSeed(): Promise<void> {
         .execute();
     }
 
-    const existingPlayers = await trx.selectFrom('players').select(['id']).limit(1).execute();
+    const allTeams = await trx.selectFrom('teams').select(['id', 'abbreviation']).execute();
+    const allTeamMap = new Map(allTeams.map((team) => [team.abbreviation, team.id]));
 
-    if (existingPlayers.length === 0) {
-      const sampleTeams = await trx
-        .selectFrom('teams')
-        .select(['id', 'abbreviation'])
-        .where('abbreviation', 'in', ['LAL', 'BOS', 'DEN', 'SAS'])
-        .execute();
+    for (const player of SEED_ROSTER_PLAYERS) {
+      const teamId = allTeamMap.get(player.teamAbbreviation) ?? null;
+      const photoUrl = `https://cdn.nba.com/headshots/nba/latest/1040x760/${player.nbaPlayerId}.png`;
 
-      const teamMap = new Map(sampleTeams.map((team) => [team.abbreviation, team.id]));
+      const existing = await trx
+        .selectFrom('players')
+        .select(['id'])
+        .where('firstName', '=', player.firstName)
+        .where('lastName', '=', player.lastName)
+        .executeTakeFirst();
 
-      await trx
-        .insertInto('players')
-        .values([
-          {
-            firstName: 'LeBron',
-            lastName: 'James',
-            teamId: teamMap.get('LAL') ?? null,
-            position: 'F',
-            jerseyNumber: 23,
-            photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
-          },
-          {
-            firstName: 'Jayson',
-            lastName: 'Tatum',
-            teamId: teamMap.get('BOS') ?? null,
-            position: 'F',
-            jerseyNumber: 0,
-            photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/1628369.png',
-          },
-          {
-            firstName: 'Nikola',
-            lastName: 'Jokic',
-            teamId: teamMap.get('DEN') ?? null,
-            position: 'C',
-            jerseyNumber: 15,
-            photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png',
-          },
-          {
-            firstName: 'Victor',
-            lastName: 'Wembanyama',
-            teamId: teamMap.get('SAS') ?? null,
-            position: 'C',
-            jerseyNumber: 1,
-            photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/1641705.png',
-          },
-        ])
-        .execute();
-    }
-
-    const existingGames = await trx.selectFrom('games').select(['id']).limit(1).execute();
-
-    if (existingGames.length === 0) {
-      const sampleTeams = await trx
-        .selectFrom('teams')
-        .select(['id', 'abbreviation'])
-        .where('abbreviation', 'in', ['LAL', 'BOS', 'DEN', 'SAS'])
-        .execute();
-
-      const teamMap = new Map(sampleTeams.map((team) => [team.abbreviation, team.id]));
-      const lal = teamMap.get('LAL');
-      const bos = teamMap.get('BOS');
-      const den = teamMap.get('DEN');
-      const sas = teamMap.get('SAS');
-
-      if (lal && bos && den && sas) {
-        const now = new Date();
+      if (existing) {
         await trx
-          .insertInto('games')
-          .values([
-            {
-              seasonId: season.id,
-              homeTeamId: bos,
-              awayTeamId: lal,
-              homeScore: 114,
-              awayScore: 109,
-              status: 'final',
-              period: 4,
-              clock: '00:00',
-              quarterScores: { home: [28, 30, 27, 29], away: [26, 28, 29, 26] },
-              scheduledAt: now,
-            },
-            {
-              seasonId: season.id,
-              homeTeamId: den,
-              awayTeamId: sas,
-              homeScore: 84,
-              awayScore: 81,
-              status: 'live',
-              period: 3,
-              clock: '04:12',
-              quarterScores: { home: [31, 29, 24], away: [27, 30, 24] },
-              scheduledAt: now,
-            },
-          ])
+          .updateTable('players')
+          .set({
+            teamId,
+            position: player.position,
+            jerseyNumber: player.jerseyNumber,
+            birthDate: player.birthDate,
+            height: player.height,
+            photoUrl,
+          })
+          .where('id', '=', existing.id)
+          .execute();
+      } else {
+        await trx
+          .insertInto('players')
+          .values({
+            firstName: player.firstName,
+            lastName: player.lastName,
+            teamId,
+            position: player.position,
+            jerseyNumber: player.jerseyNumber,
+            birthDate: player.birthDate,
+            height: player.height,
+            photoUrl,
+          })
           .execute();
       }
     }
+
   });
 
-  console.log('Seed completed: NBA league, active season, 30 franchises and sample data');
+  console.log('Seed completed: NBA league, active season, 30 franchises and roster players');
   await getPgClient().end();
 }
 
