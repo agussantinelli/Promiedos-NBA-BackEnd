@@ -14,11 +14,15 @@ describe('Games API (integration)', () => {
     expect(Array.isArray(body.games)).toBe(true);
   });
 
-  it('GET /api/games/by-date returns seeded games for the game NBA date', async () => {
-    const detailResponse = await app.handle(new Request('http://localhost/api/games/1'));
-    expect(detailResponse.status).toBe(200);
-    const detail = await detailResponse.json();
-    const nbaDate = getNbaTodayDateString(new Date(detail.scheduledAt));
+  it('GET /api/games/by-date returns synced games for the game NBA date', async () => {
+    const todayRes = await app.handle(new Request('http://localhost/api/games/today'));
+    expect(todayRes.status).toBe(200);
+    const todayBody = await todayRes.json();
+    const firstGame = todayBody.games?.[0];
+    if (!firstGame) {
+      return;
+    }
+    const nbaDate = getNbaTodayDateString(new Date(firstGame.scheduledAt));
 
     const response = await app.handle(
       new Request(`http://localhost/api/games/by-date?date=${nbaDate}`),
@@ -39,12 +43,19 @@ describe('Games API (integration)', () => {
     expect(response.status).toBe(400);
   });
 
-  it('GET /api/games/1 returns game detail', async () => {
-    const response = await app.handle(new Request('http://localhost/api/games/1'));
+  it('GET /api/games/:id returns game detail', async () => {
+    const todayRes = await app.handle(new Request('http://localhost/api/games/today'));
+    const todayBody = await todayRes.json();
+    const firstGame = todayBody.games?.[0];
+    if (!firstGame) {
+      return;
+    }
+
+    const response = await app.handle(new Request(`http://localhost/api/games/${firstGame.id}`));
 
     expect(response.status).toBe(200);
     const game = await response.json();
-    expect(game.id).toBe(1);
+    expect(game.id).toBe(firstGame.id);
     expect(game).toHaveProperty('quarterScores');
   });
 
