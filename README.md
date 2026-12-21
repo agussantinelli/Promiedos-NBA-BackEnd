@@ -114,17 +114,22 @@
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
-      <td>Hardening, observabilidad, PostgreSQL TLS y deploy productivo</td>
+      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/api/tournaments/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 14</strong></td>
-      <td>Expansión multi-liga (FIBA, EuroLeague, ACB, LNB, G League)</td>
+      <td>Hardening, observabilidad, PostgreSQL TLS y deploy productivo</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 15</strong></td>
+      <td>Expansión multi-liga y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA (EuroLeague, ACB, LNB, G League)</td>
       <td>⬜ Pendiente</td>
     </tr>
   </tbody>
