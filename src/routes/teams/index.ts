@@ -1,5 +1,5 @@
 import { Elysia, t } from 'elysia';
-import { EspnNbaDataProvider } from '../../integrations/espn-nba-provider';
+import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { teamRepository } from '../../repositories/team-repository';
 import {
   getTeamById,

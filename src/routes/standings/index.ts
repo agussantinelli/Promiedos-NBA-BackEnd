@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia';
-import { EspnNbaDataProvider } from '../../integrations/espn-nba-provider';
+import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { standingRepository } from '../../repositories/standing-repository';
 import { getStandings } from '../../services/standing-service';
 import { loadEnv } from '../../utils/env';

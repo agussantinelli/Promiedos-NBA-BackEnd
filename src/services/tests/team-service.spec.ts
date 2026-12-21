@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test';
-import { MemoryCacheStore } from '../../integrations/cache-store';
+import { MemoryCacheStore } from '../../providers/cache-store';
 import type { TeamRepository } from '../../repositories/team-repository';
 import type {
   TeamDetailDto,

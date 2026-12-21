@@ -1,7 +1,7 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
 import type { Database } from '../db/schema';
-import type { ExternalTeamRoster } from '../integrations/nba-provider';
+import type { ExternalTeamRoster } from '../providers/nba-provider';
 import type {
   ListTeamsFilters,
   TeamDetailDto,

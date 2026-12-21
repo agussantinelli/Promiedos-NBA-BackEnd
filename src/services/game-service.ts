@@ -1,4 +1,4 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../integrations/cache-store';
+import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
 import { gameRepository, type GameRepository } from '../repositories/game-repository';
 import type { GameDto } from '../types/game';
 import { NotFoundError } from '../utils/errors';

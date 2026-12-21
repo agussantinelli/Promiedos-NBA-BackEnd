@@ -3,7 +3,7 @@ import type { GameRepository } from '../../repositories/game-repository';
 import type { GameDto } from '../../types/game';
 import { BadRequestError, NotFoundError } from '../../utils/errors';
 import { getGameById, listGamesByDate, listLiveGames, listTodayGames } from '../game-service';
-import { MemoryCacheStore } from '../../integrations/cache-store';
+import { MemoryCacheStore } from '../../providers/cache-store';
 
 const sampleGame: GameDto = {
   id: 1,

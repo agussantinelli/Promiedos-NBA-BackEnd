@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { getDb } from '../../db';
-import { EspnNbaDataProvider } from '../../integrations/espn-nba-provider';
+import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { gameRepository } from '../../repositories/game-repository';
 import {
   getGameById,

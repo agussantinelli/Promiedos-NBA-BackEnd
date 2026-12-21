@@ -1,5 +1,5 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../integrations/cache-store';
-import type { ExternalNewsItem } from '../integrations/nba-provider';
+import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import type { ExternalNewsItem } from '../providers/nba-provider';
 
 export interface NewsItemDto {
   id: string;

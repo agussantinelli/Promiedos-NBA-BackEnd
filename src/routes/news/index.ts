@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
-import { EspnNbaDataProvider } from '../../integrations/espn-nba-provider';
-import { RssNewsProvider } from '../../integrations/rss-news-provider';
+import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
+import { RssNewsProvider } from '../../providers/rss-news-provider';
 import { NewsService } from '../../services/news-service';
 import { loadEnv } from '../../utils/env';
 

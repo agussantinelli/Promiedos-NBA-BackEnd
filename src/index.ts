@@ -1,7 +1,7 @@
 import { createApp } from './app';
 import { getDb, getPgClient } from './db';
-import { EspnNbaDataProvider } from './integrations/espn-nba-provider';
-import { RssNewsProvider } from './integrations/rss-news-provider';
+import { EspnNbaDataProvider } from './providers/espn-nba-provider';
+import { RssNewsProvider } from './providers/rss-news-provider';
 import { createLiveSyncRepository, LiveSyncService } from './services/live-sync-service';
 import { loadEnv } from './utils/env';
 import { createLogger } from './utils/logger';

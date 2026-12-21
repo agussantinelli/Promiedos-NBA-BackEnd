@@ -1,5 +1,5 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../integrations/cache-store';
-import type { NbaDataProvider } from '../integrations/nba-provider';
+import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import type { NbaDataProvider } from '../providers/nba-provider';
 import {
   standingRepository,
   type StandingRepository,

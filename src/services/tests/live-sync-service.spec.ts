@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
-import { MemoryCacheStore } from '../../integrations/cache-store';
-import type { NbaDataProvider } from '../../integrations/nba-provider';
+import { MemoryCacheStore } from '../../providers/cache-store';
+import type { NbaDataProvider } from '../../providers/nba-provider';
 import { LiveSyncService, type LiveSyncRepository } from '../live-sync-service';
 
 describe('LiveSyncService', () => {

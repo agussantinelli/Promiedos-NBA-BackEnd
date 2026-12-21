@@ -1,10 +1,10 @@
 import { sql } from 'kysely';
 import type { BroadcasterInfo } from '../db/schema';
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../integrations/cache-store';
+import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
 import type {
   ExternalGameSnapshot,
   NbaDataProvider,
-} from '../integrations/nba-provider';
+} from '../providers/nba-provider';
 import { getNbaTodayDateString } from '../utils/nba-date';
 
 export interface LiveSyncRepository {
