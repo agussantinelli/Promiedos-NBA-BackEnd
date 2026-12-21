@@ -1,11 +1,11 @@
+import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../integrations/cache-store';
+import type { NbaDataProvider } from '../integrations/nba-provider';
 import {
   standingRepository,
   type StandingRepository,
   type StandingTeamRecord,
 } from '../repositories/standing-repository';
 import type { StandingsDto, TeamStandingDto } from '../types/standing';
-
-const NBA_CUP_WINNER_ABBR = 'BOS';
 
 interface MutableStanding {
   team: StandingTeamRecord;
@@ -16,6 +16,8 @@ interface MutableStanding {
   homeLosses: number;
   awayWins: number;
   awayLosses: number;
+  lastTen: string;
+  streak: string;
   pointDiff: number;
 }
 
@@ -58,7 +60,9 @@ function toConferenceList(entries: MutableStanding[]): TeamStandingDto[] {
         gamesBehind: 0,
         homeRecord: `${entry.homeWins}-${entry.homeLosses}`,
         awayRecord: `${entry.awayWins}-${entry.awayLosses}`,
-        isNbaCupWinner: entry.team.abbreviation === NBA_CUP_WINNER_ABBR,
+        lastTen: entry.lastTen,
+        streak: entry.streak,
+        isNbaCupWinner: entry.team.isNbaCupWinner,
       },
     };
   });
@@ -80,8 +84,20 @@ function toConferenceList(entries: MutableStanding[]): TeamStandingDto[] {
 
 export async function getStandings(
   repository: StandingRepository = standingRepository,
+  provider?: Pick<NbaDataProvider, 'fetchStandings'>,
+  cache: CacheStore = defaultCacheStore,
 ): Promise<StandingsDto> {
-  const [teams, games] = await Promise.all([repository.findTeams(), repository.findFinalGames()]);
+  if (provider) {
+    const cached = cache.get<StandingsDto>('standings:live');
+    if (cached) {
+      return cached;
+    }
+  }
+
+  const [teams, externalStandings] = await Promise.all([
+    repository.findTeams(),
+    provider ? provider.fetchStandings().catch(() => []) : Promise.resolve([]),
+  ]);
 
   const table = new Map<number, MutableStanding>();
   for (const team of teams) {
@@ -94,9 +110,42 @@ export async function getStandings(
       homeLosses: 0,
       awayWins: 0,
       awayLosses: 0,
+      lastTen: '0-0',
+      streak: '—',
       pointDiff: 0,
     });
   }
+
+  if (externalStandings.length > 0) {
+    const byAbbr = new Map(
+      Array.from(table.values()).map((entry) => [entry.team.abbreviation.toUpperCase(), entry]),
+    );
+    for (const ext of externalStandings) {
+      const entry = byAbbr.get(ext.teamAbbreviation.toUpperCase());
+      if (!entry) {
+        continue;
+      }
+      entry.wins = ext.wins;
+      entry.losses = ext.losses;
+      entry.played = ext.wins + ext.losses;
+      entry.homeWins = ext.homeWins;
+      entry.homeLosses = ext.homeLosses;
+      entry.awayWins = ext.awayWins;
+      entry.awayLosses = ext.awayLosses;
+      entry.lastTen = ext.lastTen ?? '0-0';
+      entry.streak = ext.streak ?? '—';
+    }
+
+    const allEntries = Array.from(table.values());
+    const dto: StandingsDto = {
+      east: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'East')),
+      west: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'West')),
+    };
+    cache.set('standings:live', dto, CACHE_TTL_MS.STANDINGS);
+    return dto;
+  }
+
+  const games = await repository.findFinalGames();
 
   for (const game of games) {
     const home = table.get(game.homeTeamId);
