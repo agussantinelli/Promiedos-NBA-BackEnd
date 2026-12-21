@@ -8,17 +8,6 @@ export interface TeamExtraDetails {
   longitude: number;
 }
 
-export interface PlayerSeedEntry {
-  teamAbbreviation: string;
-  firstName: string;
-  lastName: string;
-  position: string;
-  jerseyNumber: number;
-  birthDate: string;
-  height: string;
-  nbaPlayerId: number;
-}
-
 export const TEAM_DETAILS_BY_ABBR: Record<string, TeamExtraDetails> = {
   ATL: { nickname: 'Hawks', headCoach: 'Quin Snyder', arenaCapacity: 16888, arenaOpenedYear: 1999, arenaAddress: '1 State Farm Dr, Atlanta, GA 30303', latitude: 33.7573, longitude: -84.3963 },
   BOS: { nickname: "The C's", headCoach: 'Joe Mazzulla', arenaCapacity: 19156, arenaOpenedYear: 1995, arenaAddress: '100 Legends Way, Boston, MA 02114', latitude: 42.3662, longitude: -71.0621 },
@@ -51,36 +40,3 @@ export const TEAM_DETAILS_BY_ABBR: Record<string, TeamExtraDetails> = {
   UTA: { nickname: 'Jazz', headCoach: 'Will Hardy', arenaCapacity: 18206, arenaOpenedYear: 1991, arenaAddress: '301 S Temple, Salt Lake City, UT 84101', latitude: 40.7683, longitude: -111.9011 },
   WAS: { nickname: 'Wizards', headCoach: 'Brian Keefe', arenaCapacity: 20356, arenaOpenedYear: 1997, arenaAddress: '601 F St NW, Washington, DC 20004', latitude: 38.8981, longitude: -77.0209 },
 };
-
-export const SEED_ROSTER_PLAYERS: PlayerSeedEntry[] = [
-  { teamAbbreviation: 'BOS', firstName: 'Jayson', lastName: 'Tatum', position: 'F', jerseyNumber: 0, birthDate: '1998-03-03', height: '2.03 m', nbaPlayerId: 1628369 },
-  { teamAbbreviation: 'BOS', firstName: 'Jaylen', lastName: 'Brown', position: 'G-F', jerseyNumber: 7, birthDate: '1996-10-24', height: '1.98 m', nbaPlayerId: 1627759 },
-  { teamAbbreviation: 'BOS', firstName: 'Derrick', lastName: 'White', position: 'G', jerseyNumber: 9, birthDate: '1994-07-02', height: '1.93 m', nbaPlayerId: 1628401 },
-  { teamAbbreviation: 'BOS', firstName: 'Jrue', lastName: 'Holiday', position: 'G', jerseyNumber: 4, birthDate: '1990-06-12', height: '1.93 m', nbaPlayerId: 201950 },
-  { teamAbbreviation: 'BOS', firstName: 'Kristaps', lastName: 'Porzingis', position: 'C', jerseyNumber: 8, birthDate: '1995-08-02', height: '2.18 m', nbaPlayerId: 204001 },
-  { teamAbbreviation: 'LAL', firstName: 'LeBron', lastName: 'James', position: 'F', jerseyNumber: 23, birthDate: '1984-12-30', height: '2.06 m', nbaPlayerId: 2544 },
-  { teamAbbreviation: 'LAL', firstName: 'Luka', lastName: 'Doncic', position: 'G', jerseyNumber: 77, birthDate: '1999-02-28', height: '1.98 m', nbaPlayerId: 1629029 },
-  { teamAbbreviation: 'LAL', firstName: 'Austin', lastName: 'Reaves', position: 'G', jerseyNumber: 15, birthDate: '1998-05-29', height: '1.96 m', nbaPlayerId: 1630559 },
-  { teamAbbreviation: 'LAL', firstName: 'Rui', lastName: 'Hachimura', position: 'F', jerseyNumber: 28, birthDate: '1998-02-08', height: '2.03 m', nbaPlayerId: 1629060 },
-  { teamAbbreviation: 'DEN', firstName: 'Nikola', lastName: 'Jokic', position: 'C', jerseyNumber: 15, birthDate: '1995-02-19', height: '2.11 m', nbaPlayerId: 203999 },
-  { teamAbbreviation: 'DEN', firstName: 'Jamal', lastName: 'Murray', position: 'G', jerseyNumber: 27, birthDate: '1997-02-23', height: '1.93 m', nbaPlayerId: 1627750 },
-  { teamAbbreviation: 'DEN', firstName: 'Aaron', lastName: 'Gordon', position: 'F', jerseyNumber: 32, birthDate: '1995-09-16', height: '2.03 m', nbaPlayerId: 203932 },
-  { teamAbbreviation: 'SAS', firstName: 'Victor', lastName: 'Wembanyama', position: 'C', jerseyNumber: 1, birthDate: '2004-01-04', height: '2.24 m', nbaPlayerId: 1641705 },
-  { teamAbbreviation: 'SAS', firstName: 'De\'Aaron', lastName: 'Fox', position: 'G', jerseyNumber: 4, birthDate: '1997-12-20', height: '1.91 m', nbaPlayerId: 1628368 },
-  { teamAbbreviation: 'SAS', firstName: 'Stephon', lastName: 'Castle', position: 'G', jerseyNumber: 5, birthDate: '2004-11-01', height: '1.98 m', nbaPlayerId: 1642264 },
-  { teamAbbreviation: 'OKC', firstName: 'Shai', lastName: 'Gilgeous-Alexander', position: 'G', jerseyNumber: 2, birthDate: '1998-07-12', height: '1.98 m', nbaPlayerId: 1628983 },
-  { teamAbbreviation: 'OKC', firstName: 'Jalen', lastName: 'Williams', position: 'F', jerseyNumber: 8, birthDate: '2001-04-14', height: '1.96 m', nbaPlayerId: 1631114 },
-  { teamAbbreviation: 'OKC', firstName: 'Chet', lastName: 'Holmgren', position: 'C', jerseyNumber: 7, birthDate: '2002-05-01', height: '2.16 m', nbaPlayerId: 1631096 },
-  { teamAbbreviation: 'GSW', firstName: 'Stephen', lastName: 'Curry', position: 'G', jerseyNumber: 30, birthDate: '1988-03-14', height: '1.88 m', nbaPlayerId: 201939 },
-  { teamAbbreviation: 'GSW', firstName: 'Draymond', lastName: 'Green', position: 'F', jerseyNumber: 23, birthDate: '1990-03-04', height: '1.98 m', nbaPlayerId: 203110 },
-  { teamAbbreviation: 'NYK', firstName: 'Jalen', lastName: 'Brunson', position: 'G', jerseyNumber: 11, birthDate: '1996-08-31', height: '1.88 m', nbaPlayerId: 1628973 },
-  { teamAbbreviation: 'NYK', firstName: 'Karl-Anthony', lastName: 'Towns', position: 'C', jerseyNumber: 32, birthDate: '1995-11-15', height: '2.13 m', nbaPlayerId: 1626157 },
-  { teamAbbreviation: 'MIL', firstName: 'Giannis', lastName: 'Antetokounmpo', position: 'F', jerseyNumber: 34, birthDate: '1994-12-06', height: '2.11 m', nbaPlayerId: 203507 },
-  { teamAbbreviation: 'MIN', firstName: 'Anthony', lastName: 'Edwards', position: 'G', jerseyNumber: 5, birthDate: '2001-08-05', height: '1.93 m', nbaPlayerId: 1630162 },
-  { teamAbbreviation: 'CLE', firstName: 'Donovan', lastName: 'Mitchell', position: 'G', jerseyNumber: 45, birthDate: '1996-09-07', height: '1.91 m', nbaPlayerId: 1628378 },
-  { teamAbbreviation: 'PHI', firstName: 'Joel', lastName: 'Embiid', position: 'C', jerseyNumber: 21, birthDate: '1994-03-16', height: '2.13 m', nbaPlayerId: 203954 },
-  { teamAbbreviation: 'MIA', firstName: 'Bam', lastName: 'Adebayo', position: 'C', jerseyNumber: 13, birthDate: '1997-07-18', height: '2.06 m', nbaPlayerId: 1628389 },
-  { teamAbbreviation: 'PHX', firstName: 'Devin', lastName: 'Booker', position: 'G', jerseyNumber: 1, birthDate: '1996-10-30', height: '1.98 m', nbaPlayerId: 1626164 },
-  { teamAbbreviation: 'DAL', firstName: 'Kyrie', lastName: 'Irving', position: 'G', jerseyNumber: 11, birthDate: '1992-03-23', height: '1.88 m', nbaPlayerId: 202681 },
-  { teamAbbreviation: 'IND', firstName: 'Tyrese', lastName: 'Haliburton', position: 'G', jerseyNumber: 0, birthDate: '2000-02-29', height: '1.96 m', nbaPlayerId: 1630169 },
-];
