@@ -49,6 +49,45 @@ function sanitizeValue(value: unknown, depth = 0): unknown {
   return value;
 }
 
+function extractLocation(stack?: string): string | null {
+  if (!stack) {
+    return null;
+  }
+  const lines = stack.split('\n').slice(1);
+  const appLine = lines.find((line) => line.includes('src\\') || line.includes('src/')) ?? lines[0];
+  return appLine ? appLine.trim().replace(/^at\s+/, '') : null;
+}
+
+function formatReadable(level: LogLevel, message: string, context: Record<string, unknown>): string {
+  const time = new Date().toISOString().slice(11, 19);
+  const metaParts: string[] = [];
+  if (context.method && context.path) {
+    metaParts.push(`${String(context.method)} ${String(context.path)}`);
+  }
+  if (context.statusCode !== undefined) {
+    metaParts.push(String(context.statusCode));
+  }
+  if (context.durationMs !== undefined) {
+    metaParts.push(`${String(context.durationMs)}ms`);
+  }
+  if (context.requestId) {
+    metaParts.push(`req=${String(context.requestId).slice(0, 8)}`);
+  }
+
+  const header = `[${time}] ${level.toUpperCase()} ${message}${metaParts.length > 0 ? ` (${metaParts.join(' · ')})` : ''}`;
+  const errObj = context.err as { name?: string; message?: string; stack?: string } | undefined;
+  if (!errObj) {
+    return header;
+  }
+
+  const location = extractLocation(errObj.stack);
+  const lines = [header, `  -> ${errObj.name ?? 'Error'}: ${errObj.message ?? 'Unknown error'}`];
+  if (location) {
+    lines.push(`  -> Ubicación: ${location}`);
+  }
+  return lines.join('\n');
+}
+
 export interface Logger {
   debug(context: LogContext, message: string): void;
   info(context: LogContext, message: string): void;
@@ -74,14 +113,18 @@ export function createLogger(
     }
 
     const sanitized = sanitizeValue(context) as Record<string, unknown>;
-    const payload = {
-      timestamp: new Date().toISOString(),
-      level,
-      message,
-      ...sanitized,
-    };
+    if (nodeEnv === 'production') {
+      const payload = {
+        timestamp: new Date().toISOString(),
+        level,
+        message,
+        ...sanitized,
+      };
+      sink(level, JSON.stringify(payload));
+      return;
+    }
 
-    sink(level, JSON.stringify(payload));
+    sink(level, formatReadable(level, message, sanitized));
   };
 
   return {
