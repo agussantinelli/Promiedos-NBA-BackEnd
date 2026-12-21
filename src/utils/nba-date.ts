@@ -1,6 +1,6 @@
 import { BadRequestError } from './errors';
 
-const NBA_TIMEZONE = 'America/New_York';
+const NBA_TIMEZONE = 'America/Argentina/Buenos_Aires';
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function getTimeZoneOffsetMs(date: Date, timeZone: string): number {

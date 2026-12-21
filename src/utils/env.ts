@@ -6,6 +6,11 @@ export interface AppEnv {
   host: string;
   corsOrigin: string;
   nodeEnv: NodeEnv;
+  enableLiveSync: boolean;
+  nbaScoreboardUrl: string | null;
+  nbaStandingsUrl: string | null;
+  nbaNewsRssUrl: string | null;
+  nbaRosterBaseUrl: string | null;
 }
 
 function parseNodeEnv(value: string | undefined): NodeEnv {
@@ -24,6 +29,11 @@ function parsePort(value: string | undefined): number {
     throw new Error(`Invalid PORT environment variable: ${value}`);
   }
   return parsed;
+}
+
+function parseOptionalUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
 }
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): AppEnv {
@@ -45,5 +55,10 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     host: source.HOST?.trim() || '0.0.0.0',
     corsOrigin,
     nodeEnv,
+    enableLiveSync: source.ENABLE_LIVE_SYNC?.trim().toLowerCase() === 'true',
+    nbaScoreboardUrl: parseOptionalUrl(source.NBA_SCOREBOARD_URL),
+    nbaStandingsUrl: parseOptionalUrl(source.NBA_STANDINGS_URL),
+    nbaNewsRssUrl: parseOptionalUrl(source.NBA_NEWS_RSS_URL),
+    nbaRosterBaseUrl: parseOptionalUrl(source.NBA_ROSTER_BASE_URL),
   };
 }
