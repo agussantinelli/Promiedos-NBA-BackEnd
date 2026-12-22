@@ -61,7 +61,8 @@
 | `POST` | `/api/sync/today` | — | ✅ Fase 5 | Sincronización manual de partidos del día, standings y campeón NBA Cup. |
 | `GET` | `/api/teams/:id/games` | `:id`, `?limit=82` | ✅ Fase 6 | Calendario y resultados completos de la franquicia en la temporada. |
 | `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Métricas de equipo en vivo (`ORtg`, `DRtg`, `Net Rtg`, `Pace`, `PPG`, `OPPG`, `TC%`, `3P%`, `TL%`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
-| `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ⬜ Fase 5 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
+| `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
+| `GET` | `/api/teams/:id/history` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Respuesta consolidada para pestaña `Historia`: `profile` (fundación, mudanzas, colores, rivales, idiosincrasia), `championships`, `finalsAppearances` y `hallOfFame`. |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -74,11 +75,12 @@
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/history/mvps` | `?from=...&to=...` | ⬜ Fase 5 | Ganadores históricos del premio MVP por temporada. |
-| `GET` | `/api/history/champions` | `?league=all\|nba\|aba&from=...&to=...` | ⬜ Fase 5 | Historial completo de títulos **NBA y ABA**, resultados de Finales y quintetos campeones. |
-| `GET` | `/api/history/hall-of-fame` | `?year=...&teamId=...` | ⬜ Fase 5 | Miembros ingresados al Naismith Basketball Hall of Fame. |
-| `GET` | `/api/history/all-star` | `?season=...` | ⬜ Fase 5 | Participaciones y MVPs del All-Star Game. |
-| `GET` | `/api/history/fact-of-the-day` | `?date=YYYY-MM-DD` (opcional) | ⬜ Fase 5 | **Dato del día**: efeméride o curiosidad estadística NBA/ABA en español. |
+| `GET` | `/api/history/mvps` | — | ✅ Fase 8.1 | Ganadores históricos de `MVP` y `FMVP` con campo `league` (`'NBA' \| 'ABA'`) y franquicia. |
+| `GET` | `/api/history/champions` | `?league=all\|nba\|aba` | ✅ Fase 8.1 | Historial completo de títulos **NBA (`1947–2026`) y ABA (`1968–1976`)**, resultados de Finales y quintetos titulares (`1990–2026`). |
+| `GET` | `/api/history/palmares` | `?league=all\|nba\|aba` | ✅ Fase 8.1 | Ranking agregado por continuidad de franquicia (`totalTitles`, `nbaTitles`, `abaTitles`, `years`). |
+| `GET` | `/api/history/hall-of-fame` | — | ✅ Fase 8.1 | Miembros ingresados al Naismith Basketball Hall of Fame sincronizados desde `awards`. |
+| `GET` | `/api/history/all-star` | — | ✅ Fase 8.1 | Selecciones All-Star y All-Star Game MVPs (`1951–2026`). |
+| `GET` | `/api/history/fact-of-the-day` | — | ✅ Fase 8.1 | **Dato del día**: efeméride NBA/ABA por fecha exacta con fallback determinístico `dayOfYear % count`. |
 
 ---
 
