@@ -589,7 +589,7 @@ export const HISTORICAL_RECORDS: HistoricalRecordSeed[] = [
   },
   {
     playerKey: 'luka-doncic',
-    teamAbbr: 'LAL',
+    teamAbbr: 'DAL',
     category: 'SINGLE_GAME',
     title: 'Partido de 73 puntos y doble campeón anotador',
     description: 'Anotó 73 puntos en un solo partido en enero de 2024 y conquistó dos títulos de máximo anotador NBA (2024 y 2026).',
@@ -616,7 +616,7 @@ export const HISTORICAL_RECORDS: HistoricalRecordSeed[] = [
   },
   {
     playerKey: 'wilt-chamberlain',
-    teamAbbr: 'PHI',
+    teamAbbr: 'GSW',
     category: 'SINGLE_GAME',
     title: 'El partido de los 100 puntos',
     description: 'El 2 de marzo de 1962 anotó 100 puntos con Philadelphia Warriors frente a New York Knicks en Hershey, marca jamás igualada.',

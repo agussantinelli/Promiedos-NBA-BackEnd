@@ -209,7 +209,7 @@ export const EXTRA_HISTORICAL_RECORDS: HistoricalRecordSeed[] = [
   },
   {
     playerKey: 'wilt-chamberlain',
-    teamAbbr: 'PHI',
+    teamAbbr: 'GSW',
     category: 'SCORING',
     title: 'Mayor promedio anotador en una temporada (50.4 PPG)',
     description: 'En la campaña 1961-62 promedió 50.4 puntos y 25.7 rebotes por encuentro, jugando 48.5 minutos de media por partido.',
@@ -218,7 +218,7 @@ export const EXTRA_HISTORICAL_RECORDS: HistoricalRecordSeed[] = [
   },
   {
     playerKey: 'wilt-chamberlain',
-    teamAbbr: 'PHI',
+    teamAbbr: 'GSW',
     category: 'SINGLE_GAME',
     title: 'Récord de rebotes en un partido y líder histórico total',
     description: 'Capturó 55 rebotes en un solo juego frente a los Celtics de Bill Russell (1960) y ostenta el récord histórico de rebotes en carrera con 23.924.',
@@ -592,11 +592,11 @@ export const EXTRA_DAILY_FACTS: DailyFactSeed[] = [
   },
   {
     month: 6,
-    day: 18,
+    day: 20,
     year: 2013,
     league: 'NBA',
-    title: 'El triple milagroso de Ray Allen en el Juego 6',
-    description: 'Tras rebote ofensivo de Chris Bosh, Ray Allen retrocedió hasta la esquina y empató el Juego 6 ante Spurs a 5.2 segundos del cierre, salvando el campeonato de Miami.',
+    title: 'Miami Heat retiene el título en el Juego 7 ante Spurs',
+    description: 'Dos días después del triple milagroso de Ray Allen en el Juego 6, Miami Heat venció 95-88 a San Antonio Spurs en el Juego 7 con 37 puntos de LeBron James.',
     teamAbbr: 'MIA',
     playerKey: 'ray-allen',
   },
@@ -677,7 +677,7 @@ export const EXTRA_DAILY_FACTS: DailyFactSeed[] = [
     league: 'NBA',
     title: 'Los 55 rebotes de Wilt Chamberlain en una noche',
     description: 'Frente a los Boston Celtics de Bill Russell, Wilt Chamberlain bajó 55 rebotes en un solo juego, una marca que jamás volvió a ser amenazada.',
-    teamAbbr: 'PHI',
+    teamAbbr: 'GSW',
     playerKey: 'wilt-chamberlain',
   },
   {
