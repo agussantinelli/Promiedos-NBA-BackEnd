@@ -20,6 +20,7 @@ describe('loadEnv', () => {
       nbaRosterBaseUrl: null,
       nbaGameSummaryUrl: null,
       nbaLeadersUrl: null,
+      nbaAthleteOverviewBaseUrl: null,
     });
   });
 
@@ -80,6 +81,7 @@ describe('loadEnv', () => {
       nbaRosterBaseUrl: null,
       nbaGameSummaryUrl: null,
       nbaLeadersUrl: null,
+      nbaAthleteOverviewBaseUrl: null,
     });
   });
 
