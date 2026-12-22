@@ -16,6 +16,7 @@ const samplePlayer: PlayerDto = {
     name: 'Lakers',
     abbreviation: 'LAL',
     city: 'Los Angeles',
+    logoUrl: null,
   },
 };
 
