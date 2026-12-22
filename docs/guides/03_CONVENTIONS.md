@@ -41,5 +41,5 @@
 
 Antes de dar por terminada una tarea, verificar [`readme-auto-sync`](../../.agent/skills/readme-auto-sync/SKILL.md):
 - ¿Cambiaron archivos o carpetas? → Actualizar `README.md` y `.agent/AGENTS.md`.
-- ¿Cambió el schema o los endpoints? → Actualizar `docs/code/02_DOMAIN_AND_PERSISTENCE.md` y `04_API_ENDPOINTS.md`.
+- ¿Cambió el schema o los endpoints? → Actualizar `docs/code/02_DOMAIN_AND_PERSISTENCE.md` y `04_API_ENDPOINTS_CATALOG.md`.
 - ¿Avanzó una fase o cambió el conteo de tests? → Actualizar `../Promiedos-NBA-FrontEnd/ROADMAP.md`, `README.md` y `docs/guides/02_TESTING.md`.
