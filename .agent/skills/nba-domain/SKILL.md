@@ -15,8 +15,9 @@ Directrices de negocio para mantener consistencia semántica y matemática en to
    - **Stocks:** `steals + blocks` (por partido o promedio por partido: `SPG + BPG`).
    - **Promedios (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`):** Dividir por partidos jugados (`gamesPlayed > 0`). Si `gamesPlayed === 0`, devolver `0` (nunca `NaN` ni `Infinity`).
    - **Redondeo:** Mantener precisión interna en `number` y redondear consistentemente a 1 decimal (o 2 en porcentajes) en los DTOs de salida.
-4. **Zonas Horarias:** Almacenar timestamps en UTC (`timestamp with time zone` recomendado en evolución de Fase 1) y resolver filtros por fecha (`by-date?date=YYYY-MM-DD`) con criterio explícito de jornada NBA (ET / America/New_York para partidos nocturnos).
-5. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga para habilitar Fase 5 (FIBA 40 min, EuroLeague, ACB, LNB).
+4. **Zonas Horarias (Argentina UTC-3):** Almacenar timestamps en UTC (`TIMESTAMPTZ`) y resolver la jornada actual (`today`) y filtros por fecha (`by-date?date=YYYY-MM-DD`) usando **`America/Argentina/Buenos_Aires`** en `src/utils/nba-date.ts`.
+5. **Historial de Planteles y Traspasos (`player_team_tenures`):** Nunca sobrescribir el historial de un jugador al ser traspasado; cerrar su etapa activa anterior (`is_active = false`, `left_at`) y abrir una nueva etapa activa en el equipo destino.
+6. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga (`leagues.quarter_minutes`) para habilitar Fase 12/13 (FIBA 40 min, EuroLeague, ACB, LNB).
 
 ## ✅ Checklist de Verificación
 
