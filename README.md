@@ -398,7 +398,8 @@ bun test
     <a href="./docs/code/02_DOMAIN_AND_PERSISTENCE.md"><code>02_DOMAIN_AND_PERSISTENCE.md</code></a> ·
     <a href="./docs/code/03_SECURITY.md"><code>03_SECURITY.md</code></a> ·
     <a href="./docs/code/04_API_ENDPOINTS.md"><code>04_API_ENDPOINTS.md</code></a> ·
-    <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a>
+    <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a> ·
+    <a href="./docs/code/06_DATABASE_AND_PERSISTENCE_GUIDE.md"><code>06_DATABASE_AND_PERSISTENCE_GUIDE.md</code></a>
   </li>
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
@@ -472,13 +473,13 @@ bun test
     <tr>
       <td><strong>Fase 5</strong></td>
       <td>Datos reales en vivo (cero hardcodeo), standings dinámicos, seeding completo y caché TTL</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-5--datos-reales-en-vivo-standings-dinámicos-y-seeding-completo" target="_blank">Ver Fase 5</a></td>
     </tr>
     <tr>
       <td><strong>Fase 6</strong></td>
       <td>Boxscores, jugadores, estadísticas avanzadas (<code>Stocks</code>) y transmisiones oficiales</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-6--boxscores-jugadores-estadísticas-avanzadas-y-transmisiones" target="_blank">Ver Fase 6</a></td>
     </tr>
     <tr>
