@@ -17,8 +17,10 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 1** | Base de datos PostgreSQL, migraciones `001` + `002` y `seed.ts` NBA | ✅ Completada |
 | **Fase 2** | Core NBA (`teams`, `games`, `players`, `standings`), repositorios y `bun test` | ✅ Completada |
 | **Fase 3** | Integración con FrontEnd (`/` + `/standings` + `/teams` + `/games/[id]`) | ✅ Completada |
-| **Fase 4** | Estadísticas avanzadas (`Stocks`), boxscores completos y `broadcasters` | ⬜ Pendiente |
-| **Fase 5** | Archivo histórico (NBA/ABA, HoF, Dato del día) y coordenadas para mapa | ⬜ Pendiente |
+| **Fase 4** | Investigación de APIs en tiempo real y contrato `NbaDataProvider` | ✅ Completada |
+| **Fase 5** | Datos reales en vivo desde ESPN/RSS, caché LRU+TTL, roster con `player_team_tenures` y broadcasters | ✅ Completada |
+| **Fase 6** | Boxscores completos (`008`), `stats-math` (`Stocks`), `/api/stats/leaders`, `/api/players/:id/stats` y `/api/teams/:id/stats` | ✅ Completada |
+| **Fase 7** | Archivo histórico (NBA/ABA, HoF, Dato del día) y coordenadas para mapa | ⬜ Pendiente |
 
 ---
 
