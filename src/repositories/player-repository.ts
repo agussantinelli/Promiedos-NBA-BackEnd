@@ -19,6 +19,7 @@ interface JoinedPlayerRow {
   teamName: string | null;
   teamAbbreviation: string | null;
   teamCity: string | null;
+  teamLogoUrl: string | null;
 }
 
 function mapPlayerRow(row: JoinedPlayerRow): PlayerDto {
@@ -32,6 +33,7 @@ function mapPlayerRow(row: JoinedPlayerRow): PlayerDto {
           name: row.teamName,
           abbreviation: row.teamAbbreviation,
           city: row.teamCity,
+          logoUrl: row.teamLogoUrl ?? null,
         }
       : null;
 
@@ -88,6 +90,7 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
           't.name as teamName',
           't.abbreviation as teamAbbreviation',
           't.city as teamCity',
+          't.logoUrl as teamLogoUrl',
         ])
         .groupBy([
           'p.id',
@@ -100,6 +103,7 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
           't.name',
           't.abbreviation',
           't.city',
+          't.logoUrl',
         ])
         .orderBy(sql`COALESCE(SUM(ps.points), 0)`, 'desc')
         .orderBy('p.lastName', 'asc')
@@ -129,6 +133,7 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
           't.name as teamName',
           't.abbreviation as teamAbbreviation',
           't.city as teamCity',
+          't.logoUrl as teamLogoUrl',
         ])
         .where('p.id', '=', id)
         .executeTakeFirst();
