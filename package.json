@@ -14,7 +14,8 @@
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\"",
     "db:migrate": "bun run src/db/migrate.ts",
-    "db:seed": "bun run src/db/seed.ts"
+    "db:seed": "bun run src/db/seed.ts",
+    "db:seed-history": "bun run src/db/seed-history.ts"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
