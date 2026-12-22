@@ -9,7 +9,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('city', 'text', (col) => col.notNull())
     .addColumn('conference', 'text', (col) => col.notNull())
     .addColumn('division', 'text', (col) => col.notNull())
-    .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
+    .addColumn('created_at', 'timestamp', (col) =>
+      col.defaultTo(sql`now()`).notNull(),
+    )
     .execute();
 
   await db.schema
@@ -20,26 +22,38 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('team_id', 'integer', (col) => col.references('teams.id'))
     .addColumn('position', 'text')
     .addColumn('jersey_number', 'integer')
-    .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
+    .addColumn('created_at', 'timestamp', (col) =>
+      col.defaultTo(sql`now()`).notNull(),
+    )
     .execute();
 
   await db.schema
     .createTable('games')
     .addColumn('id', 'serial', (col) => col.primaryKey())
-    .addColumn('home_team_id', 'integer', (col) => col.references('teams.id').notNull())
-    .addColumn('away_team_id', 'integer', (col) => col.references('teams.id').notNull())
+    .addColumn('home_team_id', 'integer', (col) =>
+      col.references('teams.id').notNull(),
+    )
+    .addColumn('away_team_id', 'integer', (col) =>
+      col.references('teams.id').notNull(),
+    )
     .addColumn('home_score', 'integer')
     .addColumn('away_score', 'integer')
     .addColumn('status', 'text', (col) => col.notNull().defaultTo('scheduled'))
     .addColumn('scheduled_at', 'timestamp', (col) => col.notNull())
-    .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
+    .addColumn('created_at', 'timestamp', (col) =>
+      col.defaultTo(sql`now()`).notNull(),
+    )
     .execute();
 
   await db.schema
     .createTable('player_stats')
     .addColumn('id', 'serial', (col) => col.primaryKey())
-    .addColumn('player_id', 'integer', (col) => col.references('players.id').notNull())
-    .addColumn('game_id', 'integer', (col) => col.references('games.id').notNull())
+    .addColumn('player_id', 'integer', (col) =>
+      col.references('players.id').notNull(),
+    )
+    .addColumn('game_id', 'integer', (col) =>
+      col.references('games.id').notNull(),
+    )
     .addColumn('points', 'integer', (col) => col.notNull().defaultTo(0))
     .addColumn('rebounds', 'integer', (col) => col.notNull().defaultTo(0))
     .addColumn('assists', 'integer', (col) => col.notNull().defaultTo(0))

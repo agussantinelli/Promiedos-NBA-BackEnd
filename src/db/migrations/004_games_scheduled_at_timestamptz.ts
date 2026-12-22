@@ -7,5 +7,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
-  await sql`ALTER TABLE games ALTER COLUMN scheduled_at TYPE timestamp`.execute(db);
+  await sql`ALTER TABLE games ALTER COLUMN scheduled_at TYPE timestamp`.execute(
+    db,
+  );
 }

@@ -6,17 +6,25 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('id', 'serial', (col) => col.primaryKey())
     .addColumn('slug', 'text', (col) => col.notNull().unique())
     .addColumn('name', 'text', (col) => col.notNull())
-    .addColumn('quarter_minutes', 'integer', (col) => col.notNull().defaultTo(12))
-    .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
+    .addColumn('quarter_minutes', 'integer', (col) =>
+      col.notNull().defaultTo(12),
+    )
+    .addColumn('created_at', 'timestamp', (col) =>
+      col.defaultTo(sql`now()`).notNull(),
+    )
     .execute();
 
   await db.schema
     .createTable('seasons')
     .addColumn('id', 'serial', (col) => col.primaryKey())
-    .addColumn('league_id', 'integer', (col) => col.references('leagues.id').notNull())
+    .addColumn('league_id', 'integer', (col) =>
+      col.references('leagues.id').notNull(),
+    )
     .addColumn('label', 'text', (col) => col.notNull())
     .addColumn('is_active', 'boolean', (col) => col.notNull().defaultTo(false))
-    .addColumn('created_at', 'timestamp', (col) => col.defaultTo(sql`now()`).notNull())
+    .addColumn('created_at', 'timestamp', (col) =>
+      col.defaultTo(sql`now()`).notNull(),
+    )
     .execute();
 
   await db.schema
@@ -74,7 +82,10 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 export async function down(db: Kysely<unknown>): Promise<void> {
   await db.schema.dropIndex('player_stats_player_game_uq').ifExists().execute();
   await db.schema.dropIndex('players_team_id_idx').ifExists().execute();
-  await db.schema.dropIndex('games_scheduled_at_status_idx').ifExists().execute();
+  await db.schema
+    .dropIndex('games_scheduled_at_status_idx')
+    .ifExists()
+    .execute();
 
   await db.schema
     .alterTable('games')
@@ -84,10 +95,7 @@ export async function down(db: Kysely<unknown>): Promise<void> {
     .dropColumn('season_id')
     .execute();
 
-  await db.schema
-    .alterTable('players')
-    .dropColumn('photo_url')
-    .execute();
+  await db.schema.alterTable('players').dropColumn('photo_url').execute();
 
   await db.schema
     .alterTable('teams')

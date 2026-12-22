@@ -12,7 +12,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('ft_attempted', 'integer', (col) => col.notNull().defaultTo(0))
     .addColumn('plus_minus', 'integer', (col) => col.notNull().defaultTo(0))
     .addColumn('started', 'boolean', (col) => col.notNull().defaultTo(false))
-    .addColumn('team_id', 'integer', (col) => col.references('teams.id').onDelete('set null'))
+    .addColumn('team_id', 'integer', (col) =>
+      col.references('teams.id').onDelete('set null'),
+    )
     .execute();
 
   await db.schema
@@ -25,7 +27,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
   await db.schema
     .createTable('team_season_stats')
     .addColumn('id', 'serial', (col) => col.primaryKey())
-    .addColumn('team_id', 'integer', (col) => col.notNull().references('teams.id').onDelete('cascade'))
+    .addColumn('team_id', 'integer', (col) =>
+      col.notNull().references('teams.id').onDelete('cascade'),
+    )
     .addColumn('season_id', 'integer', (col) =>
       col.notNull().references('seasons.id').onDelete('cascade'),
     )
@@ -42,7 +46,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('fg_pct', 'real', (col) => col.notNull().defaultTo(0))
     .addColumn('fg3_pct', 'real', (col) => col.notNull().defaultTo(0))
     .addColumn('ft_pct', 'real', (col) => col.notNull().defaultTo(0))
-    .addColumn('updated_at', 'timestamp', (col) => col.notNull().defaultTo(sql`now()`))
+    .addColumn('updated_at', 'timestamp', (col) =>
+      col.notNull().defaultTo(sql`now()`),
+    )
     .execute();
 
   await db.schema
@@ -55,7 +61,10 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 
 export async function down(db: Kysely<unknown>): Promise<void> {
   await db.schema.dropTable('team_season_stats').ifExists().execute();
-  await db.schema.dropIndex('player_stats_game_player_unique_idx').ifExists().execute();
+  await db.schema
+    .dropIndex('player_stats_game_player_unique_idx')
+    .ifExists()
+    .execute();
   await db.schema
     .alterTable('player_stats')
     .dropColumn('team_id')

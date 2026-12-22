@@ -10,7 +10,9 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('arena_address', 'text')
     .addColumn('latitude', 'double precision')
     .addColumn('longitude', 'double precision')
-    .addColumn('is_nba_cup_winner', 'boolean', (col) => col.notNull().defaultTo(false))
+    .addColumn('is_nba_cup_winner', 'boolean', (col) =>
+      col.notNull().defaultTo(false),
+    )
     .execute();
 
   await db.schema
