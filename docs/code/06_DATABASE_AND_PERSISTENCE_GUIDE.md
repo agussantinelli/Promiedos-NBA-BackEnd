@@ -147,3 +147,56 @@ const rows = await resolveDb()
   .orderBy('g.scheduledAt', 'asc')
   .execute();
 ```
+
+---
+
+## 4. Recopilatorio de Datos Seedeados (`src/db/seed.ts`)
+
+El script idempotente [`src/db/seed.ts`](../../src/db/seed.ts) (alimentado por [`src/db/teams-data.ts`](../../src/db/teams-data.ts) y [`src/db/team-details-data.ts`](../../src/db/team-details-data.ts)) inserta o actualiza dentro de una única transacción los siguientes registros base:
+
+### 4.1 Liga y Temporada Activa (`leagues` y `seasons`)
+
+| Tabla | Campos Seedeados |
+|---|---|
+| `leagues` | `slug: 'nba'`, `name: 'NBA'`, `quarter_minutes: 12` |
+| `seasons` | `league_id` (FK a `'nba'`), `label: '2025-26'`, `is_active: true` |
+
+### 4.2 Las 30 Franquicias NBA (`teams`)
+
+Además de los campos mostrados en la tabla, cada franquicia recibe:
+- `logo_url`: `https://cdn.nba.com/logos/nba/<nbaTeamId>/primary/L/logo.svg`
+- `arena_image_url`: `/images/arenas/<abbr>.webp`
+- `is_nba_cup_winner`: `true` únicamente para `BOS` (`false` en el resto)
+
+| Abbr | Franquicia | Conf. / División | Fund. | Títulos | Apodo | Head Coach | Estadio (Año / Cap.) | Dirección | Coordenadas (`lat`, `lng`) | Colores (`prim` / `sec`) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ATL` | Atlanta Hawks | East / Southeast | 1946 | 1 | Hawks | Quin Snyder | State Farm Arena (1999 · 16.888) | 1 State Farm Dr, Atlanta, GA 30303 | `33.7573`, `-84.3963` | `#E03A3E` / `#C1D32F` |
+| `BOS` | Boston Celtics | East / Atlantic | 1946 | 18 | The C's | Joe Mazzulla | TD Garden (1995 · 19.156) | 100 Legends Way, Boston, MA 02114 | `42.3662`, `-71.0621` | `#007A33` / `#BA9653` |
+| `BKN` | Brooklyn Nets | East / Atlantic | 1967 | 0 | Nets | Jordi Fernández | Barclays Center (2012 · 17.732) | 620 Atlantic Ave, Brooklyn, NY 11217 | `40.6826`, `-73.9754` | `#000000` / `#FFFFFF` |
+| `CHA` | Charlotte Hornets | East / Southeast | 1988 | 0 | Buzz City | Charles Lee | Spectrum Center (2005 · 19.077) | 333 E Trade St, Charlotte, NC 28202 | `35.2251`, `-80.8392` | `#1D1160` / `#00788C` |
+| `CHI` | Chicago Bulls | East / Central | 1966 | 6 | Bulls | Tiago Splitter | United Center (1994 · 20.917) | 1901 W Madison St, Chicago, IL 60612 | `41.8807`, `-87.6742` | `#CE1141` / `#000000` |
+| `CLE` | Cleveland Cavaliers | East / Central | 1970 | 1 | Cavs | Kenny Atkinson | Rocket Mortgage FieldHouse (1994 · 19.432) | 1 Center Court, Cleveland, OH 44115 | `41.4965`, `-81.6882` | `#860038` / `#FDBB30` |
+| `DAL` | Dallas Mavericks | West / Southwest | 1980 | 1 | Mavs | Dusty May | American Airlines Center (2001 · 19.200) | 2500 Victory Ave, Dallas, TX 75219 | `32.7905`, `-96.8103` | `#00538C` / `#B8C4CA` |
+| `DEN` | Denver Nuggets | West / Northwest | 1967 | 1 | Mile High | David Adelman | Ball Arena (1999 · 19.520) | 1000 Chopper Cir, Denver, CO 80204 | `39.7487`, `-105.0077` | `#0E2240` / `#FEC524` |
+| `DET` | Detroit Pistons | East / Central | 1941 | 3 | Motor City | J.B. Bickerstaff | Little Caesars Arena (2017 · 20.332) | 2645 Woodward Ave, Detroit, MI 48201 | `42.3410`, `-83.0553` | `#C8102E` / `#1D42BA` |
+| `GSW` | Golden State Warriors | West / Pacific | 1946 | 7 | Dubs | Steve Kerr | Chase Center (2019 · 18.064) | 1 Warriors Way, San Francisco, CA 94158 | `37.7680`, `-122.3877` | `#1D428A` / `#FFC72C` |
+| `HOU` | Houston Rockets | West / Southwest | 1967 | 2 | Clutch City | Ime Udoka | Toyota Center (2003 · 18.055) | 1510 Polk St, Houston, TX 77002 | `29.7508`, `-95.3621` | `#CE1141` / `#C4CED4` |
+| `IND` | Indiana Pacers | East / Central | 1967 | 0 | Pacers | Rick Carlisle | Gainbridge Fieldhouse (1999 · 17.274) | 125 S Pennsylvania St, Indianapolis, IN 46204 | `39.7639`, `-86.1555` | `#002D62` / `#FDBB30` |
+| `LAC` | Los Angeles Clippers | West / Pacific | 1970 | 0 | Clips | Tyronn Lue | Intuit Dome (2024 · 18.000) | 3900 W Century Blvd, Inglewood, CA 90303 | `33.9447`, `-118.3426` | `#C8102E` / `#1D428A` |
+| `LAL` | Los Angeles Lakers | West / Pacific | 1947 | 17 | Purple & Gold | JJ Redick | Crypto.com Arena (1999 · 18.997) | 1111 S Figueroa St, Los Angeles, CA 90015 | `34.0430`, `-118.2673` | `#552583` / `#FDB927` |
+| `MEM` | Memphis Grizzlies | West / Southwest | 1995 | 0 | Grit & Grind | Tuomas Iisalo | FedExForum (2004 · 17.794) | 191 Beale St, Memphis, TN 38103 | `35.1382`, `-90.0505` | `#5D76A9` / `#12173F` |
+| `MIA` | Miami Heat | East / Southeast | 1988 | 3 | Heat | Erik Spoelstra | Kaseya Center (1999 · 19.600) | 601 Biscayne Blvd, Miami, FL 33132 | `25.7814`, `-80.1870` | `#98002E` / `#F9A01B` |
+| `MIL` | Milwaukee Bucks | East / Central | 1968 | 2 | Bucks | Taylor Jenkins | Fiserv Forum (2018 · 17.341) | 1111 Vel R. Phillips Ave, Milwaukee, WI 53203 | `43.0451`, `-87.9174` | `#00471B` / `#EEE1C6` |
+| `MIN` | Minnesota Timberwolves | West / Northwest | 1989 | 0 | Wolves | Chris Finch | Target Center (1990 · 18.798) | 600 N 1st Ave, Minneapolis, MN 55403 | `44.9795`, `-93.2760` | `#0C2340` / `#78BE20` |
+| `NOP` | New Orleans Pelicans | West / Southwest | 2002 | 0 | Pels | Jamahl Mosley | Smoothie King Center (1999 · 16.867) | 1501 Dave Dixon Dr, New Orleans, LA 70113 | `29.9490`, `-90.0821` | `#0C2340` / `#C8102E` |
+| `NYK` | New York Knicks | East / Atlantic | 1946 | 2 | Knickerbockers | Mike Brown | Madison Square Garden (1968 · 19.812) | 4 Pennsylvania Plaza, New York, NY 10001 | `40.7505`, `-73.9934` | `#006BB6` / `#F58426` |
+| `OKC` | Oklahoma City Thunder | West / Northwest | 1967 | 1 | Thunder | Mark Daigneault | Paycom Center (2002 · 18.203) | 100 W Reno Ave, Oklahoma City, OK 73102 | `35.4634`, `-97.5151` | `#007AC1` / `#EF3B24` |
+| `ORL` | Orlando Magic | East / Southeast | 1989 | 0 | Magic | Sean Sweeney | Kia Center (2010 · 18.846) | 400 W Church St, Orlando, FL 32801 | `28.5392`, `-81.3839` | `#0077C0` / `#C4CED4` |
+| `PHI` | Philadelphia 76ers | East / Atlantic | 1946 | 3 | Sixers | Nick Nurse | Wells Fargo Center (1996 · 20.478) | 3601 S Broad St, Philadelphia, PA 19148 | `39.9012`, `-75.1720` | `#006BB6` / `#ED174C` |
+| `PHX` | Phoenix Suns | West / Pacific | 1968 | 0 | Suns | Jordan Ott | Footprint Center (1992 · 17.071) | 201 E Jefferson St, Phoenix, AZ 85004 | `33.4457`, `-112.0712` | `#1D1160` / `#E56020` |
+| `POR` | Portland Trail Blazers | West / Northwest | 1970 | 1 | Rip City | Micah Nori | Moda Center (1995 · 19.393) | 1 N Center Ct St, Portland, OR 97227 | `45.5316`, `-122.6668` | `#E03A3E` / `#000000` |
+| `SAC` | Sacramento Kings | West / Pacific | 1923 | 1 | Kings | Mike Woodson | Golden 1 Center (2016 · 17.608) | 500 David J Stern Walk, Sacramento, CA 95814 | `38.5802`, `-121.4997` | `#5A2D81` / `#63727A` |
+| `SAS` | San Antonio Spurs | West / Southwest | 1967 | 5 | Silver & Black | Mitch Johnson | Frost Bank Center (2002 · 18.418) | 1 AT&T Center Pkwy, San Antonio, TX 78219 | `29.4270`, `-98.4375` | `#000000` / `#C4CED4` |
+| `TOR` | Toronto Raptors | East / Atlantic | 1995 | 1 | Raps | Darko Rajaković | Scotiabank Arena (1999 · 19.800) | 40 Bay St, Toronto, ON M5J 2X2 | `43.6435`, `-79.3791` | `#CE1141` / `#000000` |
+| `UTA` | Utah Jazz | West / Northwest | 1974 | 0 | Jazz | Will Hardy | Delta Center (1991 · 18.206) | 301 S Temple, Salt Lake City, UT 84101 | `40.7683`, `-111.9011` | `#002B5C` / `#F9A01B` |
+| `WAS` | Washington Wizards | East / Southeast | 1961 | 1 | Wizards | Adam Caporn | Capital One Arena (1997 · 20.356) | 601 F St NW, Washington, DC 20004 | `38.8981`, `-77.0209` | `#002B5C` / `#E31837` |
