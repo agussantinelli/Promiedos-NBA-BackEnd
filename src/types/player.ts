@@ -10,6 +10,7 @@ export interface PlayerTeamDto {
   name: string;
   abbreviation: string;
   city: string;
+  logoUrl: string | null;
 }
 
 export interface PlayerDto {

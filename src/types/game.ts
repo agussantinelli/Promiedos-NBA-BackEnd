@@ -23,4 +23,6 @@ export interface GameDto {
   scheduledAt: string;
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;
+  homeRecord?: string | null;
+  awayRecord?: string | null;
 }

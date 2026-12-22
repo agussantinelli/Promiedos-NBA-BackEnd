@@ -1,6 +1,6 @@
 import type { GameTeamDto } from './game';
 
-export type StatsMetric = 'ppg' | 'apg' | 'rpg' | 'bpg' | 'spg' | 'stocks';
+export type StatsMetric = 'ppg' | 'apg' | 'rpg' | 'bpg' | 'spg' | 'stocks' | 'fgPct' | 'fg3Pct';
 
 export interface PlayerGameBoxscoreDto {
   playerId: number;
@@ -92,6 +92,8 @@ export interface StatsLeaderDto {
   spg: number;
   bpg: number;
   stocks: number;
+  fgPct: number;
+  fg3Pct: number;
 }
 
 export interface TeamInternalLeaderDto {
@@ -108,11 +110,19 @@ export interface TeamStatsSummaryDto {
   teamId: number;
   gamesPlayed: number;
   ppg: number;
+  oppg: number;
+  ortg: number;
+  drtg: number;
+  netRtg: number;
+  pace: number;
   rpg: number;
   apg: number;
   spg: number;
   bpg: number;
   stocks: number;
+  fgPct: number;
+  fg3Pct: number;
+  ftPct: number;
   leaders: {
     ppg: TeamInternalLeaderDto[];
     apg: TeamInternalLeaderDto[];
