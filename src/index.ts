@@ -2,7 +2,10 @@ import { createApp } from './app';
 import { getDb, getPgClient } from './db';
 import { EspnNbaDataProvider } from './providers/espn-nba-provider';
 import { RssNewsProvider } from './providers/rss-news-provider';
-import { createLiveSyncRepository, LiveSyncService } from './services/live-sync-service';
+import {
+  createLiveSyncRepository,
+  LiveSyncService,
+} from './services/live-sync-service';
 import { loadEnv } from './utils/env';
 import { createLogger } from './utils/logger';
 
@@ -23,7 +26,10 @@ if (env.enableLiveSync) {
     standingsUrl: env.nbaStandingsUrl,
     newsProvider: new RssNewsProvider(env.nbaNewsRssUrl),
   });
-  const syncService = new LiveSyncService(provider, createLiveSyncRepository(getDb));
+  const syncService = new LiveSyncService(
+    provider,
+    createLiveSyncRepository(getDb),
+  );
 
   const runSync = async () => {
     try {

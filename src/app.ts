@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia';
 import { cors } from '@elysiajs/cors';
 import { gamesRoutes } from './routes/games';
+import { historyRoutes } from './routes/history';
 import { newsRoutes } from './routes/news';
 import { playersRoutes } from './routes/players';
 import { standingsRoutes } from './routes/standings';
@@ -11,7 +12,9 @@ import type { AppEnv } from './utils/env';
 import { createLogger } from './utils/logger';
 
 export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
-  const allowedOrigins = env.corsOrigin.split(',').map((origin) => origin.trim());
+  const allowedOrigins = env.corsOrigin
+    .split(',')
+    .map((origin) => origin.trim());
   const logger = createLogger(env.nodeEnv);
 
   return new Elysia()
@@ -21,7 +24,8 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
       }),
     )
     .derive(({ request, set }) => {
-      const requestId = request.headers.get('x-request-id')?.trim() || crypto.randomUUID();
+      const requestId =
+        request.headers.get('x-request-id')?.trim() || crypto.randomUUID();
       set.headers['x-request-id'] = requestId;
       return {
         requestId,
@@ -29,12 +33,16 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
       };
     })
     .onAfterHandle(({ request, set, requestId, startedAt }) => {
-      if (!request.headers.get('origin') && !set.headers['access-control-allow-origin']) {
+      if (
+        !request.headers.get('origin') &&
+        !set.headers['access-control-allow-origin']
+      ) {
         set.headers['access-control-allow-origin'] =
           env.corsOrigin === '*' ? '*' : (allowedOrigins[0] ?? '*');
       }
 
-      const durationMs = Math.round((performance.now() - startedAt) * 100) / 100;
+      const durationMs =
+        Math.round((performance.now() - startedAt) * 100) / 100;
       logger.info(
         {
           requestId,
@@ -53,7 +61,13 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
       if (error instanceof AppError) {
         set.status = error.statusCode;
         logger.warn(
-          { requestId, method, path, statusCode: error.statusCode, errorCode: error.code },
+          {
+            requestId,
+            method,
+            path,
+            statusCode: error.statusCode,
+            errorCode: error.code,
+          },
           error.message,
         );
         return {
@@ -66,7 +80,10 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
 
       if (code === 'VALIDATION') {
         set.status = 400;
-        logger.warn({ requestId, method, path, statusCode: 400 }, 'Invalid request parameters');
+        logger.warn(
+          { requestId, method, path, statusCode: 400 },
+          'Invalid request parameters',
+        );
         return {
           statusCode: 400,
           error: 'VALIDATION_ERROR',
@@ -77,7 +94,10 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
 
       if (code === 'NOT_FOUND') {
         set.status = 404;
-        logger.warn({ requestId, method, path, statusCode: 404 }, 'Route not found');
+        logger.warn(
+          { requestId, method, path, statusCode: 404 },
+          'Route not found',
+        );
         return {
           statusCode: 404,
           error: 'NOT_FOUND',
@@ -94,7 +114,8 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
       return {
         statusCode: 500,
         error: 'INTERNAL_SERVER_ERROR',
-        message: env.nodeEnv === 'production' ? 'Unexpected error' : String(error),
+        message:
+          env.nodeEnv === 'production' ? 'Unexpected error' : String(error),
         requestId,
       };
     })
@@ -104,5 +125,6 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
     .use(newsRoutes)
     .use(playersRoutes)
     .use(standingsRoutes)
-    .use(statsRoutes);
+    .use(statsRoutes)
+    .use(historyRoutes);
 }
