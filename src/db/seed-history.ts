@@ -1,0 +1,370 @@
+import { sql } from 'kysely';
+import { getDb } from './index';
+import {
+  DAILY_FACTS,
+  HISTORICAL_RECORDS,
+  HISTORY_AWARDS,
+  HISTORY_CHAMPIONSHIPS,
+  HISTORY_PLAYERS,
+  TEAM_HISTORY_PROFILES,
+  TEAM_HOF_ENTRIES,
+} from './history';
+
+function normalizeName(fullName: string): string {
+  return fullName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+async function seedHistory(): Promise<void> {
+  const db = getDb();
+  await db.transaction().execute(async (trx) => {
+    const teamRows = await trx
+      .selectFrom('teams')
+      .select(['id', 'abbreviation'])
+      .execute();
+    const teamIdByAbbr = new Map(
+      teamRows.map((row) => [row.abbreviation.toUpperCase(), row.id]),
+    );
+
+    const existingPlayers = await trx
+      .selectFrom('players')
+      .select(['id', 'firstName', 'lastName', 'isActive'])
+      .execute();
+
+    const playerIdByName = new Map<string, number>();
+    for (const row of existingPlayers) {
+      playerIdByName.set(
+        normalizeName(`${row.firstName} ${row.lastName}`),
+        row.id,
+      );
+    }
+
+    const playerIdByKey = new Map<string, number>();
+
+    for (const entry of HISTORY_PLAYERS) {
+      const normalized = normalizeName(`${entry.firstName} ${entry.lastName}`);
+      const existingId = playerIdByName.get(normalized);
+      const teamId = entry.teamAbbr
+        ? (teamIdByAbbr.get(entry.teamAbbr) ?? null)
+        : null;
+
+      if (existingId !== undefined) {
+        playerIdByKey.set(entry.key, existingId);
+        if (!entry.isActive) {
+          await trx
+            .updateTable('players')
+            .set({ isActive: false, era: entry.era })
+            .where('id', '=', existingId)
+            .execute();
+        }
+        continue;
+      }
+
+      const inserted = await trx
+        .insertInto('players')
+        .values({
+          firstName: entry.firstName,
+          lastName: entry.lastName,
+          teamId,
+          position: entry.position,
+          jerseyNumber: entry.jerseyNumber,
+          isActive: entry.isActive,
+          era: entry.era,
+        })
+        .returning('id')
+        .executeTakeFirstOrThrow();
+
+      playerIdByName.set(normalized, inserted.id);
+      playerIdByKey.set(entry.key, inserted.id);
+    }
+
+    const existingAwards = await trx
+      .selectFrom('awards')
+      .select(['playerId', 'awardType', 'awardYear', 'teamId'])
+      .execute();
+
+    const awardKeys = new Set(
+      existingAwards.map(
+        (a) =>
+          `${a.playerId}:${a.awardType}:${a.awardYear}:${a.teamId ?? 'null'}`,
+      ),
+    );
+
+    for (const award of HISTORY_AWARDS) {
+      const playerId = playerIdByKey.get(award.playerKey);
+      if (!playerId) continue;
+
+      const teamId = award.teamAbbr
+        ? (teamIdByAbbr.get(award.teamAbbr) ?? null)
+        : null;
+      const dedupeKey = `${playerId}:${award.awardType}:${award.awardYear}:${teamId ?? 'null'}`;
+      if (awardKeys.has(dedupeKey)) continue;
+
+      await trx
+        .insertInto('awards')
+        .values({
+          playerId,
+          teamId,
+          seasonId: null,
+          awardType: award.awardType,
+          awardYear: award.awardYear,
+          inductionYear: award.inductionYear ?? null,
+          notes: award.notes ?? null,
+        })
+        .execute();
+
+      awardKeys.add(dedupeKey);
+    }
+
+    const existingRecords = await trx
+      .selectFrom('historicalRecords')
+      .select(['id', 'playerId', 'title', 'teamId'])
+      .execute();
+
+    const recordByKey = new Map(
+      existingRecords.map((r) => [`${r.playerId ?? 'null'}:${r.title}`, r]),
+    );
+
+    for (const record of HISTORICAL_RECORDS) {
+      const playerId = record.playerKey
+        ? (playerIdByKey.get(record.playerKey) ?? null)
+        : null;
+      const teamId = record.teamAbbr
+        ? (teamIdByAbbr.get(record.teamAbbr) ?? null)
+        : null;
+      const dedupeKey = `${playerId ?? 'null'}:${record.title}`;
+      const existing = recordByKey.get(dedupeKey);
+      if (existing) {
+        if (existing.teamId !== teamId) {
+          await trx
+            .updateTable('historicalRecords')
+            .set({ teamId })
+            .where('id', '=', existing.id)
+            .execute();
+        }
+        continue;
+      }
+
+      await trx
+        .insertInto('historicalRecords')
+        .values({
+          playerId,
+          teamId,
+          category: record.category,
+          title: record.title,
+          description: record.description,
+          recordValue: record.recordValue,
+          recordYear: record.recordYear,
+        })
+        .execute();
+    }
+
+    for (const champ of HISTORY_CHAMPIONSHIPS) {
+      const franchiseId = champ.franchiseAbbr
+        ? (teamIdByAbbr.get(champ.franchiseAbbr) ?? null)
+        : null;
+      const runnerUpFranchiseId = champ.runnerUpFranchiseAbbr
+        ? (teamIdByAbbr.get(champ.runnerUpFranchiseAbbr) ?? null)
+        : null;
+      const finalsMvpPlayerId = champ.finalsMvpKey
+        ? (playerIdByKey.get(champ.finalsMvpKey) ?? null)
+        : null;
+
+      const champRow = await trx
+        .insertInto('championships')
+        .values({
+          league: champ.league,
+          year: champ.year,
+          franchiseId,
+          teamNameAtTime: champ.teamNameAtTime,
+          runnerUpFranchiseId,
+          runnerUpName: champ.runnerUpName,
+          seriesScore: champ.seriesScore,
+          coachName: champ.coachName,
+          finalsMvpPlayerId,
+        })
+        .onConflict((oc) =>
+          oc.columns(['league', 'year']).doUpdateSet({
+            franchiseId,
+            teamNameAtTime: champ.teamNameAtTime,
+            runnerUpFranchiseId,
+            runnerUpName: champ.runnerUpName,
+            seriesScore: champ.seriesScore,
+            coachName: champ.coachName,
+            finalsMvpPlayerId,
+          }),
+        )
+        .returning('id')
+        .executeTakeFirstOrThrow();
+
+      for (const member of champ.lineup) {
+        const playerId = playerIdByKey.get(member.playerKey);
+        if (!playerId) continue;
+
+        await trx
+          .insertInto('championshipLineups')
+          .values({
+            championshipId: champRow.id,
+            playerId,
+            position: member.position,
+            isFinalsMvp: member.isFinalsMvp ?? false,
+          })
+          .onConflict((oc) =>
+            oc.columns(['championshipId', 'playerId']).doUpdateSet({
+              position: member.position,
+              isFinalsMvp: member.isFinalsMvp ?? false,
+            }),
+          )
+          .execute();
+
+        const ringType = champ.league === 'NBA' ? 'RING_NBA' : 'RING_ABA';
+        const ringDedupeKey = `${playerId}:${ringType}:${champ.year}:${franchiseId ?? 'null'}`;
+        if (!awardKeys.has(ringDedupeKey)) {
+          await trx
+            .insertInto('awards')
+            .values({
+              playerId,
+              teamId: franchiseId,
+              seasonId: null,
+              awardType: ringType,
+              awardYear: champ.year,
+              inductionYear: null,
+              notes: champ.teamNameAtTime,
+            })
+            .execute();
+          awardKeys.add(ringDedupeKey);
+        }
+      }
+    }
+
+    for (const hof of TEAM_HOF_ENTRIES) {
+      const teamId = teamIdByAbbr.get(hof.teamAbbr);
+      const playerId = playerIdByKey.get(hof.playerKey);
+      if (!teamId || !playerId) continue;
+
+      await trx
+        .insertInto('teamHallOfFame')
+        .values({
+          teamId,
+          playerId,
+          inductionYear: hof.inductionYear,
+          roleSummary: hof.roleSummary,
+        })
+        .onConflict((oc) =>
+          oc.columns(['teamId', 'playerId']).doUpdateSet({
+            inductionYear: hof.inductionYear,
+            roleSummary: hof.roleSummary,
+          }),
+        )
+        .execute();
+    }
+
+    await trx
+      .deleteFrom('dailyFacts')
+      .where('month', '=', 6)
+      .where('day', '=', 18)
+      .where('title', '=', 'El triple milagroso de Ray Allen en el Juego 6')
+      .execute();
+
+    await trx
+      .deleteFrom('dailyFacts')
+      .where('month', '=', 12)
+      .where('day', '=', 22)
+      .where('title', '=', 'Los 14 triples en un partido de Klay Thompson')
+      .execute();
+
+    const existingFacts = await trx
+      .selectFrom('dailyFacts')
+      .select(['month', 'day', 'title'])
+      .execute();
+
+    const factKeys = new Set(
+      existingFacts.map((f) => `${f.month}:${f.day}:${f.title}`),
+    );
+
+    for (const fact of DAILY_FACTS) {
+      const dedupeKey = `${fact.month}:${fact.day}:${fact.title}`;
+      if (factKeys.has(dedupeKey)) continue;
+
+      const relatedTeamId = fact.teamAbbr
+        ? (teamIdByAbbr.get(fact.teamAbbr) ?? null)
+        : null;
+      const relatedPlayerId = fact.playerKey
+        ? (playerIdByKey.get(fact.playerKey) ?? null)
+        : null;
+
+      await trx
+        .insertInto('dailyFacts')
+        .values({
+          month: fact.month,
+          day: fact.day,
+          year: fact.year,
+          league: fact.league,
+          title: fact.title,
+          description: fact.description,
+          relatedTeamId,
+          relatedPlayerId,
+        })
+        .execute();
+
+      factKeys.add(dedupeKey);
+    }
+
+    for (const profile of TEAM_HISTORY_PROFILES) {
+      const teamId = teamIdByAbbr.get(profile.teamAbbr);
+      if (!teamId) continue;
+
+      const previousNamesJson = sql<
+        string[]
+      >`${JSON.stringify(profile.previousNames)}::jsonb`;
+      const rivalsJson = sql<
+        string[]
+      >`${JSON.stringify(profile.rivals)}::jsonb`;
+
+      await trx
+        .insertInto('teamHistoryProfiles')
+        .values({
+          teamId,
+          foundedYear: profile.foundedYear,
+          originLeague: profile.originLeague,
+          previousNames: previousNamesJson,
+          primaryColor: profile.primaryColor,
+          secondaryColor: profile.secondaryColor,
+          accentColor: profile.accentColor,
+          rivals: rivalsJson,
+          motto: profile.motto,
+          historySummary: profile.historySummary,
+          idiosyncrasy: profile.idiosyncrasy,
+        })
+        .onConflict((oc) =>
+          oc.column('teamId').doUpdateSet({
+            foundedYear: profile.foundedYear,
+            originLeague: profile.originLeague,
+            previousNames: previousNamesJson,
+            primaryColor: profile.primaryColor,
+            secondaryColor: profile.secondaryColor,
+            accentColor: profile.accentColor,
+            rivals: rivalsJson,
+            motto: profile.motto,
+            historySummary: profile.historySummary,
+            idiosyncrasy: profile.idiosyncrasy,
+          }),
+        )
+        .execute();
+    }
+  });
+
+  console.log(
+    'Historical seed completed: awards, records, championships, HOF and daily facts',
+  );
+}
+
+seedHistory()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('Historical seed failed:', err);
+    process.exit(1);
+  });
