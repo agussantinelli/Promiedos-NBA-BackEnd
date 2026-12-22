@@ -17,13 +17,6 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/API%20Live-Local%20Core%20(Fase%204%20%E2%9C%85)-2ea44f?style=for-the-badge&logo=statuspage&logoColor=white" alt="Live Health Status"/>
-  <img src="https://img.shields.io/badge/Health%20Endpoint-GET%20%2Fhealth-2ea44f?style=for-the-badge" alt="Health Endpoint"/>
-  <img src="https://img.shields.io/badge/Tests-50%20Unit%20%7C%2016%20Int%20%7C%200%20E2E-2ea44f?style=for-the-badge&logo=bun&logoColor=white" alt="Testing Status"/>
-  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20(Postgres%2016)-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI/CD Status"/>
-</div>
-
-<div align="center">
   <img src="https://img.shields.io/badge/Bun-1.5.0-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun"/>
   <img src="https://img.shields.io/badge/Elysia-1.4.33-6366F1?style=for-the-badge" alt="Elysia"/>
   <img src="https://img.shields.io/badge/Kysely-0.29.10-000000?style=for-the-badge" alt="Kysely"/>
