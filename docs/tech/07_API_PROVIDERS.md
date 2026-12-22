@@ -49,7 +49,9 @@ export interface NbaDataProvider {
 | `fetchStandings()` | `ExternalTeamStanding[]` | `getStandings` (`/api/standings`) |
 | `fetchNews(limit)` | `ExternalNewsItem[]` | `NewsService.getNews` (`/api/news`) |
 | `fetchTeamRoster(abbr)` | `ExternalTeamRoster` | `getTeamRoster` (`/api/teams/:id/roster`) |
-| `fetchTeamRecentGames(abbr, limit)` | `ExternalGameSnapshot[]` | `LiveSyncService.syncTeamRecentGames` (`/api/teams/:id/recent-games`) |
+| `fetchTeamRecentGames(abbr, limit)` | `ExternalGameSnapshot[]` | `LiveSyncService.syncTeamRecentGames` (`/api/teams/:id/recent-games`, `/games`) |
+| `fetchGameBoxscore(externalId)` | `ExternalGameBoxscore \| null` | `getGameBoxscore` (`/api/games/:id`) |
+| `fetchLeagueLeaders()` | `ExternalLeagueLeader[]` | `getStatsLeaders` (`/api/stats/leaders`) |
 
 ---
 
@@ -66,6 +68,8 @@ Se eligió **ESPN Public Site API** como fuente primaria activa porque responde 
 | `NBA_SCOREBOARD_URL` | `.../basketball/nba/scoreboard` | Partidos por fecha (`?dates=YYYYMMDD`), marcador, cuarto, reloj, parciales y `broadcasts` |
 | `NBA_STANDINGS_URL` | `.../v2/sports/basketball/nba/standings` | Tabla Este/Oeste, `wins`, `losses`, `Home`, `Road`, `Last Ten Games`, `streak` |
 | `NBA_ROSTER_BASE_URL` | `.../basketball/nba/teams` | Base para `/{slug}/roster` (DT + jugadores) y `/{slug}/schedule` (últimos partidos) |
+| `NBA_GAME_SUMMARY_URL` | `.../basketball/nba/summary` | Boxscore completo por partido (`?event={externalId}`) con titulares, suplentes y porcentajes |
+| `NBA_LEADERS_URL` | `.../nba/statistics/byathlete` | Líderes completos de temporada (`PJ`, `PPG`, `RPG`, `APG`, `SPG`, `BPG` y cálculo de `Stocks`) |
 
 #### Normalización de abreviaturas
 ESPN utiliza slugs cortos para 6 franquicias; `EspnNbaDataProvider` normaliza bidireccionalmente al estándar NBA de 3 letras almacenado en PostgreSQL:
