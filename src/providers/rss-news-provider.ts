@@ -4,21 +4,38 @@ import type { ExternalNewsItem } from './nba-provider';
 const TEAM_KEYWORD_MAP: Record<string, string> = {
   lakers: 'LAL',
   celtics: 'BOS',
+  hawks: 'ATL',
+  nets: 'BKN',
+  hornets: 'CHA',
+  bulls: 'CHI',
+  cavaliers: 'CLE',
+  cavs: 'CLE',
+  mavericks: 'DAL',
+  mavs: 'DAL',
   nuggets: 'DEN',
-  spurs: 'SAS',
+  pistons: 'DET',
   warriors: 'GSW',
-  knicks: 'NYK',
+  rockets: 'HOU',
+  pacers: 'IND',
+  clippers: 'LAC',
+  grizzlies: 'MEM',
   heat: 'MIA',
-  thunder: 'OKC',
   bucks: 'MIL',
-  suns: 'PHX',
+  timberwolves: 'MIN',
+  wolves: 'MIN',
+  pelicans: 'NOP',
+  knicks: 'NYK',
+  thunder: 'OKC',
+  magic: 'ORL',
   sixers: 'PHI',
   '76ers': 'PHI',
-  mavericks: 'DAL',
-  timberwolves: 'MIN',
-  cavaliers: 'CLE',
-  clippers: 'LAC',
-  bulls: 'CHI',
+  suns: 'PHX',
+  blazers: 'POR',
+  kings: 'SAC',
+  spurs: 'SAS',
+  raptors: 'TOR',
+  jazz: 'UTA',
+  wizards: 'WAS',
 };
 
 function decodeXmlEntities(input: string): string {
@@ -63,7 +80,8 @@ export function parseRssFeed(xml: string, sourceLabel: string, limit = 20): Exte
       continue;
     }
 
-    const summary = extractTag(block, 'description');
+    const rawSummary = extractTag(block, 'description');
+    const summary = rawSummary.toLowerCase() === 'null' ? '' : rawSummary;
     const guid = extractTag(block, 'guid') || url;
     const pubDateRaw = extractTag(block, 'pubDate');
     const publishedAt = pubDateRaw && Number.isFinite(Date.parse(pubDateRaw))
