@@ -483,39 +483,69 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 7</strong></td>
-      <td>Archivo histórico (NBA/ABA, HoF, Dato del día) y mapa interactivo de clubes</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-7--archivo-histórico-idiosincrasia-de-franquicias-y-mapa-interactivo" target="_blank">Ver Fase 7</a></td>
+      <td>Tiempo real en FrontEnd (<code>live-polling.ts</code>, <code>aria-live</code>), portal <code>/news</code>, skeletons y <code>Navbar</code> de 4 pestañas</td>
+      <td>✅ Completada</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-7--tiempo-real-en-frontend-portal-de-noticias-y-resiliencia-ui" target="_blank">Ver Fase 7</a></td>
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Tiempo real en FrontEnd (<code>aria-live</code>), portal <code>/news</code> y resiliencia UI</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--tiempo-real-en-frontend-portal-de-noticias-y-resiliencia-ui" target="_blank">Ver Fase 8</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame" target="_blank">Ver Fase 8</a></td>
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
+      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--suite-e2e-funcional-playwright" target="_blank">Ver Fase 9</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios" target="_blank">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
-      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--seeding-histórico-masivo-y-recapitulación-integral-nbaaba" target="_blank">Ver Fase 10</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--equipos-históricos-icónicos-y-top-3-leyendas-por-club" target="_blank">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Hardening OWASP, CSP, rate limit, observabilidad y producción</td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--hardening-observabilidad-y-lanzamiento-a-producción" target="_blank">Ver Fase 11</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--crónicas-mejores-historias-y-datos-curiosos-nbaaba" target="_blank">Ver Fase 11</a></td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Expansión multi-liga (JJOO, EuroLeague, ACB, LNB, G League)</td>
+      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--expansión-multi-liga" target="_blank">Ver Fase 12</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--seeding-histórico-masivo-y-recapitulación-integral-nbaaba" target="_blank">Ver Fase 12</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13</strong></td>
+      <td>Secciones exclusivas: Mundial de Básquet FIBA y JJOO (<code>/world-cup</code>, <code>/olympics</code>)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-13--secciones-exclusivas-mundial-de-básquet-fiba-y-juegos-olímpicos-jjoo" target="_blank">Ver Fase 13</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 14</strong></td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-14--suite-e2e-funcional-playwright-y-auditoría-de-regresión" target="_blank">Ver Fase 14</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 15</strong></td>
+      <td>Hardening de seguridad (CSP, OWASP, rate limit) y observabilidad (Sentry, logs JSON)</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-15--hardening-de-seguridad-y-observabilidad" target="_blank">Ver Fase 15</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 16</strong></td>
+      <td>Infraestructura Cloud (PostgreSQL TLS, deploy BackEnd/FrontEnd HTTPS) y lanzamiento</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-16--infraestructura-cloud-y-lanzamiento-a-producción" target="_blank">Ver Fase 16</a></td>
+    </tr>
+    <tr>
+      <td><strong>Fase 17</strong></td>
+      <td>Expansión multi-liga y Eliminatorias Sudamericanas / ventanas FIBA</td>
+      <td>⬜ Pendiente</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-17--expansión-multi-liga-y-eliminatorias-sudamericanas" target="_blank">Ver Fase 17</a></td>
     </tr>
   </tbody>
 </table>
