@@ -126,4 +126,4 @@ sequenceDiagram
 
 ## 4. Relación con el Repositorio Hermano
 
-El FrontEnd ([`Promiedos-NBA-FrontEnd`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd)) consume exclusivamente los endpoints JSON de esta API desde sus `load` functions de SvelteKit (SSR y CSR) a través de `src/lib/services/`. La frontera entre ambos repositorios es el contrato HTTP documentado en [`04_API_ENDPOINTS.md`](./04_API_ENDPOINTS.md).
+El FrontEnd ([`Promiedos-NBA-FrontEnd`](https://github.com/agussantinelli/Promiedos-NBA-FrontEnd)) consume exclusivamente los endpoints JSON de esta API desde sus `load` functions de SvelteKit (SSR y CSR) a través de `src/lib/services/`. La frontera entre ambos repositorios es el contrato HTTP documentado en [`04_API_ENDPOINTS_CATALOG.md`](./04_API_ENDPOINTS_CATALOG.md).
