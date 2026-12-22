@@ -19,9 +19,15 @@
 <div align="center">
   <img src="https://img.shields.io/badge/Bun-1.5.0-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun"/>
   <img src="https://img.shields.io/badge/Elysia-1.4.33-6366F1?style=for-the-badge" alt="Elysia"/>
+  <img src="https://img.shields.io/badge/TypeBox-Validation-4F46E5?style=for-the-badge" alt="TypeBox"/>
+  <img src="https://img.shields.io/badge/@elysiajs/cors-1.4.3-6366F1?style=for-the-badge" alt="Elysia CORS"/>
   <img src="https://img.shields.io/badge/Kysely-0.29.10-000000?style=for-the-badge" alt="Kysely"/>
   <img src="https://img.shields.io/badge/PostgreSQL-postgres--js%203.4.11-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/Bun%20Test-Unit%20%26%20Integration-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
+  <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
+  <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
+  <img src="https://img.shields.io/badge/ESPN%20API%20%26%20RSS-Live%20Sync-CC0000?style=for-the-badge" alt="ESPN API & RSS"/>
 </div>
 
 <div align="center">
