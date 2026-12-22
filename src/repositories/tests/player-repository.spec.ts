@@ -64,6 +64,7 @@ const samplePlayerRow = {
   teamName: 'Lakers',
   teamAbbreviation: 'LAL',
   teamCity: 'Los Angeles',
+  teamLogoUrl: null,
 };
 
 describe('player-repository', () => {
@@ -94,6 +95,7 @@ describe('player-repository', () => {
             name: 'Lakers',
             abbreviation: 'LAL',
             city: 'Los Angeles',
+            logoUrl: null,
           },
         },
       ],
