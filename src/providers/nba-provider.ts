@@ -100,12 +100,28 @@ export interface ExternalLeagueLeader {
   position: string | null;
   photoUrl: string | null;
   teamAbbreviation: string;
+  gamesPlayed: number;
   ppg: number;
   rpg: number;
   apg: number;
   spg: number;
   bpg: number;
   stocks: number;
+}
+
+export interface ExternalPlayerSeasonStats {
+  gamesPlayed: number;
+  mpg: number;
+  ppg: number;
+  rpg: number;
+  apg: number;
+  spg: number;
+  bpg: number;
+  stocks: number;
+  tpg: number;
+  fgPct: number;
+  fg3Pct: number;
+  ftPct: number;
 }
 
 export interface NbaDataProvider {
@@ -117,4 +133,5 @@ export interface NbaDataProvider {
   fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
   fetchGameBoxscore?(externalGameId: string): Promise<ExternalGameBoxscore | null>;
   fetchLeagueLeaders?(): Promise<ExternalLeagueLeader[]>;
+  fetchPlayerSeasonStats?(externalPlayerId: string): Promise<ExternalPlayerSeasonStats | null>;
 }

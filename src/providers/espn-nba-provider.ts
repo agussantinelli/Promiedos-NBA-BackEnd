@@ -10,6 +10,7 @@ import type {
   ExternalGameSnapshot,
   ExternalLeagueLeader,
   ExternalNewsItem,
+  ExternalPlayerSeasonStats,
   ExternalRosterPlayer,
   ExternalTeamRoster,
   ExternalTeamStanding,
@@ -209,35 +210,51 @@ const EspnSummarySchema = t.Object({
 });
 
 const EspnLeadersSchema = t.Object({
-  leaders: t.Object({
-    categories: t.Array(
-      t.Object({
-        name: t.String(),
-        leaders: t.Array(
+  categories: t.Array(
+    t.Object({
+      name: t.String(),
+      names: t.Array(t.String()),
+    }),
+  ),
+  athletes: t.Array(
+    t.Object({
+      athlete: t.Object({
+        id: t.String({ minLength: 1 }),
+        displayName: t.Optional(t.String()),
+        teamShortName: t.Optional(t.String()),
+        position: t.Optional(
           t.Object({
-            value: t.Number(),
-            athlete: t.Object({
-              id: t.String({ minLength: 1 }),
-              displayName: t.Optional(t.String()),
-              position: t.Optional(
-                t.Object({
-                  abbreviation: t.Optional(t.String()),
-                }),
-              ),
-              headshot: t.Optional(
-                t.Object({
-                  href: t.Optional(t.String()),
-                }),
-              ),
-            }),
-            team: t.Object({
-              abbreviation: t.String({ minLength: 2 }),
-            }),
+            abbreviation: t.Optional(t.String()),
+          }),
+        ),
+        headshot: t.Optional(
+          t.Object({
+            href: t.Optional(t.String()),
           }),
         ),
       }),
-    ),
-  }),
+      categories: t.Array(
+        t.Object({
+          name: t.String(),
+          values: t.Array(t.Number()),
+        }),
+      ),
+    }),
+  ),
+});
+
+const EspnAthleteOverviewSchema = t.Object({
+  statistics: t.Optional(
+    t.Object({
+      labels: t.Array(t.String()),
+      splits: t.Array(
+        t.Object({
+          displayName: t.Optional(t.String()),
+          stats: t.Array(t.String()),
+        }),
+      ),
+    }),
+  ),
 });
 
 export interface EspnNbaProviderConfig {
@@ -246,6 +263,7 @@ export interface EspnNbaProviderConfig {
   rosterBaseUrl?: string | null;
   gameSummaryUrl?: string | null;
   leadersUrl?: string | null;
+  athleteOverviewBaseUrl?: string | null;
   httpOptions?: HttpClientOptions;
   newsProvider?: { fetchNews(limit?: number): Promise<ExternalNewsItem[]> };
 }
@@ -688,48 +706,100 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       throw new Error('Malformed ESPN leaders payload');
     }
 
-    const categoryMap: Record<string, 'ppg' | 'rpg' | 'apg' | 'spg' | 'bpg'> = {
-      pointsPerGame: 'ppg',
-      reboundsPerGame: 'rpg',
-      assistsPerGame: 'apg',
-      stealsPerGame: 'spg',
-      blocksPerGame: 'bpg',
-    };
-
-    const byAthlete = new Map<string, ExternalLeagueLeader>();
-
-    for (const category of payload.leaders.categories) {
-      const statField = categoryMap[category.name];
-      if (!statField) {
-        continue;
-      }
-
-      for (const item of category.leaders) {
-        let entry = byAthlete.get(item.athlete.id);
-        if (!entry) {
-          const { firstName, lastName } = splitFullName(item.athlete.displayName);
-          entry = {
-            externalId: item.athlete.id,
-            firstName,
-            lastName,
-            position: item.athlete.position?.abbreviation ?? null,
-            photoUrl: item.athlete.headshot?.href ?? null,
-            teamAbbreviation: normalizeAbbr(item.team.abbreviation),
-            ppg: 0,
-            rpg: 0,
-            apg: 0,
-            spg: 0,
-            bpg: 0,
-            stocks: 0,
-          };
-          byAthlete.set(item.athlete.id, entry);
-        }
-
-        entry[statField] = roundStat(item.value);
-        entry.stocks = roundStat(computeStocks(entry.spg, entry.bpg));
-      }
+    const categoryIndexes = new Map<string, Map<string, number>>();
+    for (const cat of payload.categories) {
+      categoryIndexes.set(cat.name, new Map(cat.names.map((name, idx) => [name, idx])));
     }
 
-    return Array.from(byAthlete.values());
+    return payload.athletes.map((entry) => {
+      const catValues = new Map(entry.categories.map((c) => [c.name, c.values]));
+      const readVal = (catName: string, statName: string): number => {
+        const idx = categoryIndexes.get(catName)?.get(statName);
+        if (idx === undefined) {
+          return 0;
+        }
+        const val = catValues.get(catName)?.[idx];
+        return typeof val === 'number' && Number.isFinite(val) ? val : 0;
+      };
+
+      const { firstName, lastName } = splitFullName(entry.athlete.displayName);
+      const spg = roundStat(readVal('defensive', 'avgSteals'));
+      const bpg = roundStat(readVal('defensive', 'avgBlocks'));
+
+      return {
+        externalId: entry.athlete.id,
+        firstName,
+        lastName,
+        position: entry.athlete.position?.abbreviation ?? null,
+        photoUrl: entry.athlete.headshot?.href ?? null,
+        teamAbbreviation: normalizeAbbr(entry.athlete.teamShortName ?? ''),
+        gamesPlayed: Math.trunc(readVal('general', 'gamesPlayed')),
+        ppg: roundStat(readVal('offensive', 'avgPoints')),
+        rpg: roundStat(readVal('general', 'avgRebounds')),
+        apg: roundStat(readVal('offensive', 'avgAssists')),
+        spg,
+        bpg,
+        stocks: roundStat(computeStocks(spg, bpg)),
+      };
+    });
+  }
+
+  async fetchPlayerSeasonStats(
+    externalPlayerId: string,
+  ): Promise<ExternalPlayerSeasonStats | null> {
+    if (!this.config.athleteOverviewBaseUrl) {
+      return null;
+    }
+
+    const base = this.config.athleteOverviewBaseUrl.replace(/\/+$/, '');
+    const url = `${base}/${encodeURIComponent(externalPlayerId)}/overview`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnAthleteOverviewSchema, payload)) {
+      throw new Error('Malformed ESPN athlete overview payload');
+    }
+
+    const labels = payload.statistics?.labels ?? [];
+    const splits = payload.statistics?.splits ?? [];
+    const regular =
+      splits.find((s) => s.displayName?.toLowerCase().includes('regular')) ?? splits[0];
+    if (!regular || labels.length === 0) {
+      return null;
+    }
+
+    const idxMap = new Map(labels.map((label, idx) => [label.toUpperCase(), idx]));
+    const readNum = (label: string): number => {
+      const idx = idxMap.get(label.toUpperCase());
+      if (idx === undefined) {
+        return 0;
+      }
+      const parsed = Number(regular.stats[idx]);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    const spg = roundStat(readNum('STL'));
+    const bpg = roundStat(readNum('BLK'));
+
+    return {
+      gamesPlayed: Math.trunc(readNum('GP')),
+      mpg: roundStat(readNum('MIN')),
+      ppg: roundStat(readNum('PTS')),
+      rpg: roundStat(readNum('REB')),
+      apg: roundStat(readNum('AST')),
+      spg,
+      bpg,
+      stocks: roundStat(computeStocks(spg, bpg)),
+      tpg: roundStat(readNum('TO')),
+      fgPct: roundStat(readNum('FG%')),
+      fg3Pct: roundStat(readNum('3P%')),
+      ftPct: roundStat(readNum('FT%')),
+    };
   }
 }
