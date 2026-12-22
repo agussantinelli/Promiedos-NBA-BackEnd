@@ -220,45 +220,31 @@ describe('EspnNbaDataProvider', () => {
   it('maps ESPN league leaders across categories and computes Stocks', async () => {
     const provider = new EspnNbaDataProvider({
       scoreboardUrl: null,
-      leadersUrl: 'https://site.web.api.espn.com/apis/site/v3/sports/basketball/nba/leaders',
+      leadersUrl: 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete',
       httpOptions: {
         fetchFn: async () =>
           new Response(
             JSON.stringify({
-              leaders: {
-                categories: [
-                  {
-                    name: 'pointsPerGame',
-                    leaders: [
-                      {
-                        value: 36.39,
-                        athlete: { id: '3945274', displayName: 'Luka Doncic', position: { abbreviation: 'G' } },
-                        team: { abbreviation: 'LAL' },
-                      },
-                    ],
+              categories: [
+                { name: 'general', names: ['gamesPlayed', 'avgRebounds'] },
+                { name: 'offensive', names: ['avgPoints', 'avgAssists'] },
+                { name: 'defensive', names: ['avgSteals', 'avgBlocks'] },
+              ],
+              athletes: [
+                {
+                  athlete: {
+                    id: '3945274',
+                    displayName: 'Luka Doncic',
+                    teamShortName: 'LAL',
+                    position: { abbreviation: 'G' },
                   },
-                  {
-                    name: 'stealsPerGame',
-                    leaders: [
-                      {
-                        value: 1.8,
-                        athlete: { id: '3945274', displayName: 'Luka Doncic' },
-                        team: { abbreviation: 'LAL' },
-                      },
-                    ],
-                  },
-                  {
-                    name: 'blocksPerGame',
-                    leaders: [
-                      {
-                        value: 0.7,
-                        athlete: { id: '3945274', displayName: 'Luka Doncic' },
-                        team: { abbreviation: 'LAL' },
-                      },
-                    ],
-                  },
-                ],
-              },
+                  categories: [
+                    { name: 'general', values: [23, 8.9] },
+                    { name: 'offensive', values: [36.39, 7.8] },
+                    { name: 'defensive', values: [1.8, 0.5] },
+                  ],
+                },
+              ],
             }),
             { status: 200 },
           ),
@@ -272,10 +258,13 @@ describe('EspnNbaDataProvider', () => {
       firstName: 'Luka',
       lastName: 'Doncic',
       teamAbbreviation: 'LAL',
+      gamesPlayed: 23,
       ppg: 36.4,
+      rpg: 8.9,
+      apg: 7.8,
       spg: 1.8,
-      bpg: 0.7,
-      stocks: 2.5,
+      bpg: 0.5,
+      stocks: 2.3,
     });
   });
 });

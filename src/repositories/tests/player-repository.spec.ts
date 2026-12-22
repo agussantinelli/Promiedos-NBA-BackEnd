@@ -32,6 +32,7 @@ function createPlayerDbMock(rows: unknown[], countRow: { total: string } | undef
       return builder;
     }),
     select: mock(() => builder),
+    groupBy: mock(() => builder),
     orderBy: mock(() => builder),
     limit: mock((value: number) => {
       limitCalls.push(value);
