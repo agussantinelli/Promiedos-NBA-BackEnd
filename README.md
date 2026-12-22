@@ -351,7 +351,7 @@ bun test
 <pre><code>Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 19 skills normativas atómicas
+│   └── skills/                             # 20 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (typecheck, lint, test, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, dominio/DB, seguridad, API y ADRs
@@ -387,7 +387,7 @@ bun test
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 19 skills normativas del BackEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 20 skills normativas del BackEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
