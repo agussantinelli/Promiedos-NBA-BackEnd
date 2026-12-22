@@ -18,6 +18,8 @@ describe('loadEnv', () => {
       nbaStandingsUrl: null,
       nbaNewsRssUrl: null,
       nbaRosterBaseUrl: null,
+      nbaGameSummaryUrl: null,
+      nbaLeadersUrl: null,
     });
   });
 
@@ -76,6 +78,8 @@ describe('loadEnv', () => {
       nbaStandingsUrl: null,
       nbaNewsRssUrl: null,
       nbaRosterBaseUrl: null,
+      nbaGameSummaryUrl: null,
+      nbaLeadersUrl: null,
     });
   });
 
