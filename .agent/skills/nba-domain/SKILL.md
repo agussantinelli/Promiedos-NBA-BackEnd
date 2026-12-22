@@ -13,7 +13,13 @@ Directrices de negocio para mantener consistencia semántica y matemática en to
 2. **Conferencias y Divisiones:** `teams.conference` acepta únicamente `'East' | 'West'` para NBA; las siglas (`abbreviation`) son únicas en mayúsculas de 3 letras (ej.: `LAL`, `BOS`, `DEN`).
 3. **Fórmulas Estadísticas Deterministas:**
    - **Stocks:** `steals + blocks` (por partido o promedio por partido: `SPG + BPG`).
-   - **Promedios (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`):** Dividir por partidos jugados (`gamesPlayed > 0`). Si `gamesPlayed === 0`, devolver `0` (nunca `NaN` ni `Infinity`).
+   - **Promedios (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `MPG`, `OPPG`):** Dividir por partidos jugados (`gamesPlayed > 0`). Si `gamesPlayed === 0`, devolver `0` (nunca `NaN` ni `Infinity`).
+   - **Métricas Avanzadas de Equipo:**
+     - **Pace (Posesiones/PJ):** `FGA + 0.44 * FTA - ORB + TOV`.
+     - **Rating Ofensivo (`ORtg`):** `(PPG / Pace) * 100`.
+     - **Rating Defensivo (`DRtg`):** `(OPPG / Pace) * 100`.
+     - **Net Rating (`Net Rtg`):** `ORtg - DRtg`.
+   - **Porcentajes de Tiro (`TC%`, `3P%`, `TL%`):** `(made / attempted) * 100` (protegido contra `attempted === 0 => 0`).
    - **Redondeo:** Mantener precisión interna en `number` y redondear consistentemente a 1 decimal (o 2 en porcentajes) en los DTOs de salida.
 4. **Zonas Horarias (Argentina UTC-3):** Almacenar timestamps en UTC (`TIMESTAMPTZ`) y resolver la jornada actual (`today`) y filtros por fecha (`by-date?date=YYYY-MM-DD`) usando **`America/Argentina/Buenos_Aires`** en `src/utils/nba-date.ts`.
 5. **Historial de Planteles y Traspasos (`player_team_tenures`):** Nunca sobrescribir el historial de un jugador al ser traspasado; cerrar su etapa activa anterior (`is_active = false`, `left_at`) y abrir una nueva etapa activa en el equipo destino.

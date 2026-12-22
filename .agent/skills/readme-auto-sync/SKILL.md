@@ -23,9 +23,9 @@ Directrices obligatorias para evitar deriva documental entre el código real y l
    - **CUÁNDO:** Al agregar o modificar tablas/columnas en `src/db/schema.ts`.
    - **QUÉ HACER:** Actualizar la sección de entidades en `docs/code/02_DOMAIN_AND_PERSISTENCE.md` y el resumen de capas en `README.md`.
 
-3. **Endpoints REST (`docs/code/04_API_ENDPOINTS.md` y `README.md`):**
+3. **Endpoints REST (`docs/code/04_API_ENDPOINTS_CATALOG.md` y `README.md`):**
    - **CUÁNDO:** Al implementar, modificar o deprecar una ruta en `src/routes/`.
-   - **QUÉ HACER:** Cambiar su estado a implementado en `docs/code/04_API_ENDPOINTS.md` (con contrato real) y en `README.md`.
+   - **QUÉ HACER:** Cambiar su estado a implementado en `docs/code/04_API_ENDPOINTS_CATALOG.md` (con contrato real) y en `README.md`.
 
 4. **Testing y Comandos (`README.md`, `docs/guides/02_TESTING.md` y `../Promiedos-NBA-FrontEnd/ROADMAP.md`):**
    - **CUÁNDO:** Al agregar scripts en `package.json` o sumar/eliminar suites de tests.
