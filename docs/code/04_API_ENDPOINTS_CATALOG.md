@@ -1,6 +1,6 @@
 # 📡 Catálogo de Endpoints REST — Promiedos NBA
 
-> **Documento:** `docs/code/04_API_ENDPOINTS.md` · **Convención base:** JSON sobre HTTPS · Prefijo de dominio `/api`
+> **Documento:** `docs/code/04_API_ENDPOINTS_CATALOG.md` · **Convención base:** JSON sobre HTTPS · Prefijo de dominio `/api`
 
 ---
 
@@ -46,7 +46,7 @@
 |---|---|---|---|---|
 | `GET` | `/api/games/today` | — | ✅ Fase 2 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`). |
 | `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 | Partidos de una fecha específica. |
-| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 6 | Detalle del partido, parciales por cuarto, transmisores oficiales (`broadcasters`), `boxscore` completo por jugador (`titulares`, `suplentes`, `No jugaron`) y equipos. |
+| `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 6 | Detalle del partido, `homeRecord`/`awayRecord` (histórico al momento del partido si es `final`, actual si es `live`/`scheduled`), parciales por cuarto, `broadcasters` y `boxscore` completo (`titulares`, `suplentes`, `No jugaron`). |
 | `GET` | `/api/games/live` | — | ⬜ Fase 6 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
 ### 3.3 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
@@ -60,16 +60,16 @@
 | `GET` | `/api/news` | `?team=...&limit=20` | ✅ Fase 5 | Noticias NBA desde feeds RSS filtrables por franquicia. |
 | `POST` | `/api/sync/today` | — | ✅ Fase 5 | Sincronización manual de partidos del día, standings y campeón NBA Cup. |
 | `GET` | `/api/teams/:id/games` | `:id`, `?limit=82` | ✅ Fase 6 | Calendario y resultados completos de la franquicia en la temporada. |
-| `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Promedios del equipo (`PPG`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
+| `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Métricas de equipo en vivo (`ORtg`, `DRtg`, `Net Rtg`, `Pace`, `PPG`, `OPPG`, `TC%`, `3P%`, `TL%`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ⬜ Fase 5 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ✅ Fase 2 | Listado paginado y filtrable de jugadores (`{ items, pagination }`). |
-| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 | Ficha biográfica (`photoUrl`, dorsal, posición) y equipo actual del jugador. |
-| `GET` | `/api/players/:id/stats` | `:id` | ✅ Fase 6 | Promedios de temporada (`MPG`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `TC%`, `3P%`, `TL%`) y últimos partidos. |
-| `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks&limit=20` | ✅ Fase 6 | Ranking en vivo de líderes NBA (`PJ`, `PPG`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) desde ESPN `byathlete`. |
+| `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ✅ Fase 2 / 6 | Listado paginado y filtrable de jugadores ordenado por puntos totales acumulados (`team.logoUrl` incluido). |
+| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 | Ficha biográfica (`photoUrl`, dorsal, posición) y equipo actual (`logoUrl`). |
+| `GET` | `/api/players/:id/stats` | `:id` | ✅ Fase 6 | Promedios de temporada (`MPG`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `TC%`, `3P%`, `TL%`) y últimos 5–10 partidos (DB + `gameLog` de ESPN). |
+| `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks\|fgPct\|fg3Pct&limit=20` | ✅ Fase 6 | Ranking en vivo de líderes NBA (`PJ`, `PPG`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`, `TC%`, `3P%`) desde ESPN `byathlete`. |
 
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
