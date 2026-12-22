@@ -216,4 +216,66 @@ describe('EspnNbaDataProvider', () => {
       awayScore: 104,
     });
   });
+
+  it('maps ESPN league leaders across categories and computes Stocks', async () => {
+    const provider = new EspnNbaDataProvider({
+      scoreboardUrl: null,
+      leadersUrl: 'https://site.web.api.espn.com/apis/site/v3/sports/basketball/nba/leaders',
+      httpOptions: {
+        fetchFn: async () =>
+          new Response(
+            JSON.stringify({
+              leaders: {
+                categories: [
+                  {
+                    name: 'pointsPerGame',
+                    leaders: [
+                      {
+                        value: 36.39,
+                        athlete: { id: '3945274', displayName: 'Luka Doncic', position: { abbreviation: 'G' } },
+                        team: { abbreviation: 'LAL' },
+                      },
+                    ],
+                  },
+                  {
+                    name: 'stealsPerGame',
+                    leaders: [
+                      {
+                        value: 1.8,
+                        athlete: { id: '3945274', displayName: 'Luka Doncic' },
+                        team: { abbreviation: 'LAL' },
+                      },
+                    ],
+                  },
+                  {
+                    name: 'blocksPerGame',
+                    leaders: [
+                      {
+                        value: 0.7,
+                        athlete: { id: '3945274', displayName: 'Luka Doncic' },
+                        team: { abbreviation: 'LAL' },
+                      },
+                    ],
+                  },
+                ],
+              },
+            }),
+            { status: 200 },
+          ),
+      },
+    });
+
+    const leaders = await provider.fetchLeagueLeaders();
+    expect(leaders).toHaveLength(1);
+    expect(leaders[0]).toMatchObject({
+      externalId: '3945274',
+      firstName: 'Luka',
+      lastName: 'Doncic',
+      teamAbbreviation: 'LAL',
+      ppg: 36.4,
+      spg: 1.8,
+      bpg: 0.7,
+      stocks: 2.5,
+    });
+  });
 });
