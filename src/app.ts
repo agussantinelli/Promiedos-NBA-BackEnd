@@ -4,6 +4,7 @@ import { gamesRoutes } from './routes/games';
 import { newsRoutes } from './routes/news';
 import { playersRoutes } from './routes/players';
 import { standingsRoutes } from './routes/standings';
+import { statsRoutes } from './routes/stats';
 import { teamsRoutes } from './routes/teams';
 import { AppError } from './utils/errors';
 import type { AppEnv } from './utils/env';
@@ -102,5 +103,6 @@ export function createApp(env: Pick<AppEnv, 'corsOrigin' | 'nodeEnv'>) {
     .use(gamesRoutes)
     .use(newsRoutes)
     .use(playersRoutes)
-    .use(standingsRoutes);
+    .use(standingsRoutes)
+    .use(statsRoutes);
 }
