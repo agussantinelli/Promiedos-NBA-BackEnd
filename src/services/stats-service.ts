@@ -3,6 +3,7 @@ import type {
   ExternalLeagueLeader,
   ExternalPlayerSeasonStats,
   ExternalTeamSeasonStats,
+  ExternalTeamStanding,
   NbaDataProvider,
 } from '../providers/nba-provider';
 import { playerRepository, type PlayerRepository } from '../repositories/player-repository';
@@ -40,10 +41,12 @@ export interface LeadersSyncOptions {
 export interface PlayerStatsSyncOptions {
   provider?: Pick<NbaDataProvider, 'fetchPlayerSeasonStats'>;
   cache?: CacheStore;
+  teamsRepo?: Pick<TeamRepository, 'findMany'>;
 }
 
 export interface TeamStatsSyncOptions {
-  provider?: Pick<NbaDataProvider, 'fetchTeamSeasonStats'>;
+  provider?: Pick<NbaDataProvider, 'fetchTeamSeasonStats'> &
+    Partial<Pick<NbaDataProvider, 'fetchStandings'>>;
   cache?: CacheStore;
 }
 
@@ -105,6 +108,9 @@ function getMetricValue(row: AggregatedPlayerStatRow, metric: StatsMetric): numb
         computeStocks(row.totalSteals, row.totalBlocks),
         row.gamesPlayed,
       );
+    case 'fgPct':
+    case 'fg3Pct':
+      return 0;
   }
 }
 
@@ -220,6 +226,87 @@ export async function getPlayerStats(
   const spg = computePerGameAverage(totalSteals, gamesPlayed);
   const bpg = computePerGameAverage(totalBlocks, gamesPlayed);
 
+  const dbRecentGames = rows.slice(0, 10).map((row) => {
+    const isHome = row.homeTeamId === row.teamId;
+    return {
+      gameId: row.gameId,
+      scheduledAt: row.scheduledAt.toISOString(),
+      isHome,
+      opponent: isHome
+        ? {
+            id: row.awayTeamId,
+            name: row.awayTeamName,
+            abbreviation: row.awayTeamAbbr,
+            city: row.awayTeamCity,
+            logoUrl: row.awayTeamLogo,
+            primaryColor: row.awayTeamColor,
+          }
+        : {
+            id: row.homeTeamId,
+            name: row.homeTeamName,
+            abbreviation: row.homeTeamAbbr,
+            city: row.homeTeamCity,
+            logoUrl: row.homeTeamLogo,
+            primaryColor: row.homeTeamColor,
+          },
+      minutes: row.minutes,
+      points: row.points,
+      rebounds: row.rebounds,
+      assists: row.assists,
+      steals: row.steals,
+      blocks: row.blocks,
+      stocks: computeStocks(row.steals, row.blocks),
+      plusMinus: row.plusMinus,
+    };
+  });
+
+  let recentGames = dbRecentGames;
+  if (dbRecentGames.length < 5 && externalStats?.recentGames?.length) {
+    const teamsList = await (options.teamsRepo ?? teamRepository).findMany({}).catch(() => []);
+    const teamByAbbr = new Map(teamsList.map((t) => [t.abbreviation.toUpperCase(), t]));
+    const existingDates = new Set(dbRecentGames.map((g) => g.scheduledAt.slice(0, 10)));
+
+    const extraGames = externalStats.recentGames
+      .filter((g) => !existingDates.has(g.scheduledAt.slice(0, 10)))
+      .map((g) => {
+        const opp = teamByAbbr.get(g.opponentAbbreviation.toUpperCase());
+        return {
+          gameId: 0,
+          scheduledAt: g.scheduledAt,
+          isHome: g.isHome,
+          opponent: opp
+            ? {
+                id: opp.id,
+                name: opp.name,
+                abbreviation: opp.abbreviation,
+                city: opp.city,
+                logoUrl: opp.logoUrl,
+                primaryColor: opp.primaryColor,
+              }
+            : {
+                id: 0,
+                name: g.opponentName,
+                abbreviation: g.opponentAbbreviation,
+                city: '',
+                logoUrl: g.opponentLogoUrl,
+                primaryColor: null,
+              },
+          minutes: g.minutes,
+          points: g.points,
+          rebounds: g.rebounds,
+          assists: g.assists,
+          steals: g.steals,
+          blocks: g.blocks,
+          stocks: g.stocks,
+          plusMinus: 0,
+        };
+      });
+
+    recentGames = [...dbRecentGames, ...extraGames]
+      .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime())
+      .slice(0, 10);
+  }
+
   return {
     playerId: player.id,
     firstName: player.firstName,
@@ -249,39 +336,7 @@ export async function getPlayerStats(
     fgPct: externalStats?.fgPct ?? computePercentage(totalFgMade, totalFgAttempted),
     fg3Pct: externalStats?.fg3Pct ?? computePercentage(totalFg3Made, totalFg3Attempted),
     ftPct: externalStats?.ftPct ?? computePercentage(totalFtMade, totalFtAttempted),
-    recentGames: rows.slice(0, 10).map((row) => {
-      const isHome = row.homeTeamId === row.teamId;
-      return {
-        gameId: row.gameId,
-        scheduledAt: row.scheduledAt.toISOString(),
-        isHome,
-        opponent: isHome
-          ? {
-              id: row.awayTeamId,
-              name: row.awayTeamName,
-              abbreviation: row.awayTeamAbbr,
-              city: row.awayTeamCity,
-              logoUrl: row.awayTeamLogo,
-              primaryColor: row.awayTeamColor,
-            }
-          : {
-              id: row.homeTeamId,
-              name: row.homeTeamName,
-              abbreviation: row.homeTeamAbbr,
-              city: row.homeTeamCity,
-              logoUrl: row.homeTeamLogo,
-              primaryColor: row.homeTeamColor,
-            },
-        minutes: row.minutes,
-        points: row.points,
-        rebounds: row.rebounds,
-        assists: row.assists,
-        steals: row.steals,
-        blocks: row.blocks,
-        stocks: computeStocks(row.steals, row.blocks),
-        plusMinus: row.plusMinus,
-      };
-    }),
+    recentGames,
   };
 }
 
@@ -311,8 +366,8 @@ export async function getStatsLeaders(
         : new Map<string, number>();
 
       return externalLeaders
-        .filter((item) => item[metric] > 0)
-        .sort((a, b) => b[metric] - a[metric] || b.ppg - a.ppg)
+        .filter((item) => (item[metric] ?? 0) > 0)
+        .sort((a, b) => (b[metric] ?? 0) - (a[metric] ?? 0) || b.ppg - a.ppg)
         .slice(0, limit)
         .map((item, index) => {
           const team = teamByAbbr.get(item.teamAbbreviation.toUpperCase());
@@ -334,13 +389,15 @@ export async function getStatsLeaders(
                 }
               : null,
             gamesPlayed: item.gamesPlayed,
-            value: item[metric],
+            value: item[metric] ?? 0,
             ppg: item.ppg,
             rpg: item.rpg,
             apg: item.apg,
             spg: item.spg,
             bpg: item.bpg,
             stocks: item.stocks,
+            fgPct: item.fgPct ?? 0,
+            fg3Pct: item.fg3Pct ?? 0,
           };
         });
     }
@@ -378,6 +435,8 @@ export async function getStatsLeaders(
         spg,
         bpg,
         stocks: roundStat(computeStocks(spg, bpg)),
+        fgPct: 0,
+        fg3Pct: 0,
       };
     })
     .sort((a, b) => b.value - a.value || b.ppg - a.ppg)
@@ -400,9 +459,10 @@ export async function getTeamStatsSummary(
     throw new NotFoundError(`Team with id ${teamId} not found`);
   }
 
+  const cache = options.cache ?? defaultCacheStore;
+
   let externalStats: ExternalTeamSeasonStats | null = null;
   if (options.provider?.fetchTeamSeasonStats) {
-    const cache = options.cache ?? defaultCacheStore;
     const cacheKey = `team:stats:live:${teamId}`;
     externalStats = cache.get<ExternalTeamSeasonStats>(cacheKey);
     if (!externalStats) {
@@ -413,6 +473,21 @@ export async function getTeamStatsSummary(
     }
   }
 
+  let standingOppg: number | undefined;
+  if (options.provider?.fetchStandings) {
+    const standingsCacheKey = 'standings:live:oppg';
+    let standings = cache.get<ExternalTeamStanding[]>(standingsCacheKey);
+    if (!standings) {
+      standings = await options.provider.fetchStandings().catch(() => []);
+      if (standings.length > 0) {
+        cache.set(standingsCacheKey, standings, CACHE_TTL_MS.STANDINGS);
+      }
+    }
+    standingOppg = standings.find(
+      (s) => s.teamAbbreviation.toUpperCase() === team.abbreviation.toUpperCase(),
+    )?.oppg;
+  }
+
   const [rows, recentGames] = await Promise.all([
     repository.findAllPlayerStatRows(teamId),
     teamsRepo.findRecentGames(teamId, 82),
@@ -420,6 +495,7 @@ export async function getTeamStatsSummary(
 
   const gamesPlayed = recentGames.length;
   const totalTeamPoints = recentGames.reduce((acc, g) => acc + g.teamScore, 0);
+  const totalOpponentPoints = recentGames.reduce((acc, g) => acc + g.opponentScore, 0);
   const totalRebounds = rows.reduce((acc, r) => acc + r.totalRebounds, 0);
   const totalAssists = rows.reduce((acc, r) => acc + r.totalAssists, 0);
   const totalSteals = rows.reduce((acc, r) => acc + r.totalSteals, 0);
@@ -445,18 +521,37 @@ export async function getTeamStatsSummary(
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
 
+  const ppg = externalStats?.ppg ?? computePerGameAverage(totalTeamPoints, gamesPlayed);
+  const oppg = standingOppg ?? computePerGameAverage(totalOpponentPoints, gamesPlayed);
+  const pace = externalStats?.pace ?? 0;
+  const ortg =
+    externalStats && externalStats.ortg > 0
+      ? externalStats.ortg
+      : pace > 0
+        ? roundStat((ppg / pace) * 100)
+        : 0;
+  const drtg = pace > 0 && oppg > 0 ? roundStat((oppg / pace) * 100) : 0;
+  const netRtg = ortg > 0 && drtg > 0 ? roundStat(ortg - drtg) : 0;
   const spg = externalStats?.spg ?? computePerGameAverage(totalSteals, statGames);
   const bpg = externalStats?.bpg ?? computePerGameAverage(totalBlocks, statGames);
 
   return {
     teamId,
     gamesPlayed: externalStats?.gamesPlayed ?? statGames,
-    ppg: externalStats?.ppg ?? computePerGameAverage(totalTeamPoints, gamesPlayed),
+    ppg,
+    oppg,
+    ortg,
+    drtg,
+    netRtg,
+    pace,
     rpg: externalStats?.rpg ?? computePerGameAverage(totalRebounds, statGames),
     apg: externalStats?.apg ?? computePerGameAverage(totalAssists, statGames),
     spg,
     bpg,
     stocks: externalStats?.stocks ?? roundStat(computeStocks(spg, bpg)),
+    fgPct: externalStats?.fgPct ?? 0,
+    fg3Pct: externalStats?.fg3Pct ?? 0,
+    ftPct: externalStats?.ftPct ?? 0,
     leaders: {
       ppg: rankByMetric('ppg'),
       apg: rankByMetric('apg'),
