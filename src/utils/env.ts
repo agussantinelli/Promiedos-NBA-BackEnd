@@ -13,6 +13,7 @@ export interface AppEnv {
   nbaRosterBaseUrl: string | null;
   nbaGameSummaryUrl: string | null;
   nbaLeadersUrl: string | null;
+  nbaAthleteOverviewBaseUrl: string | null;
 }
 
 function parseNodeEnv(value: string | undefined): NodeEnv {
@@ -64,5 +65,6 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     nbaRosterBaseUrl: parseOptionalUrl(source.NBA_ROSTER_BASE_URL),
     nbaGameSummaryUrl: parseOptionalUrl(source.NBA_GAME_SUMMARY_URL),
     nbaLeadersUrl: parseOptionalUrl(source.NBA_LEADERS_URL),
+    nbaAthleteOverviewBaseUrl: parseOptionalUrl(source.NBA_ATHLETE_OVERVIEW_BASE_URL),
   };
 }
