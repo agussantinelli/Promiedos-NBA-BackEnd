@@ -2,6 +2,7 @@ import { Elysia, t } from 'elysia';
 import { getDb } from '../../db';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { gameRepository } from '../../repositories/game-repository';
+import { statsRepository } from '../../repositories/stats-repository';
 import {
   getGameById,
   listGamesByDate,
@@ -9,6 +10,7 @@ import {
   listTodayGames,
 } from '../../services/game-service';
 import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
+import { getGameBoxscore } from '../../services/stats-service';
 import { loadEnv } from '../../utils/env';
 
 const byDateQuerySchema = t.Object({
@@ -32,6 +34,18 @@ function createSyncDateHandler(): ((dateStr: string) => Promise<number>) | undef
   return (dateStr: string) => syncService.syncDate(dateStr);
 }
 
+function createBoxscoreProvider() {
+  const env = loadEnv();
+  if (!env.nbaGameSummaryUrl || env.nodeEnv === 'test') {
+    return undefined;
+  }
+  return new EspnNbaDataProvider({
+    scoreboardUrl: env.nbaScoreboardUrl,
+    standingsUrl: env.nbaStandingsUrl,
+    gameSummaryUrl: env.nbaGameSummaryUrl,
+  });
+}
+
 export const gamesRoutes = new Elysia({ prefix: '/api/games' })
   .get('/today', async () => listTodayGames(new Date(), gameRepository, { syncDate: createSyncDateHandler() }))
   .get('/live', async () => listLiveGames())
@@ -41,6 +55,18 @@ export const gamesRoutes = new Elysia({ prefix: '/api/games' })
       listGamesByDate(query.date, gameRepository, { syncDate: createSyncDateHandler() }),
     { query: byDateQuerySchema },
   )
-  .get('/:id', async ({ params }) => getGameById(Number(params.id)), {
-    params: gameIdParamsSchema,
-  });
+  .get(
+    '/:id',
+    async ({ params }) => {
+      const gameId = Number(params.id);
+      const [game, boxscore] = await Promise.all([
+        getGameById(gameId),
+        getGameBoxscore(gameId, statsRepository, { provider: createBoxscoreProvider() }),
+      ]);
+      return {
+        ...game,
+        boxscore,
+      };
+    },
+    { params: gameIdParamsSchema },
+  );

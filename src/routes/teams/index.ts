@@ -2,7 +2,9 @@ import { Elysia, t } from 'elysia';
 import { getDb } from '../../db';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { teamRepository } from '../../repositories/team-repository';
+import { statsRepository } from '../../repositories/stats-repository';
 import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
+import { getTeamStatsSummary } from '../../services/stats-service';
 import {
   getTeamById,
   getTeamRecentGames,
@@ -66,6 +68,29 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
     {
       params: teamIdParamsSchema,
       query: recentGamesQuerySchema,
+    },
+  )
+  .get(
+    '/:id/games',
+    async ({ params, query }) => {
+      const limit = query.limit ? Math.min(100, Number(query.limit)) : 82;
+      return getTeamRecentGames(Number(params.id), limit, teamRepository, {
+        syncRecentGames: createRecentGamesSyncHandler(),
+      });
+    },
+    {
+      params: teamIdParamsSchema,
+      query: recentGamesQuerySchema,
+    },
+  )
+  .get(
+    '/:id/stats',
+    async ({ params }) =>
+      getTeamStatsSummary(Number(params.id), statsRepository, teamRepository, {
+        provider: createRosterProvider(),
+      }),
+    {
+      params: teamIdParamsSchema,
     },
   )
   .get(
