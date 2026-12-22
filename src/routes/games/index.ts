@@ -5,6 +5,7 @@ import { gameRepository } from '../../repositories/game-repository';
 import { statsRepository } from '../../repositories/stats-repository';
 import {
   getGameById,
+  getGameTeamRecords,
   listGamesByDate,
   listLiveGames,
   listTodayGames,
@@ -59,12 +60,16 @@ export const gamesRoutes = new Elysia({ prefix: '/api/games' })
     '/:id',
     async ({ params }) => {
       const gameId = Number(params.id);
-      const [game, boxscore] = await Promise.all([
+      const provider = createBoxscoreProvider();
+      const [game, boxscore, meta] = await Promise.all([
         getGameById(gameId),
-        getGameBoxscore(gameId, statsRepository, { provider: createBoxscoreProvider() }),
+        getGameBoxscore(gameId, statsRepository, { provider }),
+        statsRepository.findGameBoxscoreMeta(gameId),
       ]);
+      const records = await getGameTeamRecords(game, meta?.externalId ?? null, { provider });
       return {
         ...game,
+        ...records,
         boxscore,
       };
     },

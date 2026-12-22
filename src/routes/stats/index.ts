@@ -13,6 +13,8 @@ const leadersQuerySchema = t.Object({
       t.Literal('bpg'),
       t.Literal('spg'),
       t.Literal('stocks'),
+      t.Literal('fgPct'),
+      t.Literal('fg3Pct'),
     ]),
   ),
   limit: t.Optional(t.String({ pattern: '^[1-9]\\d*$' })),
