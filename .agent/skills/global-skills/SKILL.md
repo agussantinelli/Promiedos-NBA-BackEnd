@@ -20,7 +20,7 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 9. **[kysely](../kysely/SKILL.md):** Tipos `Database`, `CamelCasePlugin`, migraciones y queries eficientes en PostgreSQL.
 10. **[nba-domain](../nba-domain/SKILL.md):** Modelo de dominio NBA, métricas (`PPG`, `Stocks`), estados de partido y escalabilidad multi-liga.
 11. **[security](../security/SKILL.md):** CORS estricto, Helmet/OWASP, rate limiting, validación y manejo de secretos.
-12. **[observability](../observability/SKILL.md):** Pino logging estructurado, health checks, trazabilidad y Sentry.
+12. **[observability](../observability/SKILL.md):** Logger centralizado (`src/utils/logger.ts`), formato legible en dev / JSON en prod y `x-request-id`.
 13. **[test](../test/SKILL.md):** Estándar de tests unitarios con `bun test`, patrón AAA y mocking determinista.
 14. **[test-enforcement](../test-enforcement/SKILL.md):** Cobertura obligatoria 1:1 para archivos en `src/services/` y `src/utils/`.
 15. **[test-structure](../test-structure/SKILL.md):** Organización obligatoria de unit tests dentro de subcarpetas `tests/` por directorio.
@@ -28,6 +28,7 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 17. **[production-deploy](../production-deploy/SKILL.md):** Variables de entorno, build `bun`, migraciones seguras y checklist de deploy.
 18. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
 19. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs/fallbacks de entorno en código y lectura centralizada desde `.env`.
+20. **[api-providers](../api-providers/SKILL.md):** Contrato `NbaDataProvider`, `http-client.ts` resiliente, validación TypeBox y caché TTL en `src/providers/`.
 
 ## 🛠️ Uso
 

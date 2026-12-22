@@ -131,3 +131,4 @@ Promiedos-NBA-BackEnd/
 | 17 | `production-deploy` | Checklist y reglas de despliegue productivo con Bun, migraciones y rollback | [SKILL.md](./skills/production-deploy/SKILL.md) |
 | 18 | `no-browser` | Prohibición absoluta del subagente del navegador en Promiedos-NBA | [SKILL.md](./skills/no-browser/SKILL.md) |
 | 19 | `env-config` | Prohibición de hardcodear variables/URLs/fallbacks de entorno en código | [SKILL.md](./skills/env-config/SKILL.md) |
+| 20 | `api-providers` | Contrato `NbaDataProvider`, `http-client.ts` resiliente, TypeBox y caché TTL | [SKILL.md](./skills/api-providers/SKILL.md) |
