@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import { getDb } from '../db';
 import type { Database } from '../db/schema';
 import type { ListPlayersFilters, PlayerDto } from '../types/player';
@@ -76,6 +76,7 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
       const total = Number(countRow?.total ?? 0);
 
       const rows = await baseQuery
+        .leftJoin('playerStats as ps', 'ps.playerId', 'p.id')
         .select([
           'p.id',
           'p.firstName',
@@ -88,6 +89,19 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
           't.abbreviation as teamAbbreviation',
           't.city as teamCity',
         ])
+        .groupBy([
+          'p.id',
+          'p.firstName',
+          'p.lastName',
+          'p.position',
+          'p.jerseyNumber',
+          'p.photoUrl',
+          't.id',
+          't.name',
+          't.abbreviation',
+          't.city',
+        ])
+        .orderBy(sql`COALESCE(SUM(ps.points), 0)`, 'desc')
         .orderBy('p.lastName', 'asc')
         .orderBy('p.firstName', 'asc')
         .limit(filters.limit)

@@ -89,6 +89,7 @@ export interface StatsRepository {
   upsertGameBoxscore(gameId: number, boxscore: ExternalGameBoxscore): Promise<void>;
   findPlayerStatRows(playerId: number): Promise<PlayerStatQueryRow[]>;
   findAllPlayerStatRows(teamId?: number): Promise<AggregatedPlayerStatRow[]>;
+  findPlayerExternalId?(playerId: number): Promise<string | null>;
   resolveLeaderPlayerIds?(leaders: ExternalLeagueLeader[]): Promise<Map<string, number>>;
 }
 
@@ -427,6 +428,15 @@ export function createStatsRepository(
         totalSteals: Number(row.totalSteals ?? 0),
         totalBlocks: Number(row.totalBlocks ?? 0),
       }));
+    },
+
+    async findPlayerExternalId(playerId) {
+      const row = await resolveDb()
+        .selectFrom('players')
+        .select(['externalId'])
+        .where('id', '=', playerId)
+        .executeTakeFirst();
+      return row?.externalId ?? null;
     },
 
     async resolveLeaderPlayerIds(leaders) {
