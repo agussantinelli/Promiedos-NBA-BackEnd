@@ -8,8 +8,10 @@ import type {
   ExternalBroadcaster,
   ExternalGameBoxscore,
   ExternalGameSnapshot,
+  ExternalGameTeamRecords,
   ExternalLeagueLeader,
   ExternalNewsItem,
+  ExternalPlayerRecentGame,
   ExternalPlayerSeasonStats,
   ExternalRosterPlayer,
   ExternalTeamRoster,
@@ -256,6 +258,69 @@ const EspnAthleteOverviewSchema = t.Object({
       ),
     }),
   ),
+  gameLog: t.Optional(
+    t.Object({
+      statistics: t.Optional(
+        t.Array(
+          t.Object({
+            names: t.Optional(t.Array(t.String())),
+            labels: t.Optional(t.Array(t.String())),
+            events: t.Optional(
+              t.Array(
+                t.Object({
+                  eventId: t.String(),
+                  stats: t.Array(t.String()),
+                }),
+              ),
+            ),
+          }),
+        ),
+      ),
+      events: t.Optional(
+        t.Record(
+          t.String(),
+          t.Object({
+            gameDate: t.Optional(t.String()),
+            atVs: t.Optional(t.String()),
+            opponent: t.Optional(
+              t.Object({
+                displayName: t.Optional(t.String()),
+                abbreviation: t.Optional(t.String()),
+                logo: t.Optional(t.String()),
+              }),
+            ),
+          }),
+        ),
+      ),
+    }),
+  ),
+});
+
+const EspnGameRecordsSchema = t.Object({
+  header: t.Optional(
+    t.Object({
+      competitions: t.Optional(
+        t.Array(
+          t.Object({
+            competitors: t.Array(
+              t.Object({
+                homeAway: t.Union([t.Literal('home'), t.Literal('away')]),
+                record: t.Optional(
+                  t.Array(
+                    t.Object({
+                      type: t.Optional(t.String()),
+                      summary: t.Optional(t.String()),
+                      displayValue: t.Optional(t.String()),
+                    }),
+                  ),
+                ),
+              }),
+            ),
+          }),
+        ),
+      ),
+    }),
+  ),
 });
 
 const EspnTeamStatsSchema = t.Object({
@@ -486,6 +551,7 @@ export class EspnNbaDataProvider implements NbaDataProvider {
         const away = parseSplitRecord(statByName.get('Road')?.displayValue);
         const lastTen = statByName.get('Last Ten Games')?.displayValue ?? '0-0';
         const streak = statByName.get('streak')?.displayValue ?? '—';
+        const avgPointsAgainst = statByName.get('avgPointsAgainst')?.value;
 
         result.push({
           teamAbbreviation: normalizeAbbr(entry.team.abbreviation),
@@ -498,6 +564,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
           awayLosses: away.losses,
           lastTen,
           streak,
+          oppg: typeof avgPointsAgainst === 'number' && Number.isFinite(avgPointsAgainst)
+            ? roundStat(avgPointsAgainst)
+            : undefined,
           isNbaCupWinner: false,
         });
       }
@@ -763,6 +832,8 @@ export class EspnNbaDataProvider implements NbaDataProvider {
         spg,
         bpg,
         stocks: roundStat(computeStocks(spg, bpg)),
+        fgPct: roundStat(readVal('offensive', 'fieldGoalPct')),
+        fg3Pct: roundStat(readVal('offensive', 'threePointFieldGoalPct')),
       };
     });
   }
@@ -810,6 +881,48 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     const spg = roundStat(readNum('STL'));
     const bpg = roundStat(readNum('BLK'));
 
+    const recentGames: ExternalPlayerRecentGame[] = [];
+    const logStat = payload.gameLog?.statistics?.[0];
+    const logEventsMap = payload.gameLog?.events ?? {};
+    const logKeys = logStat?.names ?? logStat?.labels ?? [];
+    const logIdx = new Map(logKeys.map((k, i) => [k.toLowerCase(), i]));
+
+    for (const entry of logStat?.events ?? []) {
+      const meta = logEventsMap[entry.eventId];
+      if (!meta?.gameDate) {
+        continue;
+      }
+      const readLog = (keys: string[]): number => {
+        for (const key of keys) {
+          const idx = logIdx.get(key.toLowerCase());
+          if (idx !== undefined) {
+            const parsed = Number(entry.stats[idx]);
+            if (Number.isFinite(parsed)) {
+              return parsed;
+            }
+          }
+        }
+        return 0;
+      };
+      const steals = Math.trunc(readLog(['steals', 'stl']));
+      const blocks = Math.trunc(readLog(['blocks', 'blk']));
+      recentGames.push({
+        externalGameId: entry.eventId,
+        scheduledAt: meta.gameDate,
+        isHome: meta.atVs !== '@',
+        opponentAbbreviation: normalizeAbbr(meta.opponent?.abbreviation ?? ''),
+        opponentName: meta.opponent?.displayName ?? 'Rival',
+        opponentLogoUrl: meta.opponent?.logo ?? null,
+        minutes: Math.trunc(readLog(['minutes', 'min'])),
+        points: Math.trunc(readLog(['points', 'pts'])),
+        rebounds: Math.trunc(readLog(['totalRebounds', 'rebounds', 'reb'])),
+        assists: Math.trunc(readLog(['assists', 'ast'])),
+        steals,
+        blocks,
+        stocks: computeStocks(steals, blocks),
+      });
+    }
+
     return {
       gamesPlayed: Math.trunc(readNum('GP')),
       mpg: roundStat(readNum('MIN')),
@@ -823,6 +936,7 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       fgPct: roundStat(readNum('FG%')),
       fg3Pct: roundStat(readNum('3P%')),
       ftPct: roundStat(readNum('FT%')),
+      recentGames,
     };
   }
 
@@ -862,17 +976,71 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       }
     }
 
+    const ppg = roundStat(statMap.get('avgPoints') ?? 0);
     const spg = roundStat(statMap.get('avgSteals') ?? 0);
     const bpg = roundStat(statMap.get('avgBlocks') ?? 0);
+    const fga = statMap.get('avgFieldGoalsAttempted') ?? 0;
+    const fta = statMap.get('avgFreeThrowsAttempted') ?? 0;
+    const orb = statMap.get('avgOffensiveRebounds') ?? 0;
+    const tov = statMap.get('avgTurnovers') ?? 0;
+    const rawPace = fga + 0.44 * fta - orb + tov;
+    const pace = rawPace > 0 ? roundStat(rawPace) : 0;
+    const ortg = rawPace > 0 ? roundStat((ppg / rawPace) * 100) : 0;
 
     return {
       gamesPlayed: Math.trunc(statMap.get('gamesPlayed') ?? 0),
-      ppg: roundStat(statMap.get('avgPoints') ?? 0),
+      ppg,
+      oppg: 0,
+      ortg,
+      drtg: 0,
+      netRtg: 0,
+      pace,
       rpg: roundStat(statMap.get('avgRebounds') ?? 0),
       apg: roundStat(statMap.get('avgAssists') ?? 0),
       spg,
       bpg,
       stocks: roundStat(computeStocks(spg, bpg)),
+      fgPct: roundStat(statMap.get('fieldGoalPct') ?? 0),
+      fg3Pct: roundStat(statMap.get('threePointPct') ?? 0),
+      ftPct: roundStat(statMap.get('freeThrowPct') ?? 0),
+    };
+  }
+
+  async fetchGameTeamRecords(externalGameId: string): Promise<ExternalGameTeamRecords | null> {
+    if (!this.config.gameSummaryUrl) {
+      return null;
+    }
+
+    const separator = this.config.gameSummaryUrl.includes('?') ? '&' : '?';
+    const url = `${this.config.gameSummaryUrl}${separator}event=${encodeURIComponent(externalGameId)}`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnGameRecordsSchema, payload)) {
+      throw new Error('Malformed ESPN game records payload');
+    }
+
+    const competitors = payload.header?.competitions?.[0]?.competitors ?? [];
+    if (competitors.length === 0) {
+      return null;
+    }
+
+    const extractRecord = (side: 'home' | 'away'): string | null => {
+      const comp = competitors.find((c) => c.homeAway === side);
+      const total =
+        comp?.record?.find((r) => r.type === 'total') ?? comp?.record?.[0];
+      return total?.displayValue ?? total?.summary ?? null;
+    };
+
+    return {
+      homeRecord: extractRecord('home'),
+      awayRecord: extractRecord('away'),
     };
   }
 }

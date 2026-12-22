@@ -31,6 +31,7 @@ export interface ExternalTeamStanding {
   awayLosses: number;
   lastTen?: string;
   streak?: string;
+  oppg?: number;
   isNbaCupWinner: boolean;
 }
 
@@ -107,6 +108,24 @@ export interface ExternalLeagueLeader {
   spg: number;
   bpg: number;
   stocks: number;
+  fgPct?: number;
+  fg3Pct?: number;
+}
+
+export interface ExternalPlayerRecentGame {
+  externalGameId: string;
+  scheduledAt: string;
+  isHome: boolean;
+  opponentAbbreviation: string;
+  opponentName: string;
+  opponentLogoUrl: string | null;
+  minutes: number;
+  points: number;
+  rebounds: number;
+  assists: number;
+  steals: number;
+  blocks: number;
+  stocks: number;
 }
 
 export interface ExternalPlayerSeasonStats {
@@ -122,16 +141,30 @@ export interface ExternalPlayerSeasonStats {
   fgPct: number;
   fg3Pct: number;
   ftPct: number;
+  recentGames?: ExternalPlayerRecentGame[];
 }
 
 export interface ExternalTeamSeasonStats {
   gamesPlayed: number;
   ppg: number;
+  oppg: number;
+  ortg: number;
+  drtg: number;
+  netRtg: number;
+  pace: number;
   rpg: number;
   apg: number;
   spg: number;
   bpg: number;
   stocks: number;
+  fgPct: number;
+  fg3Pct: number;
+  ftPct: number;
+}
+
+export interface ExternalGameTeamRecords {
+  homeRecord: string | null;
+  awayRecord: string | null;
 }
 
 export interface NbaDataProvider {
@@ -143,6 +176,7 @@ export interface NbaDataProvider {
   fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
   fetchTeamSeasonStats?(teamAbbreviation: string): Promise<ExternalTeamSeasonStats | null>;
   fetchGameBoxscore?(externalGameId: string): Promise<ExternalGameBoxscore | null>;
+  fetchGameTeamRecords?(externalGameId: string): Promise<ExternalGameTeamRecords | null>;
   fetchLeagueLeaders?(): Promise<ExternalLeagueLeader[]>;
   fetchPlayerSeasonStats?(externalPlayerId: string): Promise<ExternalPlayerSeasonStats | null>;
 }
