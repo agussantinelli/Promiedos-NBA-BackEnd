@@ -13,6 +13,7 @@ import type {
   ExternalPlayerSeasonStats,
   ExternalRosterPlayer,
   ExternalTeamRoster,
+  ExternalTeamSeasonStats,
   ExternalTeamStanding,
   NbaDataProvider,
 } from './nba-provider';
@@ -251,6 +252,28 @@ const EspnAthleteOverviewSchema = t.Object({
         t.Object({
           displayName: t.Optional(t.String()),
           stats: t.Array(t.String()),
+        }),
+      ),
+    }),
+  ),
+});
+
+const EspnTeamStatsSchema = t.Object({
+  results: t.Optional(
+    t.Object({
+      stats: t.Optional(
+        t.Object({
+          categories: t.Array(
+            t.Object({
+              name: t.String(),
+              stats: t.Array(
+                t.Object({
+                  name: t.String(),
+                  value: t.Number(),
+                }),
+              ),
+            }),
+          ),
         }),
       ),
     }),
@@ -800,6 +823,56 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       fgPct: roundStat(readNum('FG%')),
       fg3Pct: roundStat(readNum('3P%')),
       ftPct: roundStat(readNum('FT%')),
+    };
+  }
+
+  async fetchTeamSeasonStats(teamAbbreviation: string): Promise<ExternalTeamSeasonStats | null> {
+    if (!this.config.rosterBaseUrl) {
+      return null;
+    }
+
+    const upper = teamAbbreviation.toUpperCase();
+    const slug = ESPN_REVERSE_ABBR_MAP[upper] ?? upper.toLowerCase();
+    const base = this.config.rosterBaseUrl.replace(/\/+$/, '');
+    const url = `${base}/${slug}/statistics`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnTeamStatsSchema, payload)) {
+      throw new Error('Malformed ESPN team statistics payload');
+    }
+
+    const categories = payload.results?.stats?.categories ?? [];
+    if (categories.length === 0) {
+      return null;
+    }
+
+    const statMap = new Map<string, number>();
+    for (const category of categories) {
+      for (const stat of category.stats) {
+        if (Number.isFinite(stat.value)) {
+          statMap.set(stat.name, stat.value);
+        }
+      }
+    }
+
+    const spg = roundStat(statMap.get('avgSteals') ?? 0);
+    const bpg = roundStat(statMap.get('avgBlocks') ?? 0);
+
+    return {
+      gamesPlayed: Math.trunc(statMap.get('gamesPlayed') ?? 0),
+      ppg: roundStat(statMap.get('avgPoints') ?? 0),
+      rpg: roundStat(statMap.get('avgRebounds') ?? 0),
+      apg: roundStat(statMap.get('avgAssists') ?? 0),
+      spg,
+      bpg,
+      stocks: roundStat(computeStocks(spg, bpg)),
     };
   }
 }

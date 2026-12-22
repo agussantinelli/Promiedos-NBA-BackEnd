@@ -1,5 +1,10 @@
 import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
-import type { ExternalLeagueLeader, NbaDataProvider } from '../providers/nba-provider';
+import type {
+  ExternalLeagueLeader,
+  ExternalPlayerSeasonStats,
+  ExternalTeamSeasonStats,
+  NbaDataProvider,
+} from '../providers/nba-provider';
 import { playerRepository, type PlayerRepository } from '../repositories/player-repository';
 import {
   statsRepository,
@@ -30,6 +35,16 @@ export interface LeadersSyncOptions {
   provider?: Pick<NbaDataProvider, 'fetchLeagueLeaders'>;
   cache?: CacheStore;
   teamsRepo?: Pick<TeamRepository, 'findMany'>;
+}
+
+export interface PlayerStatsSyncOptions {
+  provider?: Pick<NbaDataProvider, 'fetchPlayerSeasonStats'>;
+  cache?: CacheStore;
+}
+
+export interface TeamStatsSyncOptions {
+  provider?: Pick<NbaDataProvider, 'fetchTeamSeasonStats'>;
+  cache?: CacheStore;
 }
 
 function mergeDnpRosterPlayers(
@@ -145,6 +160,7 @@ export async function getPlayerStats(
   playerId: number,
   repository: StatsRepository = statsRepository,
   playersRepo: PlayerRepository = playerRepository,
+  options: PlayerStatsSyncOptions = {},
 ): Promise<PlayerSeasonStatsDto> {
   const player = await playersRepo.findById(playerId);
   if (!player) {
@@ -152,6 +168,23 @@ export async function getPlayerStats(
   }
 
   const rows = await repository.findPlayerStatRows(playerId);
+  let externalStats: ExternalPlayerSeasonStats | null = null;
+
+  if (options.provider?.fetchPlayerSeasonStats && repository.findPlayerExternalId) {
+    const externalId = await repository.findPlayerExternalId(playerId).catch(() => null);
+    if (externalId) {
+      const cache = options.cache ?? defaultCacheStore;
+      const cacheKey = `player:stats:live:${playerId}`;
+      externalStats = cache.get<ExternalPlayerSeasonStats>(cacheKey);
+      if (!externalStats) {
+        externalStats = await options.provider.fetchPlayerSeasonStats(externalId).catch(() => null);
+        if (externalStats) {
+          cache.set(cacheKey, externalStats, CACHE_TTL_MS.STANDINGS);
+        }
+      }
+    }
+  }
+
   const gamesPlayed = rows.length;
 
   let totalMinutes = 0;
@@ -204,18 +237,18 @@ export async function getPlayerStats(
           primaryColor: null,
         }
       : null,
-    gamesPlayed,
-    mpg: computePerGameAverage(totalMinutes, gamesPlayed),
-    ppg: computePerGameAverage(totalPoints, gamesPlayed),
-    rpg: computePerGameAverage(totalRebounds, gamesPlayed),
-    apg: computePerGameAverage(totalAssists, gamesPlayed),
-    spg,
-    bpg,
-    stocks: roundStat(computeStocks(spg, bpg)),
-    tpg: computePerGameAverage(totalTurnovers, gamesPlayed),
-    fgPct: computePercentage(totalFgMade, totalFgAttempted),
-    fg3Pct: computePercentage(totalFg3Made, totalFg3Attempted),
-    ftPct: computePercentage(totalFtMade, totalFtAttempted),
+    gamesPlayed: externalStats?.gamesPlayed ?? gamesPlayed,
+    mpg: externalStats?.mpg ?? computePerGameAverage(totalMinutes, gamesPlayed),
+    ppg: externalStats?.ppg ?? computePerGameAverage(totalPoints, gamesPlayed),
+    rpg: externalStats?.rpg ?? computePerGameAverage(totalRebounds, gamesPlayed),
+    apg: externalStats?.apg ?? computePerGameAverage(totalAssists, gamesPlayed),
+    spg: externalStats?.spg ?? spg,
+    bpg: externalStats?.bpg ?? bpg,
+    stocks: externalStats?.stocks ?? roundStat(computeStocks(spg, bpg)),
+    tpg: externalStats?.tpg ?? computePerGameAverage(totalTurnovers, gamesPlayed),
+    fgPct: externalStats?.fgPct ?? computePercentage(totalFgMade, totalFgAttempted),
+    fg3Pct: externalStats?.fg3Pct ?? computePercentage(totalFg3Made, totalFg3Attempted),
+    ftPct: externalStats?.ftPct ?? computePercentage(totalFtMade, totalFtAttempted),
     recentGames: rows.slice(0, 10).map((row) => {
       const isHome = row.homeTeamId === row.teamId;
       return {
@@ -300,7 +333,7 @@ export async function getStatsLeaders(
                   primaryColor: team.primaryColor,
                 }
               : null,
-            gamesPlayed: 0,
+            gamesPlayed: item.gamesPlayed,
             value: item[metric],
             ppg: item.ppg,
             rpg: item.rpg,
@@ -360,10 +393,24 @@ export async function getTeamStatsSummary(
   teamId: number,
   repository: StatsRepository = statsRepository,
   teamsRepo: TeamRepository = teamRepository,
+  options: TeamStatsSyncOptions = {},
 ): Promise<TeamStatsSummaryDto> {
   const team = await teamsRepo.findById(teamId);
   if (!team) {
     throw new NotFoundError(`Team with id ${teamId} not found`);
+  }
+
+  let externalStats: ExternalTeamSeasonStats | null = null;
+  if (options.provider?.fetchTeamSeasonStats) {
+    const cache = options.cache ?? defaultCacheStore;
+    const cacheKey = `team:stats:live:${teamId}`;
+    externalStats = cache.get<ExternalTeamSeasonStats>(cacheKey);
+    if (!externalStats) {
+      externalStats = await options.provider.fetchTeamSeasonStats(team.abbreviation).catch(() => null);
+      if (externalStats) {
+        cache.set(cacheKey, externalStats, CACHE_TTL_MS.STANDINGS);
+      }
+    }
   }
 
   const [rows, recentGames] = await Promise.all([
@@ -398,18 +445,18 @@ export async function getTeamStatsSummary(
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
 
-  const spg = computePerGameAverage(totalSteals, statGames);
-  const bpg = computePerGameAverage(totalBlocks, statGames);
+  const spg = externalStats?.spg ?? computePerGameAverage(totalSteals, statGames);
+  const bpg = externalStats?.bpg ?? computePerGameAverage(totalBlocks, statGames);
 
   return {
     teamId,
-    gamesPlayed: statGames,
-    ppg: computePerGameAverage(totalTeamPoints, gamesPlayed),
-    rpg: computePerGameAverage(totalRebounds, statGames),
-    apg: computePerGameAverage(totalAssists, statGames),
+    gamesPlayed: externalStats?.gamesPlayed ?? statGames,
+    ppg: externalStats?.ppg ?? computePerGameAverage(totalTeamPoints, gamesPlayed),
+    rpg: externalStats?.rpg ?? computePerGameAverage(totalRebounds, statGames),
+    apg: externalStats?.apg ?? computePerGameAverage(totalAssists, statGames),
     spg,
     bpg,
-    stocks: roundStat(computeStocks(spg, bpg)),
+    stocks: externalStats?.stocks ?? roundStat(computeStocks(spg, bpg)),
     leaders: {
       ppg: rankByMetric('ppg'),
       apg: rankByMetric('apg'),

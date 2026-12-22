@@ -124,6 +124,16 @@ export interface ExternalPlayerSeasonStats {
   ftPct: number;
 }
 
+export interface ExternalTeamSeasonStats {
+  gamesPlayed: number;
+  ppg: number;
+  rpg: number;
+  apg: number;
+  spg: number;
+  bpg: number;
+  stocks: number;
+}
+
 export interface NbaDataProvider {
   readonly name: string;
   fetchScoreboardByDate(dateStr: string): Promise<ExternalGameSnapshot[]>;
@@ -131,6 +141,7 @@ export interface NbaDataProvider {
   fetchNews(limit?: number): Promise<ExternalNewsItem[]>;
   fetchTeamRoster?(teamAbbreviation: string): Promise<ExternalTeamRoster>;
   fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
+  fetchTeamSeasonStats?(teamAbbreviation: string): Promise<ExternalTeamSeasonStats | null>;
   fetchGameBoxscore?(externalGameId: string): Promise<ExternalGameBoxscore | null>;
   fetchLeagueLeaders?(): Promise<ExternalLeagueLeader[]>;
   fetchPlayerSeasonStats?(externalPlayerId: string): Promise<ExternalPlayerSeasonStats | null>;
