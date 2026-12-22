@@ -1,13 +1,14 @@
 import { t } from 'elysia';
 import { Value } from '@sinclair/typebox/value';
 import type { Conference, GameStatus } from '../db/schema';
-import { parseMadeAttempted, parseMinutesString } from '../utils/stats-math';
+import { computeStocks, parseMadeAttempted, parseMinutesString, roundStat } from '../utils/stats-math';
 import { fetchExternalJson, type HttpClientOptions } from './http-client';
 import type {
   ExternalBoxscorePlayerStat,
   ExternalBroadcaster,
   ExternalGameBoxscore,
   ExternalGameSnapshot,
+  ExternalLeagueLeader,
   ExternalNewsItem,
   ExternalRosterPlayer,
   ExternalTeamRoster,
@@ -207,11 +208,44 @@ const EspnSummarySchema = t.Object({
   ),
 });
 
+const EspnLeadersSchema = t.Object({
+  leaders: t.Object({
+    categories: t.Array(
+      t.Object({
+        name: t.String(),
+        leaders: t.Array(
+          t.Object({
+            value: t.Number(),
+            athlete: t.Object({
+              id: t.String({ minLength: 1 }),
+              displayName: t.Optional(t.String()),
+              position: t.Optional(
+                t.Object({
+                  abbreviation: t.Optional(t.String()),
+                }),
+              ),
+              headshot: t.Optional(
+                t.Object({
+                  href: t.Optional(t.String()),
+                }),
+              ),
+            }),
+            team: t.Object({
+              abbreviation: t.String({ minLength: 2 }),
+            }),
+          }),
+        ),
+      }),
+    ),
+  }),
+});
+
 export interface EspnNbaProviderConfig {
   scoreboardUrl: string | null;
   standingsUrl?: string | null;
   rosterBaseUrl?: string | null;
   gameSummaryUrl?: string | null;
+  leadersUrl?: string | null;
   httpOptions?: HttpClientOptions;
   newsProvider?: { fetchNews(limit?: number): Promise<ExternalNewsItem[]> };
 }
@@ -635,5 +669,67 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     });
 
     return { teams };
+  }
+
+  async fetchLeagueLeaders(): Promise<ExternalLeagueLeader[]> {
+    if (!this.config.leadersUrl) {
+      return [];
+    }
+
+    const payload = await fetchExternalJson<unknown>(this.config.leadersUrl, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnLeadersSchema, payload)) {
+      throw new Error('Malformed ESPN leaders payload');
+    }
+
+    const categoryMap: Record<string, 'ppg' | 'rpg' | 'apg' | 'spg' | 'bpg'> = {
+      pointsPerGame: 'ppg',
+      reboundsPerGame: 'rpg',
+      assistsPerGame: 'apg',
+      stealsPerGame: 'spg',
+      blocksPerGame: 'bpg',
+    };
+
+    const byAthlete = new Map<string, ExternalLeagueLeader>();
+
+    for (const category of payload.leaders.categories) {
+      const statField = categoryMap[category.name];
+      if (!statField) {
+        continue;
+      }
+
+      for (const item of category.leaders) {
+        let entry = byAthlete.get(item.athlete.id);
+        if (!entry) {
+          const { firstName, lastName } = splitFullName(item.athlete.displayName);
+          entry = {
+            externalId: item.athlete.id,
+            firstName,
+            lastName,
+            position: item.athlete.position?.abbreviation ?? null,
+            photoUrl: item.athlete.headshot?.href ?? null,
+            teamAbbreviation: normalizeAbbr(item.team.abbreviation),
+            ppg: 0,
+            rpg: 0,
+            apg: 0,
+            spg: 0,
+            bpg: 0,
+            stocks: 0,
+          };
+          byAthlete.set(item.athlete.id, entry);
+        }
+
+        entry[statField] = roundStat(item.value);
+        entry.stocks = roundStat(computeStocks(entry.spg, entry.bpg));
+      }
+    }
+
+    return Array.from(byAthlete.values());
   }
 }

@@ -60,6 +60,54 @@ export interface ExternalTeamRoster {
   players: ExternalRosterPlayer[];
 }
 
+export interface ExternalBoxscorePlayerStat {
+  externalId: string;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  jerseyNumber: number | null;
+  photoUrl: string | null;
+  started: boolean;
+  minutes: number;
+  points: number;
+  rebounds: number;
+  assists: number;
+  steals: number;
+  blocks: number;
+  turnovers: number;
+  fgMade: number;
+  fgAttempted: number;
+  fg3Made: number;
+  fg3Attempted: number;
+  ftMade: number;
+  ftAttempted: number;
+  plusMinus: number;
+}
+
+export interface ExternalTeamBoxscore {
+  teamAbbreviation: string;
+  players: ExternalBoxscorePlayerStat[];
+}
+
+export interface ExternalGameBoxscore {
+  teams: ExternalTeamBoxscore[];
+}
+
+export interface ExternalLeagueLeader {
+  externalId: string;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  photoUrl: string | null;
+  teamAbbreviation: string;
+  ppg: number;
+  rpg: number;
+  apg: number;
+  spg: number;
+  bpg: number;
+  stocks: number;
+}
+
 export interface NbaDataProvider {
   readonly name: string;
   fetchScoreboardByDate(dateStr: string): Promise<ExternalGameSnapshot[]>;
@@ -67,4 +115,6 @@ export interface NbaDataProvider {
   fetchNews(limit?: number): Promise<ExternalNewsItem[]>;
   fetchTeamRoster?(teamAbbreviation: string): Promise<ExternalTeamRoster>;
   fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
+  fetchGameBoxscore?(externalGameId: string): Promise<ExternalGameBoxscore | null>;
+  fetchLeagueLeaders?(): Promise<ExternalLeagueLeader[]>;
 }
