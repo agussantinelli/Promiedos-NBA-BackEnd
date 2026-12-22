@@ -91,12 +91,42 @@ export interface PlayerStatsTable {
   id: Generated<number>;
   playerId: number;
   gameId: number;
+  teamId: number | null;
   points: Generated<number>;
   rebounds: Generated<number>;
   assists: Generated<number>;
   steals: Generated<number>;
   blocks: Generated<number>;
+  turnovers: Generated<number>;
+  fgMade: Generated<number>;
+  fgAttempted: Generated<number>;
+  fg3Made: Generated<number>;
+  fg3Attempted: Generated<number>;
+  ftMade: Generated<number>;
+  ftAttempted: Generated<number>;
+  plusMinus: Generated<number>;
+  started: Generated<boolean>;
   minutes: Generated<number>;
+}
+
+export interface TeamSeasonStatsTable {
+  id: Generated<number>;
+  teamId: number;
+  seasonId: number;
+  gamesPlayed: Generated<number>;
+  wins: Generated<number>;
+  losses: Generated<number>;
+  ppg: Generated<number>;
+  oppg: Generated<number>;
+  rpg: Generated<number>;
+  apg: Generated<number>;
+  spg: Generated<number>;
+  bpg: Generated<number>;
+  tpg: Generated<number>;
+  fgPct: Generated<number>;
+  fg3Pct: Generated<number>;
+  ftPct: Generated<number>;
+  updatedAt: Generated<Date>;
 }
 
 export interface PlayerTeamTenuresTable {
@@ -118,6 +148,7 @@ export interface Database {
   playerTeamTenures: PlayerTeamTenuresTable;
   games: GamesTable;
   playerStats: PlayerStatsTable;
+  teamSeasonStats: TeamSeasonStatsTable;
 }
 
 export type LeagueRow = Selectable<LeaguesTable>;
