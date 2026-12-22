@@ -1,9 +1,12 @@
 import { t } from 'elysia';
 import { Value } from '@sinclair/typebox/value';
 import type { Conference, GameStatus } from '../db/schema';
+import { parseMadeAttempted, parseMinutesString } from '../utils/stats-math';
 import { fetchExternalJson, type HttpClientOptions } from './http-client';
 import type {
+  ExternalBoxscorePlayerStat,
   ExternalBroadcaster,
+  ExternalGameBoxscore,
   ExternalGameSnapshot,
   ExternalNewsItem,
   ExternalRosterPlayer,
@@ -160,10 +163,55 @@ const EspnRosterSchema = t.Object({
   ),
 });
 
+const EspnSummarySchema = t.Object({
+  boxscore: t.Optional(
+    t.Object({
+      players: t.Optional(
+        t.Array(
+          t.Object({
+            team: t.Object({
+              abbreviation: t.String({ minLength: 2 }),
+            }),
+            statistics: t.Array(
+              t.Object({
+                keys: t.Array(t.String()),
+                athletes: t.Array(
+                  t.Object({
+                    starter: t.Optional(t.Boolean()),
+                    didNotPlay: t.Optional(t.Boolean()),
+                    athlete: t.Object({
+                      id: t.String({ minLength: 1 }),
+                      displayName: t.Optional(t.String()),
+                      shortName: t.Optional(t.String()),
+                      jersey: t.Optional(t.String()),
+                      position: t.Optional(
+                        t.Object({
+                          abbreviation: t.Optional(t.String()),
+                        }),
+                      ),
+                      headshot: t.Optional(
+                        t.Object({
+                          href: t.Optional(t.String()),
+                        }),
+                      ),
+                    }),
+                    stats: t.Array(t.String()),
+                  }),
+                ),
+              }),
+            ),
+          }),
+        ),
+      ),
+    }),
+  ),
+});
+
 export interface EspnNbaProviderConfig {
   scoreboardUrl: string | null;
   standingsUrl?: string | null;
   rosterBaseUrl?: string | null;
+  gameSummaryUrl?: string | null;
   httpOptions?: HttpClientOptions;
   newsProvider?: { fetchNews(limit?: number): Promise<ExternalNewsItem[]> };
 }
@@ -503,5 +551,89 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     return completed
       .sort((a, b) => b.scheduledAt.getTime() - a.scheduledAt.getTime())
       .slice(0, limit);
+  }
+
+  async fetchGameBoxscore(externalGameId: string): Promise<ExternalGameBoxscore | null> {
+    if (!this.config.gameSummaryUrl) {
+      return null;
+    }
+
+    const separator = this.config.gameSummaryUrl.includes('?') ? '&' : '?';
+    const url = `${this.config.gameSummaryUrl}${separator}event=${encodeURIComponent(externalGameId)}`;
+
+    const payload = await fetchExternalJson<unknown>(url, {
+      ...this.config.httpOptions,
+      headers: {
+        'User-Agent': BROWSER_USER_AGENT,
+        ...this.config.httpOptions?.headers,
+      },
+    });
+
+    if (!Value.Check(EspnSummarySchema, payload)) {
+      throw new Error('Malformed ESPN game summary payload');
+    }
+
+    const rawTeams = payload.boxscore?.players ?? [];
+    if (rawTeams.length === 0) {
+      return null;
+    }
+
+    const teams = rawTeams.map((teamEntry) => {
+      const statBlock = teamEntry.statistics[0];
+      const keys = statBlock?.keys ?? [];
+      const keyIndex = new Map(keys.map((key, idx) => [key, idx]));
+
+      const players: ExternalBoxscorePlayerStat[] = [];
+      for (const item of statBlock?.athletes ?? []) {
+        if (item.didNotPlay || item.stats.length === 0) {
+          continue;
+        }
+        const readStat = (key: string) => {
+          const idx = keyIndex.get(key);
+          return idx !== undefined ? item.stats[idx] : undefined;
+        };
+        const toInt = (key: string) => {
+          const parsed = Number(readStat(key));
+          return Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
+        };
+
+        const fg = parseMadeAttempted(readStat('fieldGoalsMade-fieldGoalsAttempted'));
+        const fg3 = parseMadeAttempted(readStat('threePointFieldGoalsMade-threePointFieldGoalsAttempted'));
+        const ft = parseMadeAttempted(readStat('freeThrowsMade-freeThrowsAttempted'));
+        const { firstName, lastName } = splitFullName(item.athlete.displayName ?? item.athlete.shortName);
+        const jerseyParsed = item.athlete.jersey ? Number(item.athlete.jersey) : NaN;
+
+        players.push({
+          externalId: item.athlete.id,
+          firstName,
+          lastName,
+          position: item.athlete.position?.abbreviation ?? null,
+          jerseyNumber: Number.isInteger(jerseyParsed) ? jerseyParsed : null,
+          photoUrl: item.athlete.headshot?.href ?? null,
+          started: Boolean(item.starter),
+          minutes: parseMinutesString(readStat('minutes')),
+          points: toInt('points'),
+          rebounds: toInt('rebounds'),
+          assists: toInt('assists'),
+          steals: toInt('steals'),
+          blocks: toInt('blocks'),
+          turnovers: toInt('turnovers'),
+          fgMade: fg.made,
+          fgAttempted: fg.attempted,
+          fg3Made: fg3.made,
+          fg3Attempted: fg3.attempted,
+          ftMade: ft.made,
+          ftAttempted: ft.attempted,
+          plusMinus: toInt('plusMinus'),
+        });
+      }
+
+      return {
+        teamAbbreviation: normalizeAbbr(teamEntry.team.abbreviation),
+        players,
+      };
+    });
+
+    return { teams };
   }
 }
