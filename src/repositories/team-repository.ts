@@ -9,6 +9,11 @@ import type {
   TeamRosterPlayerDto,
   TeamSummaryDto,
 } from '../types/team';
+import {
+  computePercentage,
+  computePerGameAverage,
+  computeStocks,
+} from '../utils/stats-math';
 
 export interface TeamRepository {
   findMany(filters: ListTeamsFilters): Promise<TeamSummaryDto[]>;
@@ -115,6 +120,34 @@ export function createTeamRepository(
         .limit(limit)
         .execute();
 
+      if (rows.length === 0) {
+        return [];
+      }
+
+      const gameIds = rows.map((r) => r.gameId);
+      const scorerRows = await resolveDb()
+        .selectFrom('playerStats as ps')
+        .innerJoin('players as p', 'p.id', 'ps.playerId')
+        .select(['ps.gameId', 'p.firstName', 'p.lastName', 'ps.points'])
+        .where('ps.gameId', 'in', gameIds)
+        .where('p.teamId', '=', teamId)
+        .orderBy('ps.points', 'desc')
+        .execute();
+
+      const topScorerByGame = new Map<
+        number,
+        { firstName: string; lastName: string; points: number }
+      >();
+      for (const s of scorerRows) {
+        if (!topScorerByGame.has(s.gameId)) {
+          topScorerByGame.set(s.gameId, {
+            firstName: s.firstName,
+            lastName: s.lastName,
+            points: s.points,
+          });
+        }
+      }
+
       return rows.map((row) => {
         const isHome = row.homeTeamId === teamId;
         const teamScore = (isHome ? row.homeScore : row.awayScore) ?? 0;
@@ -142,6 +175,7 @@ export function createTeamRepository(
           teamScore,
           opponentScore,
           result: teamScore >= opponentScore ? 'W' : 'L',
+          topScorer: topScorerByGame.get(row.gameId) ?? null,
         };
       });
     },
@@ -167,27 +201,123 @@ export function createTeamRepository(
         .orderBy('p.lastName', 'asc')
         .execute();
 
-      if (tenurePlayers.length > 0) {
-        return tenurePlayers;
+      const basePlayers =
+        tenurePlayers.length > 0
+          ? tenurePlayers
+          : await resolveDb()
+              .selectFrom('players')
+              .select([
+                'id',
+                'firstName',
+                'lastName',
+                'position',
+                'jerseyNumber',
+                'birthDate',
+                'height',
+                'photoUrl',
+              ])
+              .where('teamId', '=', teamId)
+              .where('isActive', '=', true)
+              .orderBy('jerseyNumber', 'asc')
+              .orderBy('lastName', 'asc')
+              .execute();
+
+      if (basePlayers.length === 0) {
+        return [];
       }
 
-      return resolveDb()
-        .selectFrom('players')
+      const playerIds = basePlayers.map((p) => p.id);
+      const statRows = await resolveDb()
+        .selectFrom('playerStats')
         .select([
-          'id',
-          'firstName',
-          'lastName',
-          'position',
-          'jerseyNumber',
-          'birthDate',
-          'height',
-          'photoUrl',
+          'playerId',
+          'points',
+          'assists',
+          'rebounds',
+          'steals',
+          'blocks',
+          'fgMade',
+          'fgAttempted',
+          'fg3Made',
+          'fg3Attempted',
+          'minutes',
         ])
-        .where('teamId', '=', teamId)
-        .where('isActive', '=', true)
-        .orderBy('jerseyNumber', 'asc')
-        .orderBy('lastName', 'asc')
+        .where('playerId', 'in', playerIds)
+        .where('minutes', '>', 0)
         .execute();
+
+      const aggByPlayer = new Map<
+        number,
+        {
+          gp: number;
+          pts: number;
+          ast: number;
+          reb: number;
+          stl: number;
+          blk: number;
+          fgm: number;
+          fga: number;
+          fg3m: number;
+          fg3a: number;
+        }
+      >();
+
+      for (const s of statRows) {
+        const cur = aggByPlayer.get(s.playerId) ?? {
+          gp: 0,
+          pts: 0,
+          ast: 0,
+          reb: 0,
+          stl: 0,
+          blk: 0,
+          fgm: 0,
+          fga: 0,
+          fg3m: 0,
+          fg3a: 0,
+        };
+        cur.gp += 1;
+        cur.pts += s.points;
+        cur.ast += s.assists;
+        cur.reb += s.rebounds;
+        cur.stl += s.steals;
+        cur.blk += s.blocks;
+        cur.fgm += s.fgMade;
+        cur.fga += s.fgAttempted;
+        cur.fg3m += s.fg3Made;
+        cur.fg3a += s.fg3Attempted;
+        aggByPlayer.set(s.playerId, cur);
+      }
+
+      return basePlayers.map((player) => {
+        const agg = aggByPlayer.get(player.id);
+        if (!agg || agg.gp === 0) {
+          return {
+            ...player,
+            ppg: null,
+            apg: null,
+            rpg: null,
+            stocks: null,
+            spg: null,
+            bpg: null,
+            fgPct: null,
+            fg3Pct: null,
+          };
+        }
+        return {
+          ...player,
+          ppg: computePerGameAverage(agg.pts, agg.gp),
+          apg: computePerGameAverage(agg.ast, agg.gp),
+          rpg: computePerGameAverage(agg.reb, agg.gp),
+          stocks: computePerGameAverage(
+            computeStocks(agg.stl, agg.blk),
+            agg.gp,
+          ),
+          spg: computePerGameAverage(agg.stl, agg.gp),
+          bpg: computePerGameAverage(agg.blk, agg.gp),
+          fgPct: computePercentage(agg.fgm, agg.fga),
+          fg3Pct: computePercentage(agg.fg3m, agg.fg3a),
+        };
+      });
     },
 
     async syncRoster(teamId, roster) {

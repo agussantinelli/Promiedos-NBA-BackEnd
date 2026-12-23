@@ -40,6 +40,12 @@ export interface TeamRecentGameOpponentDto {
   logoUrl: string | null;
 }
 
+export interface TeamRecentGameTopScorerDto {
+  firstName: string;
+  lastName: string;
+  points: number;
+}
+
 export interface TeamRecentGameDto {
   gameId: number;
   scheduledAt: string;
@@ -48,6 +54,7 @@ export interface TeamRecentGameDto {
   teamScore: number;
   opponentScore: number;
   result: 'W' | 'L';
+  topScorer?: TeamRecentGameTopScorerDto | null;
 }
 
 export interface TeamRosterPlayerDto {
@@ -59,6 +66,14 @@ export interface TeamRosterPlayerDto {
   birthDate: string | null;
   height: string | null;
   photoUrl: string | null;
+  ppg?: number | null;
+  apg?: number | null;
+  rpg?: number | null;
+  stocks?: number | null;
+  spg?: number | null;
+  bpg?: number | null;
+  fgPct?: number | null;
+  fg3Pct?: number | null;
 }
 
 export interface TeamRosterDto {
