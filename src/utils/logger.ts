@@ -54,11 +54,17 @@ function extractLocation(stack?: string): string | null {
     return null;
   }
   const lines = stack.split('\n').slice(1);
-  const appLine = lines.find((line) => line.includes('src\\') || line.includes('src/')) ?? lines[0];
+  const appLine =
+    lines.find((line) => line.includes('src\\') || line.includes('src/')) ??
+    lines[0];
   return appLine ? appLine.trim().replace(/^at\s+/, '') : null;
 }
 
-function formatReadable(level: LogLevel, message: string, context: Record<string, unknown>): string {
+function formatReadable(
+  level: LogLevel,
+  message: string,
+  context: Record<string, unknown>,
+): string {
   const time = new Date().toISOString().slice(11, 19);
   const metaParts: string[] = [];
   if (context.method && context.path) {
@@ -75,13 +81,17 @@ function formatReadable(level: LogLevel, message: string, context: Record<string
   }
 
   const header = `[${time}] ${level.toUpperCase()} ${message}${metaParts.length > 0 ? ` (${metaParts.join(' · ')})` : ''}`;
-  const errObj = context.err as { name?: string; message?: string; stack?: string } | undefined;
+  const errObj = context.err as
+    { name?: string; message?: string; stack?: string } | undefined;
   if (!errObj) {
     return header;
   }
 
   const location = extractLocation(errObj.stack);
-  const lines = [header, `  -> ${errObj.name ?? 'Error'}: ${errObj.message ?? 'Unknown error'}`];
+  const lines = [
+    header,
+    `  -> ${errObj.name ?? 'Error'}: ${errObj.message ?? 'Unknown error'}`,
+  ];
   if (location) {
     lines.push(`  -> Ubicación: ${location}`);
   }
@@ -107,7 +117,11 @@ export function createLogger(
     }
   },
 ): Logger {
-  const emit = (level: LogLevel, context: LogContext, message: string): void => {
+  const emit = (
+    level: LogLevel,
+    context: LogContext,
+    message: string,
+  ): void => {
     if (nodeEnv === 'test') {
       return;
     }

@@ -6,8 +6,16 @@ export function roundStat(value: number, decimals = 1): number {
   return Math.round(value * factor) / factor;
 }
 
-export function computePerGameAverage(total: number, gamesPlayed: number, decimals = 1): number {
-  if (!Number.isFinite(gamesPlayed) || gamesPlayed <= 0 || !Number.isFinite(total)) {
+export function computePerGameAverage(
+  total: number,
+  gamesPlayed: number,
+  decimals = 1,
+): number {
+  if (
+    !Number.isFinite(gamesPlayed) ||
+    gamesPlayed <= 0 ||
+    !Number.isFinite(total)
+  ) {
     return 0;
   }
   return roundStat(total / gamesPlayed, decimals);
@@ -19,14 +27,20 @@ export function computeStocks(steals: number, blocks: number): number {
   return safeSteals + safeBlocks;
 }
 
-export function computePercentage(made: number, attempted: number, decimals = 1): number {
+export function computePercentage(
+  made: number,
+  attempted: number,
+  decimals = 1,
+): number {
   if (!Number.isFinite(attempted) || attempted <= 0 || !Number.isFinite(made)) {
     return 0;
   }
   return roundStat((made / attempted) * 100, decimals);
 }
 
-export function parseMinutesString(raw: string | number | null | undefined): number {
+export function parseMinutesString(
+  raw: string | number | null | undefined,
+): number {
   if (typeof raw === 'number') {
     return Number.isFinite(raw) ? raw : 0;
   }
@@ -49,7 +63,10 @@ export function parseMinutesString(raw: string | number | null | undefined): num
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function parseMadeAttempted(raw: string | null | undefined): { made: number; attempted: number } {
+export function parseMadeAttempted(raw: string | null | undefined): {
+  made: number;
+  attempted: number;
+} {
   if (!raw) {
     return { made: 0, attempted: 0 };
   }

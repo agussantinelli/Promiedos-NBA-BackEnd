@@ -29,7 +29,12 @@ function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
   return asUtc - date.getTime();
 }
 
-function zonedMidnightToUtc(year: number, month: number, day: number, timeZone: string): Date {
+function zonedMidnightToUtc(
+  year: number,
+  month: number,
+  day: number,
+  timeZone: string,
+): Date {
   const guess = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
   const firstOffset = getTimeZoneOffsetMs(guess, timeZone);
   const adjusted = new Date(guess.getTime() - firstOffset);
@@ -53,7 +58,9 @@ export function getNbaTodayDateString(now: Date = new Date()): string {
 export function getNbaDayUtcRange(dateStr: string): { start: Date; end: Date } {
   const match = DATE_PATTERN.exec(dateStr);
   if (!match) {
-    throw new BadRequestError(`Invalid date format: ${dateStr}. Expected YYYY-MM-DD`);
+    throw new BadRequestError(
+      `Invalid date format: ${dateStr}. Expected YYYY-MM-DD`,
+    );
   }
 
   const year = Number(match[1]);

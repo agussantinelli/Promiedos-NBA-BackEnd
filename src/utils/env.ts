@@ -39,17 +39,22 @@ function parseOptionalUrl(value: string | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
-export function loadEnv(source: Record<string, string | undefined> = process.env): AppEnv {
+export function loadEnv(
+  source: Record<string, string | undefined> = process.env,
+): AppEnv {
   const databaseUrl = source.DATABASE_URL?.trim();
   if (!databaseUrl) {
     throw new Error('Missing required environment variable: DATABASE_URL');
   }
 
   const nodeEnv = parseNodeEnv(source.NODE_ENV);
-  const corsOrigin = source.CORS_ORIGIN?.trim() ?? (nodeEnv === 'production' ? '' : '*');
+  const corsOrigin =
+    source.CORS_ORIGIN?.trim() ?? (nodeEnv === 'production' ? '' : '*');
 
   if (nodeEnv === 'production' && (!corsOrigin || corsOrigin === '*')) {
-    throw new Error('CORS_ORIGIN must be an explicit origin list in production');
+    throw new Error(
+      'CORS_ORIGIN must be an explicit origin list in production',
+    );
   }
 
   return {
@@ -65,6 +70,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     nbaRosterBaseUrl: parseOptionalUrl(source.NBA_ROSTER_BASE_URL),
     nbaGameSummaryUrl: parseOptionalUrl(source.NBA_GAME_SUMMARY_URL),
     nbaLeadersUrl: parseOptionalUrl(source.NBA_LEADERS_URL),
-    nbaAthleteOverviewBaseUrl: parseOptionalUrl(source.NBA_ATHLETE_OVERVIEW_BASE_URL),
+    nbaAthleteOverviewBaseUrl: parseOptionalUrl(
+      source.NBA_ATHLETE_OVERVIEW_BASE_URL,
+    ),
   };
 }

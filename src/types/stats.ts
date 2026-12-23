@@ -1,6 +1,7 @@
 import type { GameTeamDto } from './game';
 
-export type StatsMetric = 'ppg' | 'apg' | 'rpg' | 'bpg' | 'spg' | 'stocks' | 'fgPct' | 'fg3Pct';
+export type StatsMetric =
+  'ppg' | 'apg' | 'rpg' | 'bpg' | 'spg' | 'stocks' | 'fgPct' | 'fg3Pct';
 
 export interface PlayerGameBoxscoreDto {
   playerId: number;
