@@ -1,9 +1,11 @@
 import { sql } from 'kysely';
 import { getDb } from './index';
+import type { IconicSquadStarter } from './schema';
 import {
   CHAMPIONSHIP_ROTATIONS,
   DAILY_FACTS,
   FRANCHISE_HISTORICAL_LOGOS,
+  FRANCHISE_LEGENDS,
   FRANCHISE_RELOCATIONS,
   FRANCHISE_RIVALRIES,
   HISTORICAL_RECORDS,
@@ -11,6 +13,8 @@ import {
   HISTORY_AWARDS,
   HISTORY_CHAMPIONSHIPS,
   HISTORY_PLAYERS,
+  ICONIC_SQUADS,
+  LEGENDS_EXTRA_PLAYERS,
   RETIRED_JERSEYS,
   TEAM_HISTORY_PROFILES,
   TEAM_HOF_ENTRIES,
@@ -50,7 +54,7 @@ async function seedHistory(): Promise<void> {
 
     const playerIdByKey = new Map<string, number>();
 
-    for (const entry of HISTORY_PLAYERS) {
+    for (const entry of [...HISTORY_PLAYERS, ...LEGENDS_EXTRA_PLAYERS]) {
       const normalized = normalizeName(`${entry.firstName} ${entry.lastName}`);
       const existingId = playerIdByName.get(normalized);
       const teamId = entry.teamAbbr
@@ -613,10 +617,96 @@ async function seedHistory(): Promise<void> {
         }
       }
     }
+
+    for (const legend of FRANCHISE_LEGENDS) {
+      const teamId = teamIdByAbbr.get(legend.teamAbbr.toUpperCase()) ?? null;
+      const playerId = playerIdByKey.get(legend.playerKey) ?? null;
+      if (teamId === null || playerId === null) {
+        continue;
+      }
+
+      const achievementsJson = sql<
+        string[]
+      >`${JSON.stringify(legend.achievements)}::jsonb`;
+
+      await trx
+        .insertInto('franchiseLegends')
+        .values({
+          teamId,
+          playerId,
+          rank: legend.rank,
+          yearsWithTeam: legend.yearsWithTeam,
+          statsSummary: legend.statsSummary,
+          achievements: achievementsJson,
+          bioSummary: legend.bioSummary,
+        })
+        .onConflict((oc) =>
+          oc.columns(['teamId', 'rank']).doUpdateSet({
+            playerId,
+            yearsWithTeam: legend.yearsWithTeam,
+            statsSummary: legend.statsSummary,
+            achievements: achievementsJson,
+            bioSummary: legend.bioSummary,
+          }),
+        )
+        .execute();
+    }
+
+    for (const squad of ICONIC_SQUADS) {
+      const teamId = squad.teamAbbr
+        ? (teamIdByAbbr.get(squad.teamAbbr.toUpperCase()) ?? null)
+        : null;
+      const lineupJson = sql<
+        IconicSquadStarter[]
+      >`${JSON.stringify(squad.startingLineup)}::jsonb`;
+
+      await trx
+        .insertInto('iconicSquads')
+        .values({
+          slug: squad.slug,
+          teamId,
+          league: squad.league,
+          seasonLabel: squad.seasonLabel,
+          year: squad.year,
+          era: squad.era,
+          nickname: squad.nickname,
+          teamNameAtTime: squad.teamNameAtTime,
+          regularSeasonRecord: squad.regularSeasonRecord,
+          playoffResult: squad.playoffResult,
+          wonChampionship: squad.wonChampionship,
+          coachName: squad.coachName,
+          startingLineup: lineupJson,
+          sixthMan: squad.sixthMan,
+          legacySummary: squad.legacySummary,
+          signatureMoment: squad.signatureMoment,
+          featured: squad.featured,
+        })
+        .onConflict((oc) =>
+          oc.column('slug').doUpdateSet({
+            teamId,
+            league: squad.league,
+            seasonLabel: squad.seasonLabel,
+            year: squad.year,
+            era: squad.era,
+            nickname: squad.nickname,
+            teamNameAtTime: squad.teamNameAtTime,
+            regularSeasonRecord: squad.regularSeasonRecord,
+            playoffResult: squad.playoffResult,
+            wonChampionship: squad.wonChampionship,
+            coachName: squad.coachName,
+            startingLineup: lineupJson,
+            sixthMan: squad.sixthMan,
+            legacySummary: squad.legacySummary,
+            signatureMoment: squad.signatureMoment,
+            featured: squad.featured,
+          }),
+        )
+        .execute();
+    }
   });
 
   console.log(
-    'Historical seed completed: awards, records, championships, HOF, daily facts, stories, relocations, logos, retired jerseys and rivalries',
+    'Historical seed completed: awards, records, championships, HOF, daily facts, stories, relocations, logos, retired jerseys, rivalries, franchise legends and iconic squads',
   );
 }
 

@@ -45,3 +45,14 @@ export {
   getBbrefHeadshotUrl,
   getNbaHeadshotUrl,
 } from './player-photos';
+export { FRANCHISE_LEGENDS, LEGENDS_EXTRA_PLAYERS } from './franchise-legends';
+export type { FranchiseLegendSeed } from './franchise-legends';
+export { ICONIC_SQUADS } from './iconic-squads';
+export type { IconicSquadSeed } from './iconic-squads';
+export {
+  FRANCHISE_LEGENDS,
+  LEGENDS_EXTRA_PLAYERS,
+} from './franchise-legends';
+export type { FranchiseLegendSeed } from './franchise-legends';
+export { ICONIC_SQUADS } from './iconic-squads';
+export type { IconicSquadSeed } from './iconic-squads';
