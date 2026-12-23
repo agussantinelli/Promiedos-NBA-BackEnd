@@ -296,6 +296,54 @@
 
 <hr/>
 
+<h2>🔌 Ingesta Externa, Proveedores y Caché TTL</h2>
+<p>
+  El consumo de datos reales de la NBA se abstrae detrás del contrato <code>NbaDataProvider</code> para desacoplar la API interna de las fuentes externas.
+</p>
+<ul>
+  <li><strong>Proveedores activos (<code>src/providers/</code>):</strong> Adaptadores para ESPN Scoreboard/Boxscore/Roster, CDN NBA y feeds RSS de noticias.</li>
+  <li><strong>Cliente HTTP resiliente (<code>http-client.ts</code>):</strong> Manejo centralizado de timeouts, reintentos y parseo validado con TypeBox antes de persistir o cachear.</li>
+  <li><strong>Caché LRU + TTL (<code>cache-store.ts</code>):</strong> Reduce latencia y protege contra rate limits externos; <code>live-sync-service.ts</code> invalida y sincroniza partidos, standings y rosters bajo demanda.</li>
+</ul>
+
+<hr/>
+
+<h2>🧮 Lógica de Dominio NBA y Cómputo Estadístico</h2>
+<p>
+  Las reglas de negocio viven en funciones puras y servicios desacoplados tanto del transporte HTTP como del query builder SQL.
+</p>
+<ul>
+  <li><strong>Métricas individuales y avanzadas (<code>stats-math.ts</code>):</strong> Cálculo de <code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>SPG</code>, <code>BPG</code>, <code>Stocks</code> (robos + tapones), <code>TC%</code>, <code>3P%</code> y <code>TL%</code>.</li>
+  <li><strong>Eficiencia colectiva:</strong> Cómputo y persistencia de <code>ORtg</code>, <code>DRtg</code>, <code>Net Rtg</code> y <code>Pace</code> por franquicia en <code>team_season_stats</code>.</li>
+  <li><strong>Rankings y récords históricos:</strong> Regla mínima del <code>70%</code> de partidos jugados en <code>/api/stats/leaders</code> y cálculo de récords de equipo al momento exacto de partidos pasados.</li>
+</ul>
+
+<hr/>
+
+<h2>🗄️ Persistencia PostgreSQL, Migraciones y Seeding</h2>
+<p>
+  Toda la persistencia opera sobre PostgreSQL con <strong>Kysely</strong>, <code>CamelCasePlugin</code> y migraciones versionadas de forma estricta.
+</p>
+<ul>
+  <li><strong>Esquema y migraciones (<code>001</code>–<code>011</code>):</strong> Cubren franquicias, temporadas, <code>player_team_tenures</code>, boxscores, broadcasters, premios, campeonatos NBA/ABA, HOF, crónicas, relocalizaciones, escudos, dorsales retirados y rivalidades.</li>
+  <li><strong>Seeding idempotente:</strong> <code>db:seed</code> inicializa la liga, temporada activa y 30 franquicias; <code>db:seed-history</code> carga todo el archivo histórico modularizado en <code>src/db/history/</code>.</li>
+  <li><strong>Consultas eficientes:</strong> Uso de transacciones explícitas, índices compuestos y agregaciones tipadas sin exponer entidades SQL crudas en las rutas.</li>
+</ul>
+
+<hr/>
+
+<h2>🛡️ Validación TypeBox, Seguridad y Observabilidad</h2>
+<p>
+  Cada endpoint valida entradas y salidas en tiempo de ejecución y mantiene trazabilidad homogénea ante errores.
+</p>
+<ul>
+  <li><strong>Validación nativa Elysia:</strong> Contratos TypeBox (<code>t</code>) en parámetros, queries y cuerpos de respuesta.</li>
+  <li><strong>Gestión de errores (<code>errors.ts</code>):</strong> Jerarquía <code>AppError</code> (<code>400</code>, <code>404</code>, <code>500</code>) serializada de forma consistente sin filtrar stack traces en producción.</li>
+  <li><strong>Configuración y logging:</strong> Validación estricta de variables de entorno en <code>env.ts</code> (sin valores hardcodeados ni wildcard CORS en producción) y logs estructurados en <code>logger.ts</code>.</li>
+</ul>
+
+<hr/>
+
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
