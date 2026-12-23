@@ -87,6 +87,23 @@ async function seedHistory(): Promise<void> {
       playerIdByKey.set(entry.key, inserted.id);
     }
 
+    await trx
+      .deleteFrom('awards')
+      .where('awardType', '=', 'ALL_STAR')
+      .execute();
+
+    await trx
+      .deleteFrom('awards')
+      .where('awardType', 'in', [
+        'ALL_STAR',
+        'ALL_NBA_1',
+        'ALL_NBA_2',
+        'ALL_NBA_3',
+        'ALL_DEF_1',
+        'ALL_DEF_2',
+      ])
+      .execute();
+
     const existingAwards = await trx
       .selectFrom('awards')
       .select(['playerId', 'awardType', 'awardYear', 'teamId'])

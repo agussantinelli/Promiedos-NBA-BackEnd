@@ -17,6 +17,12 @@ export type {
 } from './types';
 
 export { HISTORY_PLAYERS } from './players';
+export { ALL_STAR_AWARDS, ALL_STAR_EXTRA_PLAYERS } from './all-stars';
+export { ALL_NBA_AWARDS, ALL_NBA_EXTRA_PLAYERS } from './all-nba';
+export {
+  ALL_DEFENSIVE_AWARDS,
+  ALL_DEFENSIVE_EXTRA_PLAYERS,
+} from './all-defensive';
 export { HISTORY_AWARDS } from './awards';
 export { HISTORY_CHAMPIONSHIPS } from './championships';
 export { CHAMPIONSHIP_ROTATIONS } from './championship-rotations';

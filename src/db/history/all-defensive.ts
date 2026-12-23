@@ -17,15 +17,96 @@ interface AllDefCareerSeed {
 }
 
 export const ALL_DEFENSIVE_EXTRA_PLAYERS: HistoryPlayerSeed[] = [
-  { key: 'norm-van-lier', firstName: 'Norm', lastName: 'Van Lier', teamAbbr: 'CHI', position: 'G', jerseyNumber: 2, isActive: false, era: 'NBA' },
-  { key: 'jerry-sloan', firstName: 'Jerry', lastName: 'Sloan', teamAbbr: 'CHI', position: 'G', jerseyNumber: 4, isActive: false, era: 'NBA' },
-  { key: 'tony-allen', firstName: 'Tony', lastName: 'Allen', teamAbbr: 'MEM', position: 'G', jerseyNumber: 9, isActive: false, era: 'NBA' },
-  { key: 'don-buse', firstName: 'Don', lastName: 'Buse', teamAbbr: 'IND', position: 'G', jerseyNumber: 10, isActive: false, era: 'BOTH' },
-  { key: 'dan-roundfield', firstName: 'Dan', lastName: 'Roundfield', teamAbbr: 'ATL', position: 'F', jerseyNumber: 32, isActive: false, era: 'NBA' },
-  { key: 'doug-christie', firstName: 'Doug', lastName: 'Christie', teamAbbr: 'SAC', position: 'G', jerseyNumber: 13, isActive: false, era: 'NBA' },
-  { key: 'serge-ibaka', firstName: 'Serge', lastName: 'Ibaka', teamAbbr: 'OKC', position: 'F', jerseyNumber: 9, isActive: false, era: 'NBA' },
-  { key: 'andrei-kirilenko', firstName: 'Andrei', lastName: 'Kirilenko', teamAbbr: 'UTA', position: 'F', jerseyNumber: 47, isActive: false, era: 'NBA' },
-  { key: 'paul-pressey', firstName: 'Paul', lastName: 'Pressey', teamAbbr: 'MIL', position: 'F', jerseyNumber: 25, isActive: false, era: 'NBA' },
+  {
+    key: 'norm-van-lier',
+    firstName: 'Norm',
+    lastName: 'Van Lier',
+    teamAbbr: 'CHI',
+    position: 'G',
+    jerseyNumber: 2,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'jerry-sloan',
+    firstName: 'Jerry',
+    lastName: 'Sloan',
+    teamAbbr: 'CHI',
+    position: 'G',
+    jerseyNumber: 4,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'tony-allen',
+    firstName: 'Tony',
+    lastName: 'Allen',
+    teamAbbr: 'MEM',
+    position: 'G',
+    jerseyNumber: 9,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'don-buse',
+    firstName: 'Don',
+    lastName: 'Buse',
+    teamAbbr: 'IND',
+    position: 'G',
+    jerseyNumber: 10,
+    isActive: false,
+    era: 'BOTH',
+  },
+  {
+    key: 'dan-roundfield',
+    firstName: 'Dan',
+    lastName: 'Roundfield',
+    teamAbbr: 'ATL',
+    position: 'F',
+    jerseyNumber: 32,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'doug-christie',
+    firstName: 'Doug',
+    lastName: 'Christie',
+    teamAbbr: 'SAC',
+    position: 'G',
+    jerseyNumber: 13,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'serge-ibaka',
+    firstName: 'Serge',
+    lastName: 'Ibaka',
+    teamAbbr: 'OKC',
+    position: 'F',
+    jerseyNumber: 9,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'andrei-kirilenko',
+    firstName: 'Andrei',
+    lastName: 'Kirilenko',
+    teamAbbr: 'UTA',
+    position: 'F',
+    jerseyNumber: 47,
+    isActive: false,
+    era: 'NBA',
+  },
+  {
+    key: 'paul-pressey',
+    firstName: 'Paul',
+    lastName: 'Pressey',
+    teamAbbr: 'MIL',
+    position: 'F',
+    jerseyNumber: 25,
+    isActive: false,
+    era: 'NBA',
+  },
 ];
 
 const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
@@ -33,7 +114,11 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
     playerKey: 'tim-duncan',
     stints: [
       { teamAbbr: 'SAS', tier: 1, years: [[1999, 2003], 2005, 2007, 2008] },
-      { teamAbbr: 'SAS', tier: 2, years: [1998, 2004, 2006, 2009, 2010, 2013, 2015] },
+      {
+        teamAbbr: 'SAS',
+        tier: 2,
+        years: [1998, 2004, 2006, 2009, 2010, 2013, 2015],
+      },
     ],
   },
   {
@@ -81,7 +166,16 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
   },
   {
     playerKey: 'michael-jordan',
-    stints: [{ teamAbbr: 'CHI', tier: 1, years: [[1988, 1993], [1996, 1998]] }],
+    stints: [
+      {
+        teamAbbr: 'CHI',
+        tier: 1,
+        years: [
+          [1988, 1993],
+          [1996, 1998],
+        ],
+      },
+    ],
   },
   {
     playerKey: 'gary-payton',
@@ -374,7 +468,9 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
   },
   {
     playerKey: 'john-stockton',
-    stints: [{ teamAbbr: 'UTA', tier: 2, years: [1989, 1991, 1992, 1995, 1997] }],
+    stints: [
+      { teamAbbr: 'UTA', tier: 2, years: [1989, 1991, 1992, 1995, 1997] },
+    ],
   },
   {
     playerKey: 'don-chaney',
@@ -447,8 +543,14 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
     playerKey: 'tayshaun-prince',
     stints: [{ teamAbbr: 'DET', tier: 2, years: [[2005, 2008]] }],
   },
-  { playerKey: 'marcus-smart', stints: [{ teamAbbr: 'BOS', tier: 1, years: [2019, 2020, 2022] }] },
-  { playerKey: 'serge-ibaka', stints: [{ teamAbbr: 'OKC', tier: 1, years: [[2012, 2014]] }] },
+  {
+    playerKey: 'marcus-smart',
+    stints: [{ teamAbbr: 'BOS', tier: 1, years: [2019, 2020, 2022] }],
+  },
+  {
+    playerKey: 'serge-ibaka',
+    stints: [{ teamAbbr: 'OKC', tier: 1, years: [[2012, 2014]] }],
+  },
   {
     playerKey: 'jaren-jackson-jr',
     stints: [
@@ -506,18 +608,54 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
       { teamAbbr: 'BOS', tier: 2, years: [1975, 1980] },
     ],
   },
-  { playerKey: 'joel-embiid', stints: [{ teamAbbr: 'PHI', tier: 2, years: [2018, 2019, 2021] }] },
-  { playerKey: 'larry-bird', stints: [{ teamAbbr: 'BOS', tier: 2, years: [[1982, 1984]] }] },
-  { playerKey: 'shaquille-oneal', stints: [{ teamAbbr: 'LAL', tier: 2, years: [2000, 2001, 2003] }] },
-  { playerKey: 'dwyane-wade', stints: [{ teamAbbr: 'MIA', tier: 2, years: [2005, 2009, 2010] }] },
-  { playerKey: 'patrick-ewing', stints: [{ teamAbbr: 'NYK', tier: 2, years: [1988, 1989, 1992] }] },
-  { playerKey: 'victor-wembanyama', stints: [{ teamAbbr: 'SAS', tier: 1, years: [2024, 2026] }] },
-  { playerKey: 'evan-mobley', stints: [{ teamAbbr: 'CLE', tier: 1, years: [2023, 2025] }] },
-  { playerKey: 'ben-simmons', stints: [{ teamAbbr: 'PHI', tier: 1, years: [2020, 2021] }] },
-  { playerKey: 'deandre-jordan', stints: [{ teamAbbr: 'LAC', tier: 1, years: [2015, 2016] }] },
-  { playerKey: 'alonzo-mourning', stints: [{ teamAbbr: 'MIA', tier: 1, years: [1999, 2000] }] },
-  { playerKey: 'wilt-chamberlain', stints: [{ teamAbbr: 'LAL', tier: 1, years: [1972, 1973] }] },
-  { playerKey: 'bill-walton', stints: [{ teamAbbr: 'POR', tier: 1, years: [1977, 1978] }] },
+  {
+    playerKey: 'joel-embiid',
+    stints: [{ teamAbbr: 'PHI', tier: 2, years: [2018, 2019, 2021] }],
+  },
+  {
+    playerKey: 'larry-bird',
+    stints: [{ teamAbbr: 'BOS', tier: 2, years: [[1982, 1984]] }],
+  },
+  {
+    playerKey: 'shaquille-oneal',
+    stints: [{ teamAbbr: 'LAL', tier: 2, years: [2000, 2001, 2003] }],
+  },
+  {
+    playerKey: 'dwyane-wade',
+    stints: [{ teamAbbr: 'MIA', tier: 2, years: [2005, 2009, 2010] }],
+  },
+  {
+    playerKey: 'patrick-ewing',
+    stints: [{ teamAbbr: 'NYK', tier: 2, years: [1988, 1989, 1992] }],
+  },
+  {
+    playerKey: 'victor-wembanyama',
+    stints: [{ teamAbbr: 'SAS', tier: 1, years: [2024, 2026] }],
+  },
+  {
+    playerKey: 'evan-mobley',
+    stints: [{ teamAbbr: 'CLE', tier: 1, years: [2023, 2025] }],
+  },
+  {
+    playerKey: 'ben-simmons',
+    stints: [{ teamAbbr: 'PHI', tier: 1, years: [2020, 2021] }],
+  },
+  {
+    playerKey: 'deandre-jordan',
+    stints: [{ teamAbbr: 'LAC', tier: 1, years: [2015, 2016] }],
+  },
+  {
+    playerKey: 'alonzo-mourning',
+    stints: [{ teamAbbr: 'MIA', tier: 1, years: [1999, 2000] }],
+  },
+  {
+    playerKey: 'wilt-chamberlain',
+    stints: [{ teamAbbr: 'LAL', tier: 1, years: [1972, 1973] }],
+  },
+  {
+    playerKey: 'bill-walton',
+    stints: [{ teamAbbr: 'POR', tier: 1, years: [1977, 1978] }],
+  },
   {
     playerKey: 'dyson-daniels',
     stints: [
@@ -560,9 +698,18 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
       { teamAbbr: 'NYK', tier: 2, years: [2026] },
     ],
   },
-  { playerKey: 'matisse-thybulle', stints: [{ teamAbbr: 'PHI', tier: 2, years: [2021, 2022] }] },
-  { playerKey: 'chauncey-billups', stints: [{ teamAbbr: 'DET', tier: 2, years: [2005, 2006] }] },
-  { playerKey: 'shane-battier', stints: [{ teamAbbr: 'HOU', tier: 2, years: [2008, 2009] }] },
+  {
+    playerKey: 'matisse-thybulle',
+    stints: [{ teamAbbr: 'PHI', tier: 2, years: [2021, 2022] }],
+  },
+  {
+    playerKey: 'chauncey-billups',
+    stints: [{ teamAbbr: 'DET', tier: 2, years: [2005, 2006] }],
+  },
+  {
+    playerKey: 'shane-battier',
+    stints: [{ teamAbbr: 'HOU', tier: 2, years: [2008, 2009] }],
+  },
   {
     playerKey: 'clifford-robinson',
     stints: [
@@ -570,29 +717,98 @@ const ALL_DEFENSIVE_CAREERS: AllDefCareerSeed[] = [
       { teamAbbr: 'DET', tier: 2, years: [2002] },
     ],
   },
-  { playerKey: 'elvin-hayes', stints: [{ teamAbbr: 'WAS', tier: 2, years: [1974, 1975] }] },
-  { playerKey: 'chet-holmgren', stints: [{ teamAbbr: 'OKC', tier: 1, years: [2026] }] },
-  { playerKey: 'ausar-thompson', stints: [{ teamAbbr: 'DET', tier: 1, years: [2026] }] },
-  { playerKey: 'amen-thompson', stints: [{ teamAbbr: 'HOU', tier: 1, years: [2025] }] },
-  { playerKey: 'luguentz-dort', stints: [{ teamAbbr: 'OKC', tier: 1, years: [2025] }] },
-  { playerKey: 'herb-jones', stints: [{ teamAbbr: 'NOP', tier: 1, years: [2024] }] },
-  { playerKey: 'mikal-bridges', stints: [{ teamAbbr: 'PHX', tier: 1, years: [2022] }] },
-  { playerKey: 'scottie-barnes', stints: [{ teamAbbr: 'TOR', tier: 2, years: [2026] }] },
-  { playerKey: 'cason-wallace', stints: [{ teamAbbr: 'OKC', tier: 2, years: [2026] }] },
-  { playerKey: 'jalen-williams', stints: [{ teamAbbr: 'OKC', tier: 2, years: [2025] }] },
-  { playerKey: 'toumani-camara', stints: [{ teamAbbr: 'POR', tier: 2, years: [2025] }] },
-  { playerKey: 'jalen-suggs', stints: [{ teamAbbr: 'ORL', tier: 2, years: [2024] }] },
-  { playerKey: 'dillon-brooks', stints: [{ teamAbbr: 'MEM', tier: 2, years: [2023] }] },
-  { playerKey: 'robert-williams-iii', stints: [{ teamAbbr: 'BOS', tier: 2, years: [2022] }] },
-  { playerKey: 'klay-thompson', stints: [{ teamAbbr: 'GSW', tier: 2, years: [2019] }] },
-  { playerKey: 'al-horford', stints: [{ teamAbbr: 'BOS', tier: 2, years: [2018] }] },
-  { playerKey: 'dejounte-murray', stints: [{ teamAbbr: 'SAS', tier: 2, years: [2018] }] },
-  { playerKey: 'mike-conley', stints: [{ teamAbbr: 'MEM', tier: 2, years: [2013] }] },
-  { playerKey: 'bill-russell', stints: [{ teamAbbr: 'BOS', tier: 1, years: [1969] }] },
-  { playerKey: 'willis-reed', stints: [{ teamAbbr: 'NYK', tier: 1, years: [1970] }] },
-  { playerKey: 'julius-erving', stints: [{ teamAbbr: 'BKN', tier: 1, league: 'ABA', years: [1976] }] },
-  { playerKey: 'marc-gasol', stints: [{ teamAbbr: 'MEM', tier: 2, years: [2013] }] },
-  { playerKey: 'danny-green', stints: [{ teamAbbr: 'SAS', tier: 2, years: [2017] }] },
+  {
+    playerKey: 'elvin-hayes',
+    stints: [{ teamAbbr: 'WAS', tier: 2, years: [1974, 1975] }],
+  },
+  {
+    playerKey: 'chet-holmgren',
+    stints: [{ teamAbbr: 'OKC', tier: 1, years: [2026] }],
+  },
+  {
+    playerKey: 'ausar-thompson',
+    stints: [{ teamAbbr: 'DET', tier: 1, years: [2026] }],
+  },
+  {
+    playerKey: 'amen-thompson',
+    stints: [{ teamAbbr: 'HOU', tier: 1, years: [2025] }],
+  },
+  {
+    playerKey: 'luguentz-dort',
+    stints: [{ teamAbbr: 'OKC', tier: 1, years: [2025] }],
+  },
+  {
+    playerKey: 'herb-jones',
+    stints: [{ teamAbbr: 'NOP', tier: 1, years: [2024] }],
+  },
+  {
+    playerKey: 'mikal-bridges',
+    stints: [{ teamAbbr: 'PHX', tier: 1, years: [2022] }],
+  },
+  {
+    playerKey: 'scottie-barnes',
+    stints: [{ teamAbbr: 'TOR', tier: 2, years: [2026] }],
+  },
+  {
+    playerKey: 'cason-wallace',
+    stints: [{ teamAbbr: 'OKC', tier: 2, years: [2026] }],
+  },
+  {
+    playerKey: 'jalen-williams',
+    stints: [{ teamAbbr: 'OKC', tier: 2, years: [2025] }],
+  },
+  {
+    playerKey: 'toumani-camara',
+    stints: [{ teamAbbr: 'POR', tier: 2, years: [2025] }],
+  },
+  {
+    playerKey: 'jalen-suggs',
+    stints: [{ teamAbbr: 'ORL', tier: 2, years: [2024] }],
+  },
+  {
+    playerKey: 'dillon-brooks',
+    stints: [{ teamAbbr: 'MEM', tier: 2, years: [2023] }],
+  },
+  {
+    playerKey: 'robert-williams-iii',
+    stints: [{ teamAbbr: 'BOS', tier: 2, years: [2022] }],
+  },
+  {
+    playerKey: 'klay-thompson',
+    stints: [{ teamAbbr: 'GSW', tier: 2, years: [2019] }],
+  },
+  {
+    playerKey: 'al-horford',
+    stints: [{ teamAbbr: 'BOS', tier: 2, years: [2018] }],
+  },
+  {
+    playerKey: 'dejounte-murray',
+    stints: [{ teamAbbr: 'SAS', tier: 2, years: [2018] }],
+  },
+  {
+    playerKey: 'mike-conley',
+    stints: [{ teamAbbr: 'MEM', tier: 2, years: [2013] }],
+  },
+  {
+    playerKey: 'bill-russell',
+    stints: [{ teamAbbr: 'BOS', tier: 1, years: [1969] }],
+  },
+  {
+    playerKey: 'willis-reed',
+    stints: [{ teamAbbr: 'NYK', tier: 1, years: [1970] }],
+  },
+  {
+    playerKey: 'julius-erving',
+    stints: [{ teamAbbr: 'BKN', tier: 1, league: 'ABA', years: [1976] }],
+  },
+  {
+    playerKey: 'marc-gasol',
+    stints: [{ teamAbbr: 'MEM', tier: 2, years: [2013] }],
+  },
+  {
+    playerKey: 'danny-green',
+    stints: [{ teamAbbr: 'SAS', tier: 2, years: [2017] }],
+  },
 ];
 
 const TIER_TO_AWARD: Record<AllDefTier, AwardType> = {
@@ -622,14 +838,12 @@ export const ALL_DEFENSIVE_AWARDS: HistoryAwardSeed[] =
       const awardType = TIER_TO_AWARD[stint.tier];
       const notes = league === 'ABA' ? 'ABA All-Defensive' : null;
 
-      return expandYears(stint.years).map(
-        (awardYear): HistoryAwardSeed => ({
-          playerKey: career.playerKey,
-          teamAbbr: stint.teamAbbr,
-          awardType,
-          awardYear,
-          notes,
-        }),
-      );
+      return expandYears(stint.years).map((awardYear): HistoryAwardSeed => ({
+        playerKey: career.playerKey,
+        teamAbbr: stint.teamAbbr,
+        awardType,
+        awardYear,
+        notes,
+      }));
     }),
   );
