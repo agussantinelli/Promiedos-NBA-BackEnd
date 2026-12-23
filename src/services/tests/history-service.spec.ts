@@ -1,0 +1,207 @@
+import { describe, expect, it, mock } from 'bun:test';
+import type { HistoryRepository } from '../../repositories/history-repository';
+import type { TeamRepository } from '../../repositories/team-repository';
+import {
+  getAllStarSelections,
+  getChampions,
+  getFactOfTheDay,
+  getHallOfFame,
+  getMvps,
+  getPalmares,
+  getTeamHallOfFame,
+  getTeamHistory,
+} from '../history-service';
+
+function createMockHistoryRepo(): HistoryRepository {
+  return {
+    findAwardsByTypes: mock(async (types) => [
+      {
+        id: 1,
+        playerId: 10,
+        firstName: 'Shai',
+        lastName: 'Gilgeous-Alexander',
+        photoUrl: null,
+        team: {
+          id: 21,
+          name: 'Thunder',
+          abbreviation: 'OKC',
+          city: 'Oklahoma City',
+          logoUrl: null,
+        },
+        awardType: types[0] ?? 'MVP',
+        league: 'NBA' as const,
+        awardYear: 2026,
+        inductionYear: null,
+        notes: null,
+      },
+    ]),
+    findChampionships: mock(async (league) => [
+      {
+        id: 1,
+        league: (league === 'aba' ? 'ABA' : 'NBA') as 'NBA' | 'ABA',
+        year: league === 'aba' ? 1976 : 2026,
+        franchiseId: 20,
+        teamNameAtTime: league === 'aba' ? 'New York Nets' : 'New York Knicks',
+        franchiseAbbreviation: league === 'aba' ? 'BKN' : 'NYK',
+        franchiseLogoUrl: null,
+        runnerUpFranchiseId: null,
+        runnerUpName: 'San Antonio Spurs',
+        seriesScore: '4-1',
+        coachName: 'Mike Brown',
+        finalsMvp: null,
+        lineup: [],
+      },
+    ]),
+    findChampionshipsByFranchise: mock(async () => []),
+    findTeamHistoryProfile: mock(async (teamId) => ({
+      teamId,
+      foundedYear: 1946,
+      originLeague: 'BAA' as const,
+      previousNames: ['New York Knickerbockers'],
+      primaryColor: '#006BB6',
+      secondaryColor: '#F58426',
+      accentColor: '#BEC0C2',
+      rivals: ['BOS', 'MIA'],
+      motto: 'New York Forever',
+      historySummary: 'Resumen histórico',
+      idiosyncrasy: 'Idiosincrasia',
+    })),
+    findTeamHallOfFame: mock(async () => [
+      {
+        id: 1,
+        playerId: 99,
+        firstName: 'Bill',
+        lastName: 'Russell',
+        photoUrl: null,
+        inductionYear: 1975,
+        roleSummary: '11x Campeón NBA',
+        era: 'NBA' as const,
+      },
+    ]),
+    findDailyFact: mock(async (month, day) => ({
+      id: 1,
+      month,
+      day,
+      year: 2018,
+      league: 'NBA' as const,
+      title: 'Dato de prueba',
+      description: 'Descripción de prueba',
+      relatedTeamId: null,
+      relatedPlayerId: null,
+    })),
+  };
+}
+
+function createMockTeamRepo(exists = true): TeamRepository {
+  return {
+    findMany: mock(async () => [
+      {
+        id: 20,
+        name: 'Knicks',
+        abbreviation: 'NYK',
+        city: 'New York',
+        conference: 'East' as const,
+        division: 'Atlantic',
+        logoUrl: null,
+        primaryColor: null,
+        secondaryColor: null,
+        championships: 2,
+      },
+    ]),
+    findById: mock(async () =>
+      exists
+        ? {
+            id: 20,
+            name: 'Knicks',
+            abbreviation: 'NYK',
+            city: 'New York',
+            conference: 'East' as const,
+            division: 'Atlantic',
+            logoUrl: null,
+            primaryColor: null,
+            secondaryColor: null,
+            championships: 2,
+            foundedYear: 1946,
+            arena: 'Madison Square Garden',
+            arenaImageUrl: null,
+            nickname: 'Knickerbockers',
+            headCoach: 'Mike Brown',
+            arenaCapacity: 19812,
+            arenaOpenedYear: 1968,
+            arenaAddress: null,
+            latitude: null,
+            longitude: null,
+            isNbaCupWinner: false,
+          }
+        : undefined,
+    ),
+    findRecentGames: mock(async () => []),
+    findRosterPlayers: mock(async () => []),
+    syncRoster: mock(async () => {}),
+  };
+}
+
+describe('history-service', () => {
+  it('queries MVP and FMVP awards in getMvps', async () => {
+    const repo = createMockHistoryRepo();
+    const res = await getMvps(repo);
+    expect(res).toHaveLength(1);
+    expect(repo.findAwardsByTypes).toHaveBeenCalledWith(['MVP', 'FMVP']);
+  });
+
+  it('queries ALL_STAR and HOF selections', async () => {
+    const repo = createMockHistoryRepo();
+    await getAllStarSelections(repo);
+    expect(repo.findAwardsByTypes).toHaveBeenCalledWith(['ALL_STAR']);
+    await getHallOfFame(repo);
+    expect(repo.findAwardsByTypes).toHaveBeenCalledWith(['HOF']);
+  });
+
+  it('aggregates palmares by franchise continuity', async () => {
+    const repo = createMockHistoryRepo();
+    const teamRepo = createMockTeamRepo();
+    const palmares = await getPalmares('all', repo, teamRepo);
+    expect(palmares).toHaveLength(1);
+    expect(palmares[0]?.totalTitles).toBe(1);
+    expect(palmares[0]?.nbaTitles).toBe(1);
+    expect(palmares[0]?.abaTitles).toBe(0);
+  });
+
+  it('passes league filter to getChampions', async () => {
+    const repo = createMockHistoryRepo();
+    const champs = await getChampions('aba', repo);
+    expect(champs[0]?.league).toBe('ABA');
+  });
+
+  it('throws NotFoundError when team does not exist in getTeamHallOfFame', async () => {
+    const repo = createMockHistoryRepo();
+    const teamRepo = createMockTeamRepo(false);
+    await expect(getTeamHallOfFame(999, repo, teamRepo)).rejects.toMatchObject({
+      statusCode: 404,
+    });
+  });
+
+  it('computes month, day and dayOfYear for getFactOfTheDay', async () => {
+    const repo = createMockHistoryRepo();
+    const fact = await getFactOfTheDay(new Date('2026-12-22T12:00:00Z'), repo);
+    expect(fact?.month).toBe(12);
+    expect(fact?.day).toBe(22);
+    expect(repo.findDailyFact).toHaveBeenCalledWith(12, 22, 356);
+  });
+
+  it('returns consolidated team history with profile, championships, finals and HOF', async () => {
+    const repo = createMockHistoryRepo();
+    const teamRepo = createMockTeamRepo();
+    const history = await getTeamHistory(20, repo, teamRepo);
+    expect(history.profile?.motto).toBe('New York Forever');
+    expect(history.hallOfFame).toHaveLength(1);
+    expect(repo.findChampionshipsByFranchise).toHaveBeenCalledWith(
+      20,
+      'champion',
+    );
+    expect(repo.findChampionshipsByFranchise).toHaveBeenCalledWith(
+      20,
+      'runner_up',
+    );
+  });
+});
