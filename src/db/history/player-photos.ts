@@ -557,4 +557,22 @@ export const HISTORICAL_PLAYER_PHOTOS: HistoricalPlayerPhotoSeed[] = [
     nbaId: null,
     bbrefId: 'danieme01',
   },
+  {
+    playerKey: 'kemba-walker',
+    fullName: 'Kemba Walker',
+    nbaId: 202689,
+    bbrefId: 'walkeke02',
+  },
+  {
+    playerKey: 'mark-price',
+    fullName: 'Mark Price',
+    nbaId: 899,
+    bbrefId: 'pricema01',
+  },
+  {
+    playerKey: 'john-wall',
+    fullName: 'John Wall',
+    nbaId: 202322,
+    bbrefId: 'walljo01',
+  },
 ];

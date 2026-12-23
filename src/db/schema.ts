@@ -310,6 +310,46 @@ export interface FranchiseRivalriesTable {
   signatureMoment: string;
 }
 
+export interface IconicSquadStarter {
+  position: LineupPosition;
+  playerName: string;
+  playerKey: string | null;
+}
+
+export interface IconicSquadsTable {
+  id: Generated<number>;
+  slug: string;
+  teamId: number | null;
+  league: ChampionshipLeague;
+  seasonLabel: string;
+  year: number;
+  era: string;
+  nickname: string;
+  teamNameAtTime: string;
+  regularSeasonRecord: string;
+  playoffResult: string;
+  wonChampionship: Generated<boolean>;
+  coachName: string;
+  startingLineup: Generated<IconicSquadStarter[]>;
+  sixthMan: string | null;
+  legacySummary: string;
+  signatureMoment: string;
+  featured: Generated<boolean>;
+  createdAt: Generated<Date>;
+}
+
+export interface FranchiseLegendsTable {
+  id: Generated<number>;
+  teamId: number;
+  playerId: number;
+  rank: number;
+  yearsWithTeam: string;
+  statsSummary: string;
+  achievements: Generated<string[]>;
+  bioSummary: string;
+  createdAt: Generated<Date>;
+}
+
 export interface Database {
   leagues: LeaguesTable;
   seasons: SeasonsTable;
@@ -331,6 +371,8 @@ export interface Database {
   franchiseLogos: FranchiseLogosTable;
   retiredJerseys: RetiredJerseysTable;
   franchiseRivalries: FranchiseRivalriesTable;
+  iconicSquads: IconicSquadsTable;
+  franchiseLegends: FranchiseLegendsTable;
 }
 
 export type LeagueRow = Selectable<LeaguesTable>;
