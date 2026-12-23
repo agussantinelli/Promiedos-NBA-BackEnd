@@ -84,6 +84,8 @@
 | `GET` | `/api/history/all-nba` | — | ✅ Fase 8.1 | Selecciones `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3` y All-ABA (`1949–2026`). |
 | `GET` | `/api/history/all-defensive` | — | ✅ Fase 9 | Selecciones `ALL_DEF_1`, `ALL_DEF_2` y ABA All-Defensive (`1969–2026`). |
 | `GET` | `/api/history/fact-of-the-day` | — | ✅ Fase 8.1 | **Dato del día**: efeméride NBA/ABA por fecha exacta con fallback determinístico `dayOfYear % count`. |
+| `GET` | `/api/history/stories` | `?category=...&era=...&teamId=...` | ✅ Fase 10 | Listado filtrable de las `22` crónicas curadas NBA/ABA en español con franquicias protagonistas. |
+| `GET` | `/api/history/stories/:slug` | `:slug` (`string`) | ✅ Fase 10 | Detalle completo en markdown de una crónica histórica con equipos vinculados. |
 
 ---
 
