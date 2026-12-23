@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Modelo de Datos Implementado (Migraciones `001`–`007`)
+## 1. Modelo de Datos Implementado (Migraciones `001`–`010`)
 
-`src/db/schema.ts` y `src/db/migrations/001`..`007` definen el esquema relacional en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear automáticamente `snake_case` ↔ `camelCase`):
+`src/db/schema.ts` y `src/db/migrations/001`..`010` definen el esquema relacional en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear automáticamente `snake_case` ↔ `camelCase`):
 
 ```mermaid
 erDiagram
@@ -29,10 +29,18 @@ erDiagram
 | `leagues` | `002` | Soporte multi-liga (`nba`, futuro FIBA/EuroLeague). | `slug` único (`UNIQUE`), `name`, `quarter_minutes`. |
 | `seasons` | `002` | Temporadas por liga (`2025-26`, `2026-27`). | `league_id -> leagues.id`, `is_active`, `season_type`. |
 | `teams` | `001`–`003` | Las 30 franquicias NBA con ficha técnica y arena. | `abbreviation` único, `conference`, `division`, `head_coach`, `arena_capacity`, `latitude`, `longitude`, `is_nba_cup_winner`. |
-| `players` | `001`, `003`, `007` | Jugadores NBA sincronizados desde ESPN. | `external_id` único (índice parcial `WHERE external_id IS NOT NULL`), `team_id -> teams.id`, `birth_date`, `height`, `photo_url`. |
+| `players` | `001`, `003`, `007`, `009` | Jugadores activos (ESPN) y leyendas históricas NBA/ABA. | `external_id` único parcial, `team_id -> teams.id`, `birth_date`, `height`, `photo_url`, `is_active`, `era` (`'NBA' \| 'ABA' \| 'BOTH'`). |
 | `player_team_tenures` | `007` | Historial de etapas por equipo (traspasos/trades). | `player_id`, `team_id`, `jersey_number`, `position`, `is_active`, `joined_at`, `left_at`. |
 | `games` | `001`, `004`–`006` | Partidos con marcador, parciales y señales TV. | `external_id` único, `scheduled_at` (`TIMESTAMPTZ`), `quarter_scores` (`jsonb`), `broadcasters` (`jsonb`). |
-| `player_stats` | `001` | Boxscore individual por partido. | `player_id`, `game_id`, `points`, `rebounds`, `assists`, `steals`, `blocks`, `minutes`. |
+| `player_stats` | `001`, `008` | Boxscore individual completo por partido. | `player_id`, `game_id`, `team_id`, `points`, `rebounds`, `assists`, `steals`, `blocks`, `turnovers`, `fg_*`, `fg3_*`, `ft_*`, `plus_minus`, `started`, `minutes`. |
+| `team_season_stats` | `008` | Agregados por franquicia y temporada. | `(team_id, season_id)` único, `ppg`, `oppg`, `rpg`, `apg`, `spg`, `bpg`, `tpg`, `fg_pct`, `fg3_pct`, `ft_pct`. |
+| `awards` | `009` | Premios individuales y anillos (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `ALL_NBA_*`, `ALL_DEF_*`, `ALL_STAR`, `ALL_ROOKIE_*`, `RING_NBA`, `RING_ABA`, `HOF`). | `player_id`, `team_id`, `season_id` nullable, `award_type`, `award_year`, `induction_year`; índices `(award_type, season_id)`, `(player_id, award_type)`, `(team_id)`. |
+| `historical_records` | `009` | Récords históricos e hitos de temporada o juego. | `player_id`, `team_id`, `category`, `title`, `description`, `record_value`, `record_year`. |
+| `championships` | `009` | Títulos NBA (`1947–2026`) y ABA (`1968–1976`). | `(league, year)` único, `franchise_id`, `team_name_at_time`, `runner_up_franchise_id`, `series_score`, `coach_name`, `finals_mvp_player_id`. |
+| `championship_lineups` | `009` | Quintetos titulares campeones (`1990–2026`). | `(championship_id, player_id)` único, `position` (`PG..C`), `is_finals_mvp`. |
+| `team_hall_of_fame` | `009` | Miembros del Hall of Fame por franquicia. | `(team_id, player_id)` único, `induction_year`, `role_summary`; índice `(team_id, induction_year)`. |
+| `daily_facts` | `009` | Efemérides NBA/ABA en español para *Dato del día*. | `month`, `day`, `year`, `league`, `title`, `description`; índice `(month, day)`. |
+| `team_history_profiles` | `010` | Perfiles históricos e idiosincrasia de las 30 franquicias. | `team_id` único, `founded_year`, `origin_league`, `previous_names` (`jsonb`), colores, `rivals` (`jsonb`), `motto`, `history_summary`, `idiosyncrasy`. |
 
 ### Ejemplo Real — Upsert de Traspasos en `player_team_tenures` (`src/repositories/team-repository.ts`)
 Cuando `EspnNbaDataProvider.fetchTeamRoster` sincroniza un plantel, si un jugador aparece en un nuevo equipo, `syncRoster` cierra su etapa anterior (`isActive: false`, `leftAt: now`) y abre una nueva sin perder su historial:

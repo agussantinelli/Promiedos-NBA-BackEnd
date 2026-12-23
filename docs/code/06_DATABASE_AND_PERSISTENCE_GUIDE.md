@@ -1,6 +1,6 @@
 # 🗄️ Qué se guarda en la Base de Datos y Ejemplos de Código — Promiedos NBA
 
-> **Documento:** `docs/code/06_DATABASE_AND_PERSISTENCE_GUIDE.md` · **Motor:** PostgreSQL + **Kysely (`CamelCasePlugin`)** · **Schema:** [`src/db/schema.ts`](../../src/db/schema.ts) · **Migraciones:** `001`–`008`
+> **Documento:** `docs/code/06_DATABASE_AND_PERSISTENCE_GUIDE.md` · **Motor:** PostgreSQL + **Kysely (`CamelCasePlugin`)** · **Schema:** [`src/db/schema.ts`](../../src/db/schema.ts) · **Migraciones:** `001`–`010`
 
 ---
 
@@ -44,6 +44,14 @@ Almacena cada partido NBA:
 ### 2.5 `player_stats` y `team_season_stats` (`001`, `008`)
 - **`player_stats`**: estadísticas individuales por partido (`game_id`, `player_id` con índice único compuesto `(game_id, player_id)`, `team_id`, `started`, `minutes`, `points`, `rebounds`, `assists`, `steals`, `blocks`, `turnovers`, `fg_made`, `fg_attempted`, `fg3_made`, `fg3_attempted`, `ft_made`, `ft_attempted`, `plus_minus`).
 - **`team_season_stats`**: tabla preparada para persistir agregados por equipo y temporada (`games_played`, `wins`, `losses`, `ppg`, `oppg`, `rpg`, `apg`, `spg`, `bpg`, `tpg`, `fg_pct`, `fg3_pct`, `ft_pct`).
+
+### 2.6 Archivo Histórico y Perfiles de Franquicia (`009`, `010`, `db:seed-history`)
+Cargado de forma idempotente desde `src/db/history/` (`players.ts`, `awards.ts`, `championships.ts`, `hall-of-fame.ts`, `records.ts`, `daily-facts.ts`, `team-profiles.ts`):
+- **`players` (`is_active`, `era`)**: `341` jugadores entre activos elegibles y leyendas históricas NBA/ABA (`findRosterPlayers` filtra `is_active = true`).
+- **`awards` (`009`)**: `635+` premios completos (`MVP` NBA `1956–2026` y ABA `1968–1976`, `FMVP` `1969–2026`, `DPOY` `1983–2026`, `ROY` `1953–2026`, `6MOY` `1983–2026`, `MIP` `1986–2026`, `ALL_STAR` / All-Star MVP `1951–2026`, `HOF` y `RING_NBA`/`RING_ABA` autoderivados).
+- **`championships` y `championship_lineups` (`009`)**: `80` campeonatos NBA (`1947–2026`) y `9` ABA (`1968–1976`) con `franchise_id` de continuidad y quintetos titulares completos (`1990–2026`).
+- **`team_hall_of_fame`, `historical_records`, `daily_facts` (`009`)**: `81` entradas HOF por franquicia, `36` récords históricos y `38` efemérides sin fechas duplicadas.
+- **`team_history_profiles` (`010`)**: `30` perfiles en español con año de fundación, liga de origen, nombres anteriores, colores, rivales, lema, historia e idiosincrasia.
 
 ---
 

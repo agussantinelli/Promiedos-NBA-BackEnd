@@ -55,14 +55,16 @@ src/
 ├── db/
 │   ├── index.ts              # Pool postgres-js + Kysely client lazy + CamelCasePlugin
 │   ├── migrate.ts            # Runner Kysely Migrator
-│   ├── migrations/           # 001..007 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures)
+│   ├── migrations/           # 001..010 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures, boxscores, historia `009`, perfiles `010`)
+│   ├── history/              # Catálogo histórico modular por categoría (players, awards, championships, hall-of-fame, records, daily-facts, team-profiles)
 │   ├── schema.ts             # Tipos Database, *Table, *Row, New*, *Update
 │   ├── seed.ts               # Seed idempotente (liga NBA, temporada activa y 30 franquicias)
+│   ├── seed-history.ts       # Seed histórico idempotente (`bun run db:seed-history`)
 │   ├── teams-data.ts         # Catálogo base de las 30 franquicias
 │   └── team-details-data.ts  # Nicknames, head coaches y coordenadas/datos de arenas
 ├── providers/                # Proveedores externos NBA, RSS, http-client y MemoryCacheStore (+ tests/)
 ├── repositories/             # Queries Kysely y mapeo a DTO (+ tests/)
-├── routes/                   # Plugins Elysia: games, standings, teams, players, news, sync
+├── routes/                   # Plugins Elysia: games, standings, teams, players, stats, news, history
 ├── services/                 # Lógica de dominio desacoplada (+ tests/)
 ├── types/                    # DTOs y contratos por dominio
 └── utils/                    # Env (loadEnv), errores (AppError), logger y fechas NBA (+ tests/)
