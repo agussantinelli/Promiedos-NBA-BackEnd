@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Unit Tests** | `11` | `50` | `bun test src/` en verde (`repositories`, `services`, `utils` en subcarpetas `tests/`) |
 | **Integration Tests** | `4` | `16` | `bun test tests/integration/` en verde (`health`, `teams`, `games`, `players`) |
-| **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 9**) |
+| **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 14**) |
 
 > **Verificación disponible hoy:** `bun run typecheck` (`tsc --noEmit`), `bun run lint`, `bun run build` y `bun run format`.
 
@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart TB
-    E2E["E2E (Playwright en FrontEnd — Fase 9)\nFlujos críticos usuario → UI → API → DB"]
+    E2E["E2E (Playwright en FrontEnd — Fase 14)\nFlujos críticos usuario → UI → API → DB"]
     INT["Integration (bun test + app.handle(Request) + PostgreSQL Test)\nRutas reales, TypeBox, Kysely queries, códigos HTTP"]
     UNIT["Unit (bun test — Cobertura 1:1 en subcarpetas tests/)\nsrc/repositories/tests/*.spec.ts · src/services/tests/*.spec.ts · src/utils/tests/*.spec.ts"]
 
@@ -42,7 +42,7 @@ flowchart TB
 | `games.integration.spec.ts` | `tests/integration/` | Integration | `/today`, `/by-date`, `/:id`, validación de fechas | ✅ Fase 2 |
 | `players.integration.spec.ts` | `tests/integration/` | Integration | Paginación, filtros y detalle de jugador | ✅ Fase 2 |
 | `stats.integration.spec.ts` | `tests/integration/` | Integration | Líderes por métrica (`PPG`, `Stocks`, etc.) y stats | ⬜ Fase 2 |
-| `history.integration.spec.ts` | `tests/integration/` | Integration | MVPs, campeones, Hall of Fame y All-Star | ⬜ Fase 2 |
+| `history.integration.spec.ts` | `tests/integration/` | Integration | MVPs, campeones, Hall of Fame y All-Star | ⬜ Fase 8 |
 | `*.spec.ts` (colocated) | `src/services/`, `src/utils/` | Unit | Fórmulas NBA, bordes `0` partidos, transformaciones | ⬜ Fase 1–3 |
 
 ---

@@ -55,8 +55,8 @@ src/
 ├── db/
 │   ├── index.ts              # Pool postgres-js + Kysely client lazy + CamelCasePlugin
 │   ├── migrate.ts            # Runner Kysely Migrator
-│   ├── migrations/           # 001..010 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures, boxscores, historia `009`, perfiles `010`)
-│   ├── history/              # Catálogo histórico modular por categoría (players, awards, championships, hall-of-fame, records, daily-facts, team-profiles)
+│   ├── migrations/           # 001..011 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures, boxscores, historia `009`, perfiles `010`, crónicas/relocalizaciones/logos/dorsales/rivalidades `011`)
+│   ├── history/              # Catálogo histórico modular por categoría (players, awards, championships, championship-rotations, hall-of-fame, records, daily-facts, team-profiles, stories, relocations-and-logos, retired-jerseys-and-rivalries)
 │   ├── schema.ts             # Tipos Database, *Table, *Row, New*, *Update
 │   ├── seed.ts               # Seed idempotente (liga NBA, temporada activa y 30 franquicias)
 │   ├── seed-history.ts       # Seed histórico idempotente (`bun run db:seed-history`)

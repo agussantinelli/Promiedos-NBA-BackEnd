@@ -10,14 +10,18 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 
 | Archivo | Exportación | Volumen | Contenido Principal |
 |---|---|---|---|
-| `types.ts` | Interfaces `*Seed` | — | Contratos TypeScript (`HistoryPlayerSeed`, `HistoryAwardSeed`, `ChampionshipSeed`, `TeamHofSeed`, `HistoricalRecordSeed`, `DailyFactSeed`, `TeamHistoryProfileSeed`). |
+| `types.ts` | Interfaces `*Seed` | — | Contratos TypeScript (`HistoryPlayerSeed`, `HistoryAwardSeed`, `ChampionshipSeed`, `ChampionshipRotationSeed`, `TeamHofSeed`, `HistoricalRecordSeed`, `DailyFactSeed`, `TeamHistoryProfileSeed`, `HistoricalStorySeed`, `FranchiseRelocationSeed`, `FranchiseLogoEraSeed`, `RetiredJerseySeed`, `FranchiseRivalrySeed`). |
 | `players.ts` | `HISTORY_PLAYERS` | `341` | Jugadores activos elegibles (2026-27) + recién retirados + leyendas NBA/ABA (1947–2026). |
 | `awards.ts` | `HISTORY_AWARDS` | `635+` | `MVP` NBA (`1956–2026`) y ABA (`1968–1976`), `FMVP` (`1969–2026`), `DPOY` (`1983–2026`), `ROY` (`1953–2026`), `6MOY` (`1983–2026`), `MIP` (`1986–2026`), `ALL_STAR` / All-Star MVP (`1951–2026`), `HOF` y anillos autoderivados. |
 | `championships.ts` | `HISTORY_CHAMPIONSHIPS` | `89` | `80` ediciones NBA (`1947–2026`) y `9` ediciones ABA (`1968–1976`), con quintetos titulares completos (`PG`–`C`) en `1990–2026`. |
+| `championship-rotations.ts` | `CHAMPIONSHIP_ROTATIONS` | `43` | Sexto hombre, notas de rotación, stats de Finals MVP (`1990–2026`) y quintetos icónicos pre-1990/ABA. |
 | `hall-of-fame.ts` | `TEAM_HOF_ENTRIES` | `81` | Miembros del Hall of Fame vinculados a cada franquicia (`team_id`, `induction_year`, `role_summary`). |
 | `records.ts` | `HISTORICAL_RECORDS` | `36` | Récords históricos individuales y de franquicia (`100` pts de Wilt, `81` pts de Kobe, `30` AST de Skiles, `17` BLK de Elmore Smith, etc.). |
 | `daily-facts.ts` | `DAILY_FACTS` | `38` | Efemérides NBA/ABA en español cubriendo los 12 meses del año sin fechas duplicadas. |
 | `team-profiles.ts` | `TEAM_HISTORY_PROFILES` | `30` | Historia, año de fundación, liga de origen (`BAA`/`NBL`/`NBA`/`ABA`), nombres previos, colores, rivales, lema e idiosincrasia de las 30 franquicias. |
+| `stories.ts` | `HISTORICAL_STORIES` | `22` | Crónicas y datos curiosos NBA/ABA en español (fusión `1976`, Silna, Bird vs. Magic, MVP `1962`, Atenas `2004`, Dream Team, etc.). |
+| `relocations-and-logos.ts` | `FRANCHISE_RELOCATIONS`, `FRANCHISE_HISTORICAL_LOGOS` | `59` / `21` | Línea de tiempo de mudanzas de las 30 franquicias y etapas de escudos históricos por era. |
+| `retired-jerseys-and-rivalries.ts` | `RETIRED_JERSEYS`, `FRANCHISE_RIVALRIES` | `73` / `8` | Dorsales retirados por club (`#6` liga incluida) y rivalidades históricas de Playoffs. |
 | `index.ts` | Barrel export | — | Punto único de importación usado por `seed-history.ts`. |
 
 ---
@@ -52,7 +56,7 @@ Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción 
 
 1. **Resolución de `players` sin pisar datos vivos:** normaliza `firstName + lastName` sin tildes ni mayúsculas (`normalizeName`). Si el jugador ya existe por sync de ESPN, reutiliza su `id`; solo inserta si no existe (o marca `is_active = false` en retirados).
 2. **Autoderivación de anillos:** al insertar cada campeonato de `championships` (`onConflict(['league', 'year'])`) y su quinteto en `championship_lineups` (`onConflict(['championshipId', 'playerId'])`), genera automáticamente la fila `RING_NBA` o `RING_ABA` en `awards` para cada titular.
-3. **Upsert de HOF y Perfiles:** `team_hall_of_fame` hace `onConflict(['teamId', 'playerId'])` y `team_history_profiles` hace `onConflict('teamId')` serializando `previous_names` y `rivals` como `jsonb`.
+3. **Upsert de HOF, Perfiles y Catálogo `011`:** `team_hall_of_fame` hace `onConflict(['teamId', 'playerId'])`, `team_history_profiles` hace `onConflict('teamId')` serializando `previous_names` y `rivals` como `jsonb`, y `historical_stories`, `franchise_relocations`, `franchise_logos`, `retired_jerseys` y `franchise_rivalries` aplican upsert sobre sus claves únicas naturales, además de enriquecer `championships` con `CHAMPIONSHIP_ROTATIONS`.
 4. **Deduplicación en memoria:** `awards`, `historical_records` y `daily_facts` verifican claves compuestas existentes antes de insertar, garantizando que correr `bun run db:seed-history` múltiples veces no genere duplicados.
 
 ---

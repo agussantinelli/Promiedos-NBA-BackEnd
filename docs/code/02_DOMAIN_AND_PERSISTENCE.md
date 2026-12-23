@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Modelo de Datos Implementado (Migraciones `001`–`010`)
+## 1. Modelo de Datos Implementado (Migraciones `001`–`011`)
 
-`src/db/schema.ts` y `src/db/migrations/001`..`010` definen el esquema relacional en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear automáticamente `snake_case` ↔ `camelCase`):
+`src/db/schema.ts` y `src/db/migrations/001`..`011` definen el esquema relacional en PostgreSQL mediante Kysely (con `CamelCasePlugin` para mapear automáticamente `snake_case` ↔ `camelCase`):
 
 ```mermaid
 erDiagram
@@ -36,11 +36,16 @@ erDiagram
 | `team_season_stats` | `008` | Agregados por franquicia y temporada. | `(team_id, season_id)` único, `ppg`, `oppg`, `rpg`, `apg`, `spg`, `bpg`, `tpg`, `fg_pct`, `fg3_pct`, `ft_pct`. |
 | `awards` | `009` | Premios individuales y anillos (`MVP`, `FMVP`, `DPOY`, `ROY`, `6MOY`, `MIP`, `ALL_NBA_*`, `ALL_DEF_*`, `ALL_STAR`, `ALL_ROOKIE_*`, `RING_NBA`, `RING_ABA`, `HOF`). | `player_id`, `team_id`, `season_id` nullable, `award_type`, `award_year`, `induction_year`; índices `(award_type, season_id)`, `(player_id, award_type)`, `(team_id)`. |
 | `historical_records` | `009` | Récords históricos e hitos de temporada o juego. | `player_id`, `team_id`, `category`, `title`, `description`, `record_value`, `record_year`. |
-| `championships` | `009` | Títulos NBA (`1947–2026`) y ABA (`1968–1976`). | `(league, year)` único, `franchise_id`, `team_name_at_time`, `runner_up_franchise_id`, `series_score`, `coach_name`, `finals_mvp_player_id`. |
-| `championship_lineups` | `009` | Quintetos titulares campeones (`1990–2026`). | `(championship_id, player_id)` único, `position` (`PG..C`), `is_finals_mvp`. |
+| `championships` | `009`, `011` | Títulos NBA (`1947–2026`) y ABA (`1968–1976`). | `(league, year)` único, `franchise_id`, `team_name_at_time`, `runner_up_franchise_id`, `series_score`, `coach_name`, `finals_mvp_player_id`, `sixth_man_name`, `sixth_man_player_id`, `sixth_man_notes`, `finals_mvp_stats`. |
+| `championship_lineups` | `009` | Quintetos titulares campeones (`1990–2026` + icónicos pre-1990/ABA). | `(championship_id, player_id)` único, `position` (`PG..C`), `is_finals_mvp`. |
 | `team_hall_of_fame` | `009` | Miembros del Hall of Fame por franquicia. | `(team_id, player_id)` único, `induction_year`, `role_summary`; índice `(team_id, induction_year)`. |
 | `daily_facts` | `009` | Efemérides NBA/ABA en español para *Dato del día*. | `month`, `day`, `year`, `league`, `title`, `description`; índice `(month, day)`. |
 | `team_history_profiles` | `010` | Perfiles históricos e idiosincrasia de las 30 franquicias. | `team_id` único, `founded_year`, `origin_league`, `previous_names` (`jsonb`), colores, `rivals` (`jsonb`), `motto`, `history_summary`, `idiosyncrasy`. |
+| `historical_stories` | `011` | Crónicas, mejores historias y curiosidades NBA/ABA en español. | `slug` único, `category`, `era`, `league`, `year`, `summary`, `body_markdown`, `related_team_ids` (`jsonb`), `featured`. |
+| `franchise_relocations` | `011` | Historial cronológico de mudanzas y nombres de las 30 franquicias. | `(team_id, order_index)` único, `start_year`, `end_year`, `city`, `team_name`, `league_at_time`, `arena_name`. |
+| `franchise_logos` | `011` | Escudos históricos por era vinculados a cada franquicia. | `(team_id, start_year)` único, `end_year`, `era_label`, `logo_url`, `description`. |
+| `retired_jerseys` | `011` | Dorsales retirados por franquicia (jugadores, coaches y `#6` liga). | `(team_id, jersey_number, honoree_name)` único, `player_id` nullable, `retired_year`, `role`. |
+| `franchise_rivalries` | `011` | Clásicos y rivalidades históricas de Playoffs entre franquicias. | `slug` único, `first_team_id`, `second_team_id`, `era_peak`, `playoff_series_count`, `signature_moment`. |
 
 ### Ejemplo Real — Upsert de Traspasos en `player_team_tenures` (`src/repositories/team-repository.ts`)
 Cuando `EspnNbaDataProvider.fetchTeamRoster` sincroniza un plantel, si un jugador aparece en un nuevo equipo, `syncRoster` cierra su etapa anterior (`isActive: false`, `leftAt: now`) y abre una nueva sin perder su historial:
