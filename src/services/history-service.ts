@@ -1,0 +1,153 @@
+import {
+  historyRepository,
+  type HistoryRepository,
+} from '../repositories/history-repository';
+import {
+  teamRepository,
+  type TeamRepository,
+} from '../repositories/team-repository';
+import type {
+  AwardEntryDto,
+  ChampionshipDto,
+  DailyFactDto,
+  HistoryLeagueFilter,
+  PalmaresEntryDto,
+  TeamHallOfFameDto,
+  TeamHistoryDto,
+} from '../types/history';
+import { NotFoundError } from '../utils/errors';
+
+function computeDayOfYear(date: Date): {
+  month: number;
+  day: number;
+  dayOfYear: number;
+} {
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const current = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+  );
+  const dayOfYear = Math.floor((current - startOfYear) / 86_400_000);
+  return { month, day, dayOfYear };
+}
+
+export async function getMvps(
+  repo: HistoryRepository = historyRepository,
+): Promise<AwardEntryDto[]> {
+  return repo.findAwardsByTypes(['MVP', 'FMVP']);
+}
+
+export async function getAllStarSelections(
+  repo: HistoryRepository = historyRepository,
+): Promise<AwardEntryDto[]> {
+  return repo.findAwardsByTypes(['ALL_STAR']);
+}
+
+export async function getHallOfFame(
+  repo: HistoryRepository = historyRepository,
+): Promise<AwardEntryDto[]> {
+  return repo.findAwardsByTypes(['HOF']);
+}
+
+export async function getChampions(
+  league: HistoryLeagueFilter = 'all',
+  repo: HistoryRepository = historyRepository,
+): Promise<ChampionshipDto[]> {
+  return repo.findChampionships(league);
+}
+
+export async function getPalmares(
+  league: HistoryLeagueFilter = 'all',
+  repo: HistoryRepository = historyRepository,
+  teamsRepo: TeamRepository = teamRepository,
+): Promise<PalmaresEntryDto[]> {
+  const [champions, teams] = await Promise.all([
+    repo.findChampionships(league),
+    teamsRepo.findMany({}),
+  ]);
+
+  const teamById = new Map(teams.map((team) => [team.id, team]));
+  const grouped = new Map<number, PalmaresEntryDto>();
+
+  for (const champ of champions) {
+    if (champ.franchiseId === null) continue;
+    const team = teamById.get(champ.franchiseId);
+    if (!team) continue;
+
+    const existing = grouped.get(team.id) ?? {
+      franchiseId: team.id,
+      name: team.name,
+      abbreviation: team.abbreviation,
+      city: team.city,
+      logoUrl: team.logoUrl,
+      totalTitles: 0,
+      nbaTitles: 0,
+      abaTitles: 0,
+      years: [],
+    };
+
+    existing.totalTitles += 1;
+    if (champ.league === 'NBA') {
+      existing.nbaTitles += 1;
+    } else {
+      existing.abaTitles += 1;
+    }
+    existing.years.push({
+      year: champ.year,
+      league: champ.league,
+      teamNameAtTime: champ.teamNameAtTime,
+    });
+    grouped.set(team.id, existing);
+  }
+
+  return Array.from(grouped.values()).sort(
+    (a, b) =>
+      b.totalTitles - a.totalTitles ||
+      b.nbaTitles - a.nbaTitles ||
+      a.name.localeCompare(b.name),
+  );
+}
+
+export async function getTeamHallOfFame(
+  teamId: number,
+  repo: HistoryRepository = historyRepository,
+  teamsRepo: TeamRepository = teamRepository,
+): Promise<TeamHallOfFameDto[]> {
+  const team = await teamsRepo.findById(teamId);
+  if (!team) {
+    throw new NotFoundError('Team not found');
+  }
+  return repo.findTeamHallOfFame(teamId);
+}
+
+export async function getTeamHistory(
+  teamId: number,
+  repo: HistoryRepository = historyRepository,
+  teamsRepo: TeamRepository = teamRepository,
+): Promise<TeamHistoryDto> {
+  const team = await teamsRepo.findById(teamId);
+  if (!team) {
+    throw new NotFoundError('Team not found');
+  }
+
+  const [profile, championships, finalsAppearances, hallOfFame] =
+    await Promise.all([
+      repo.findTeamHistoryProfile(teamId),
+      repo.findChampionshipsByFranchise(teamId, 'champion'),
+      repo.findChampionshipsByFranchise(teamId, 'runner_up'),
+      repo.findTeamHallOfFame(teamId),
+    ]);
+
+  return { profile, championships, finalsAppearances, hallOfFame };
+}
+
+export async function getFactOfTheDay(
+  now: Date = new Date(),
+  repo: HistoryRepository = historyRepository,
+): Promise<DailyFactDto | null> {
+  const { month, day, dayOfYear } = computeDayOfYear(now);
+  return repo.findDailyFact(month, day, dayOfYear);
+}
