@@ -47,7 +47,7 @@
 | `GET` | `/api/games/today` | — | ✅ Fase 2 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`). |
 | `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 | Partidos de una fecha específica. |
 | `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 6 | Detalle del partido, `homeRecord`/`awayRecord` (histórico al momento del partido si es `final`, actual si es `live`/`scheduled`), parciales por cuarto, `broadcasters` y `boxscore` completo (`titulares`, `suplentes`, `No jugaron`). |
-| `GET` | `/api/games/live` | — | ⬜ Fase 6 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
+| `GET` | `/api/games/live` | — | ✅ Fase 5 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
 ### 3.3 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -62,7 +62,7 @@
 | `GET` | `/api/teams/:id/games` | `:id`, `?limit=82` | ✅ Fase 6 | Calendario y resultados completos de la franquicia en la temporada. |
 | `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Métricas de equipo en vivo (`ORtg`, `DRtg`, `Net Rtg`, `Pace`, `PPG`, `OPPG`, `TC%`, `3P%`, `TL%`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
-| `GET` | `/api/teams/:id/history` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Respuesta consolidada para pestaña `Historia`: `profile` (fundación, mudanzas, colores, rivales, idiosincrasia), `championships`, `finalsAppearances` y `hallOfFame`. |
+| `GET` | `/api/teams/:id/history` | `:id` (`integer > 0`) | ✅ Fase 8 / 9 | Respuesta consolidada para pestaña `Historia`: `profile`, `championships` (con `sixthManName`, `finalsMvpStats`, `lineup`), `finalsAppearances`, `hallOfFame`, `relocations`, `historicalLogos`, `retiredJerseys` y `rivalries`. |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -70,16 +70,19 @@
 | `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ✅ Fase 2 / 6 | Listado paginado y filtrable de jugadores ordenado por puntos totales acumulados (`team.logoUrl` incluido). |
 | `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 | Ficha biográfica (`photoUrl`, dorsal, posición) y equipo actual (`logoUrl`). |
 | `GET` | `/api/players/:id/stats` | `:id` | ✅ Fase 6 | Promedios de temporada (`MPG`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `TC%`, `3P%`, `TL%`) y últimos 5–10 partidos (DB + `gameLog` de ESPN). |
+| `GET` | `/api/players/:id/history` | `:id` (`integer > 0`) | ✅ Fase 9 | Vitrina histórica consolidada: premios (`awards`), totales (`All-Star`, `All-NBA`, `All-Defensive`, `HOF`), apariciones en Finales, récords y dorsales retirados. |
 | `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks\|fgPct\|fg3Pct&limit=20` | ✅ Fase 6 | Ranking en vivo de líderes NBA (`PJ`, `PPG`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`, `TC%`, `3P%`) desde ESPN `byathlete`. |
 
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/history/mvps` | — | ✅ Fase 8.1 | Ganadores históricos de `MVP` y `FMVP` con campo `league` (`'NBA' \| 'ABA'`) y franquicia. |
-| `GET` | `/api/history/champions` | `?league=all\|nba\|aba` | ✅ Fase 8.1 | Historial completo de títulos **NBA (`1947–2026`) y ABA (`1968–1976`)**, resultados de Finales y quintetos titulares (`1990–2026`). |
+| `GET` | `/api/history/champions` | `?league=all\|nba\|aba` | ✅ Fase 8 / 9 | Historial completo de títulos **NBA (`1947–2026`) y ABA (`1968–1976`)**, resultados de Finales, `sixthManName`, `finalsMvpStats` y 100% de quintetos titulares (`1947–2026`). |
 | `GET` | `/api/history/palmares` | `?league=all\|nba\|aba` | ✅ Fase 8.1 | Ranking agregado por continuidad de franquicia (`totalTitles`, `nbaTitles`, `abaTitles`, `years`). |
 | `GET` | `/api/history/hall-of-fame` | — | ✅ Fase 8.1 | Miembros ingresados al Naismith Basketball Hall of Fame sincronizados desde `awards`. |
 | `GET` | `/api/history/all-star` | — | ✅ Fase 8.1 | Selecciones All-Star y All-Star Game MVPs (`1951–2026`). |
+| `GET` | `/api/history/all-nba` | — | ✅ Fase 8.1 | Selecciones `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3` y All-ABA (`1949–2026`). |
+| `GET` | `/api/history/all-defensive` | — | ✅ Fase 9 | Selecciones `ALL_DEF_1`, `ALL_DEF_2` y ABA All-Defensive (`1969–2026`). |
 | `GET` | `/api/history/fact-of-the-day` | — | ✅ Fase 8.1 | **Dato del día**: efeméride NBA/ABA por fecha exacta con fallback determinístico `dayOfYear % count`. |
 
 ---

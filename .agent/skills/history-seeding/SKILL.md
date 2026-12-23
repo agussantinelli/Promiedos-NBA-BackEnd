@@ -12,7 +12,8 @@ Directrices para mantener organizado, tipado e idempotente el archivo histórico
 1. **Unificación de Entrypoint (`src/db/seed-history.ts`):** Todo el cargado histórico se ejecuta mediante `bun run db:seed-history`. **Prohibido** crear scripts separados por fase (ej. `seed-phase12.ts`) o usar nombres genéricos como `extras`.
 2. **Modularización por Categoría (`src/db/history/`):**
    - Tipos compartidos en `src/db/history/types.ts` y re-exportación única desde `src/db/history/index.ts`.
-   - Separar datasets por dominio: `players.ts`, `awards.ts`, `championships.ts`, `championship-rotations.ts`, `hall-of-fame.ts`, `records.ts`, `daily-facts.ts`, `team-profiles.ts`, `stories.ts`, `relocations-and-logos.ts` y `retired-jerseys-and-rivalries.ts`.
+   - Separar datasets por dominio: `players.ts`, `all-stars.ts`, `all-nba.ts`, `all-defensive.ts`, `awards.ts`, `championships.ts`, `championship-rotations.ts`, `hall-of-fame.ts`, `records.ts`, `daily-facts.ts`, `team-profiles.ts`, `stories.ts`, `relocations-and-logos.ts`, `retired-jerseys-and-rivalries.ts` y `player-photos.ts`.
+   - Sincronizar fotos carnet de jugadores activos e históricos con `bun run db:sync-photos` (`src/db/sync-player-photos.ts`).
 3. **Resolución Segura de Claves Foráneas:**
    - Resolver `teamAbbr` contra `teams` (`teamIdByAbbr`) y `playerKey` / nombre normalizado sin acentos contra `players` (`playerIdByKey`, `playerIdByName`) dentro de una única transacción `db.transaction()`.
    - Si un jugador histórico no está en `players` para relaciones opcionales (ej. `retired_jerseys.player_id` o `sixth_man_player_id`), guardar `null` sin romper la FK.

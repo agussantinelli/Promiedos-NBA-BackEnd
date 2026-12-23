@@ -23,8 +23,9 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 | `daily-facts.ts` | `DAILY_FACTS` | `38` | Efemérides NBA/ABA en español cubriendo los 12 meses del año sin fechas duplicadas. |
 | `team-profiles.ts` | `TEAM_HISTORY_PROFILES` | `30` | Historia, año de fundación, liga de origen (`BAA`/`NBL`/`NBA`/`ABA`), nombres previos, colores, rivales, lema e idiosincrasia de las 30 franquicias. |
 | `stories.ts` | `HISTORICAL_STORIES` | `22` | Crónicas y datos curiosos NBA/ABA en español (fusión `1976`, Silna, Bird vs. Magic, MVP `1962`, Atenas `2004`, Dream Team, etc.). |
-| `relocations-and-logos.ts` | `FRANCHISE_RELOCATIONS`, `FRANCHISE_HISTORICAL_LOGOS` | `59` / `21` | Línea de tiempo de mudanzas de las 30 franquicias y etapas de escudos históricos por era. |
-| `retired-jerseys-and-rivalries.ts` | `RETIRED_JERSEYS`, `FRANCHISE_RIVALRIES` | `73` / `8` | Dorsales retirados por club (`#6` liga incluida) y rivalidades históricas de Playoffs. |
+| `relocations-and-logos.ts` | `FRANCHISE_RELOCATIONS`, `FRANCHISE_HISTORICAL_LOGOS` | `59` / `37` | Línea de tiempo de mudanzas de las 30 franquicias y etapas de escudos históricos por era (con PNGs locales en `static/images/logos/history/`). |
+| `retired-jerseys-and-rivalries.ts` | `RETIRED_JERSEYS`, `FRANCHISE_RIVALRIES` | `74` / `8` | Dorsales retirados por club (`#6` liga incluida) y rivalidades históricas de Playoffs. |
+| `player-photos.ts` | `HISTORICAL_PLAYER_PHOTOS` | `90` | Mapeo curado (`nbaId` + `bbrefId`) de leyendas NBA/ABA usado por [`sync-player-photos.ts`](../../src/db/sync-player-photos.ts) (`bun run db:sync-photos`) para poblar `players.photo_url` junto con ESPN y `nba_api`. |
 | `index.ts` | Barrel export | — | Punto único de importación usado por `seed-history.ts`. |
 
 ---
