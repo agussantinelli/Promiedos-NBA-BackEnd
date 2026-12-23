@@ -24,8 +24,11 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | ✅ Completada |
 | **Fase 9** | Seeding Histórico Masivo (`011` + `db:seed-history`), `/api/players/:id/history`, `/api/teams/:id/history` y mejora sideral `/players/[id]` & `/teams/[id]` | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
-| **Fase 11–12** | Trayectoria/MVP Tracker/Mapa y Equipos Históricos Icónicos | ⬜ Pendiente |
-| **Fase 13–17** | Mundial FIBA y JJOO, E2E Playwright, Hardening, Producción y Multi-Liga | ⬜ Pendiente |
+| **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios | ⬜ Pendiente |
+| **Fase 12** | Equipos Históricos Icónicos, Top 3 Leyendas, Cuadro Playoff y Cards por Fase (`012` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 13–15** | E2E Playwright, Hardening de Seguridad/Observabilidad y Producción | ⬜ Pendiente |
+| **Fase 16** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
+| **Fase 17** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
 
 ---
 
