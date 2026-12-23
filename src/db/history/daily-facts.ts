@@ -9,7 +9,7 @@ export const DAILY_FACTS: DailyFactSeed[] = [
     title: 'La noche de los 100 puntos de Wilt Chamberlain',
     description:
       'Wilt Chamberlain anotó 100 puntos para Philadelphia Warriors ante New York Knicks en Hershey, estableciendo el récord individual más famoso del básquet.',
-    teamAbbr: 'PHI',
+    teamAbbr: 'GSW',
     playerKey: 'wilt-chamberlain',
   },
   {
