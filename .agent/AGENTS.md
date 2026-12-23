@@ -21,7 +21,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 5** | Datos reales en vivo desde ESPN/RSS, caché LRU+TTL, roster con `player_team_tenures` y broadcasters | ✅ Completada |
 | **Fase 6** | Boxscores completos (`008`), `stats-math` (`Stocks`), `/api/stats/leaders`, `/api/players/:id/stats` y `/api/teams/:id/stats` | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia en FrontEnd | ✅ Completada |
-| **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | 🟡 8.1 BE ✅ / 8.2 FE ⬜ |
+| **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | ✅ Completada |
 | **Fase 9** | Seeding Histórico Masivo NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
 | **Fase 11–12** | Trayectoria/MVP Tracker/Mapa y Equipos Históricos Icónicos | ⬜ Pendiente |

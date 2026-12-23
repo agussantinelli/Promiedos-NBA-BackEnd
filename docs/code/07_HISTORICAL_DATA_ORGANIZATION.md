@@ -11,9 +11,12 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 | Archivo | Exportación | Volumen | Contenido Principal |
 |---|---|---|---|
 | `types.ts` | Interfaces `*Seed` | — | Contratos TypeScript (`HistoryPlayerSeed`, `HistoryAwardSeed`, `ChampionshipSeed`, `ChampionshipRotationSeed`, `TeamHofSeed`, `HistoricalRecordSeed`, `DailyFactSeed`, `TeamHistoryProfileSeed`, `HistoricalStorySeed`, `FranchiseRelocationSeed`, `FranchiseLogoEraSeed`, `RetiredJerseySeed`, `FranchiseRivalrySeed`). |
-| `players.ts` | `HISTORY_PLAYERS` | `341` | Jugadores activos elegibles (2026-27) + recién retirados + leyendas NBA/ABA (1947–2026). |
-| `awards.ts` | `HISTORY_AWARDS` | `635+` | `MVP` NBA (`1956–2026`) y ABA (`1968–1976`), `FMVP` (`1969–2026`), `DPOY` (`1983–2026`), `ROY` (`1953–2026`), `6MOY` (`1983–2026`), `MIP` (`1986–2026`), `ALL_STAR` / All-Star MVP (`1951–2026`), `HOF` y anillos autoderivados. |
-| `championships.ts` | `HISTORY_CHAMPIONSHIPS` | `89` | `80` ediciones NBA (`1947–2026`) y `9` ediciones ABA (`1968–1976`), con quintetos titulares completos (`PG`–`C`) en `1990–2026`. |
+| `players.ts` | `HISTORY_PLAYERS` | `469` | Jugadores activos elegibles (2026-27) + recién retirados + leyendas NBA/ABA (1947–2026). |
+| `all-stars.ts` | `ALL_STAR_AWARDS` | `1259` | Selecciones All-Star NBA (`1951–2026`) y ABA (`1968–1976`) expandidas por franquicia y año, con anotación de All-Star Game MVP. |
+| `all-nba.ts` | `ALL_NBA_AWARDS` | `892` | Selecciones `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3` y All-ABA (`1.º` y `2.º` Equipo) por franquicia y año (`1949–2026`). |
+| `all-defensive.ts` | `ALL_DEFENSIVE_AWARDS` | `484` | Selecciones `ALL_DEF_1`, `ALL_DEF_2` y ABA All-Defensive por franquicia y año (`1969–2026`). |
+| `awards.ts` | `HISTORY_AWARDS` | `3073` | `MVP` NBA (`1956–2026`) y ABA (`1968–1976`), `FMVP` (`1969–2026`), `DPOY` (`1983–2026`), `ROY` (`1953–2026`), `6MOY` (`1983–2026`), `MIP` (`1986–2026`), `HOF`, anillos autoderivados y la integración de `ALL_STAR_AWARDS` + `ALL_NBA_AWARDS` + `ALL_DEFENSIVE_AWARDS`. |
+| `championships.ts` | `HISTORY_CHAMPIONSHIPS` | `89` | `80` ediciones NBA (`1947–2026`) y `9` ediciones ABA (`1968–1976`), con **100% de quintetos titulares completos (`PG`–`C`)**. |
 | `championship-rotations.ts` | `CHAMPIONSHIP_ROTATIONS` | `43` | Sexto hombre, notas de rotación, stats de Finals MVP (`1990–2026`) y quintetos icónicos pre-1990/ABA. |
 | `hall-of-fame.ts` | `TEAM_HOF_ENTRIES` | `81` | Miembros del Hall of Fame vinculados a cada franquicia (`team_id`, `induction_year`, `role_summary`). |
 | `records.ts` | `HISTORICAL_RECORDS` | `36` | Récords históricos individuales y de franquicia (`100` pts de Wilt, `81` pts de Kobe, `30` AST de Skiles, `17` BLK de Elmore Smith, etc.). |
@@ -57,7 +60,7 @@ Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción 
 1. **Resolución de `players` sin pisar datos vivos:** normaliza `firstName + lastName` sin tildes ni mayúsculas (`normalizeName`). Si el jugador ya existe por sync de ESPN, reutiliza su `id`; solo inserta si no existe (o marca `is_active = false` en retirados).
 2. **Autoderivación de anillos:** al insertar cada campeonato de `championships` (`onConflict(['league', 'year'])`) y su quinteto en `championship_lineups` (`onConflict(['championshipId', 'playerId'])`), genera automáticamente la fila `RING_NBA` o `RING_ABA` en `awards` para cada titular.
 3. **Upsert de HOF, Perfiles y Catálogo `011`:** `team_hall_of_fame` hace `onConflict(['teamId', 'playerId'])`, `team_history_profiles` hace `onConflict('teamId')` serializando `previous_names` y `rivals` como `jsonb`, y `historical_stories`, `franchise_relocations`, `franchise_logos`, `retired_jerseys` y `franchise_rivalries` aplican upsert sobre sus claves únicas naturales, además de enriquecer `championships` con `CHAMPIONSHIP_ROTATIONS`.
-4. **Deduplicación en memoria:** `awards`, `historical_records` y `daily_facts` verifican claves compuestas existentes antes de insertar, garantizando que correr `bun run db:seed-history` múltiples veces no genere duplicados.
+4. **Deduplicación en memoria y reemplazo limpio:** `seed-history.ts` limpia y re-siembra `ALL_STAR`, `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3`, `ALL_DEF_1` y `ALL_DEF_2` en cada corrida, mientras `awards`, `historical_records` y `daily_facts` verifican claves compuestas existentes antes de insertar, garantizando que correr `bun run db:seed-history` múltiples veces no genere duplicados.
 
 ---
 
@@ -70,6 +73,7 @@ Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción 
 | `GET /api/history/palmares?league=all\|nba\|aba` | `getPalmares()` | Ranking por franquicia con `totalTitles`, `nbaTitles`, `abaTitles` y años. |
 | `GET /api/history/hall-of-fame` | `getHallOfFame()` | Miembros del Naismith Hall of Fame sincronizados desde `awards`. |
 | `GET /api/history/all-star` | `getAllStarSelections()` | Selecciones All-Star y All-Star Game MVPs (`1951–2026`). |
+| `GET /api/history/all-nba` | `getAllNbaSelections()` | Selecciones All-NBA (`1.º`/`2.º`/`3.º` Equipo) y All-ABA (`1949–2026`). |
 | `GET /api/history/fact-of-the-day` | `getFactOfTheDay()` | Efeméride del día o fallback determinístico por `dayOfYear`. |
 | `GET /api/teams/:id/hall-of-fame` | `getTeamHallOfFame()` | Salón de la Fama específico de una franquicia. |
 | `GET /api/teams/:id/history` | `getTeamHistory()` | Respuesta consolidada para `/teams/[id]`: `profile`, `championships`, `finalsAppearances` y `hallOfFame`. |
