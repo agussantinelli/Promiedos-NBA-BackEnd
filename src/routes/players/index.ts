@@ -2,6 +2,7 @@ import { Elysia, t } from 'elysia';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { playerRepository } from '../../repositories/player-repository';
 import { statsRepository } from '../../repositories/stats-repository';
+import { getPlayerHistory } from '../../services/history-service';
 import { getPlayerById, listPlayers } from '../../services/player-service';
 import { getPlayerStats } from '../../services/stats-service';
 import { loadEnv } from '../../utils/env';
@@ -52,6 +53,20 @@ export const playersRoutes = new Elysia({ prefix: '/api/players' })
       getPlayerStats(Number(params.id), statsRepository, playerRepository, {
         provider: createPlayerStatsProvider(),
       }),
+    {
+      params: playerIdParamsSchema,
+    },
+  )
+  .get(
+    '/:id/history',
+    async ({ params }) => getPlayerHistory(Number(params.id)),
+    {
+      params: playerIdParamsSchema,
+    },
+  )
+  .get(
+    '/:id/history',
+    async ({ params }) => getPlayerHistory(Number(params.id)),
     {
       params: playerIdParamsSchema,
     },

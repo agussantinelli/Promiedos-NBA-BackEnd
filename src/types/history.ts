@@ -73,6 +73,10 @@ export interface ChampionshipDto {
   seriesScore: string;
   coachName: string | null;
   finalsMvp: ChampionshipMvpRefDto | null;
+  sixthManName: string | null;
+  sixthManPlayerId: number | null;
+  sixthManNotes: string | null;
+  finalsMvpStats: string | null;
   lineup: ChampionshipLineupPlayerDto[];
 }
 
@@ -131,9 +135,90 @@ export interface TeamHistoryProfileDto {
   idiosyncrasy: string;
 }
 
+export interface FranchiseRelocationDto {
+  id: number;
+  orderIndex: number;
+  startYear: number;
+  endYear: number | null;
+  city: string;
+  teamName: string;
+  leagueAtTime: HistoryOriginLeague;
+  arenaName: string | null;
+  notes: string | null;
+}
+
+export interface FranchiseLogoEraDto {
+  id: number;
+  startYear: number;
+  endYear: number | null;
+  eraLabel: string;
+  logoUrl: string;
+  description: string;
+}
+
+export interface RetiredJerseyDto {
+  id: number;
+  jerseyNumber: string;
+  honoreeName: string;
+  playerId: number | null;
+  retiredYear: number | null;
+  role: 'PLAYER' | 'COACH' | 'EXECUTIVE' | 'BROADCASTER' | 'LEAGUE_WIDE';
+  notes: string | null;
+  team: HistoryTeamRefDto | null;
+}
+
+export interface FranchiseRivalryDto {
+  id: number;
+  slug: string;
+  title: string;
+  eraPeak: string;
+  playoffSeriesCount: number;
+  summary: string;
+  signatureMoment: string;
+  opponent: HistoryTeamRefDto;
+}
+
 export interface TeamHistoryDto {
   profile: TeamHistoryProfileDto | null;
   championships: ChampionshipDto[];
   finalsAppearances: ChampionshipDto[];
   hallOfFame: TeamHallOfFameDto[];
+  relocations: FranchiseRelocationDto[];
+  historicalLogos: FranchiseLogoEraDto[];
+  retiredJerseys: RetiredJerseyDto[];
+  rivalries: FranchiseRivalryDto[];
+}
+
+export interface HistoricalRecordDto {
+  id: number;
+  category: string;
+  title: string;
+  description: string;
+  recordValue: string | null;
+  recordYear: number | null;
+  team: HistoryTeamRefDto | null;
+}
+
+export interface PlayerChampionshipAppearanceDto {
+  championshipId: number;
+  league: HistoryChampionshipLeague;
+  year: number;
+  teamNameAtTime: string;
+  franchiseAbbreviation: string | null;
+  franchiseLogoUrl: string | null;
+  runnerUpName: string;
+  seriesScore: string;
+  role: 'STARTER' | 'SIXTH_MAN';
+  position: HistoryLineupPosition | null;
+  isFinalsMvp: boolean;
+}
+
+export interface PlayerHistoryDto {
+  playerId: number;
+  isActive: boolean;
+  era: HistoryPlayerEra;
+  awards: AwardEntryDto[];
+  records: HistoricalRecordDto[];
+  retiredJerseys: RetiredJerseyDto[];
+  championshipAppearances: PlayerChampionshipAppearanceDto[];
 }

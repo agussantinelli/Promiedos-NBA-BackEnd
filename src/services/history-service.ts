@@ -3,6 +3,10 @@ import {
   type HistoryRepository,
 } from '../repositories/history-repository';
 import {
+  playerRepository,
+  type PlayerRepository,
+} from '../repositories/player-repository';
+import {
   teamRepository,
   type TeamRepository,
 } from '../repositories/team-repository';
@@ -12,6 +16,7 @@ import type {
   DailyFactDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
+  PlayerHistoryDto,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '../types/history';
@@ -51,6 +56,12 @@ export async function getAllNbaSelections(
   repo: HistoryRepository = historyRepository,
 ): Promise<AwardEntryDto[]> {
   return repo.findAwardsByTypes(['ALL_NBA_1', 'ALL_NBA_2', 'ALL_NBA_3']);
+}
+
+export async function getAllDefensiveSelections(
+  repo: HistoryRepository = historyRepository,
+): Promise<AwardEntryDto[]> {
+  return repo.findAwardsByTypes(['ALL_DEF_1', 'ALL_DEF_2']);
 }
 
 export async function getHallOfFame(
@@ -140,15 +151,66 @@ export async function getTeamHistory(
     throw new NotFoundError('Team not found');
   }
 
-  const [profile, championships, finalsAppearances, hallOfFame] =
+  const [
+    profile,
+    championships,
+    finalsAppearances,
+    hallOfFame,
+    relocations,
+    historicalLogos,
+    retiredJerseys,
+    rivalries,
+  ] = await Promise.all([
+    repo.findTeamHistoryProfile(teamId),
+    repo.findChampionshipsByFranchise(teamId, 'champion'),
+    repo.findChampionshipsByFranchise(teamId, 'runner_up'),
+    repo.findTeamHallOfFame(teamId),
+    repo.findTeamRelocations(teamId),
+    repo.findTeamHistoricalLogos(teamId),
+    repo.findTeamRetiredJerseys(teamId),
+    repo.findTeamRivalries(teamId),
+  ]);
+
+  return {
+    profile,
+    championships,
+    finalsAppearances,
+    hallOfFame,
+    relocations,
+    historicalLogos,
+    retiredJerseys,
+    rivalries,
+  };
+}
+
+export async function getPlayerHistory(
+  playerId: number,
+  repo: HistoryRepository = historyRepository,
+  playersRepo: PlayerRepository = playerRepository,
+): Promise<PlayerHistoryDto> {
+  const player = await playersRepo.findById(playerId);
+  if (!player) {
+    throw new NotFoundError(`Player with id ${playerId} not found`);
+  }
+
+  const [eraStatus, awards, records, retiredJerseys, championshipAppearances] =
     await Promise.all([
-      repo.findTeamHistoryProfile(teamId),
-      repo.findChampionshipsByFranchise(teamId, 'champion'),
-      repo.findChampionshipsByFranchise(teamId, 'runner_up'),
-      repo.findTeamHallOfFame(teamId),
+      repo.findPlayerEraStatus(playerId),
+      repo.findAwardsByPlayerId(playerId),
+      repo.findHistoricalRecordsByPlayerId(playerId),
+      repo.findRetiredJerseysByPlayerId(playerId),
+      repo.findPlayerChampionshipAppearances(playerId),
     ]);
 
-  return { profile, championships, finalsAppearances, hallOfFame };
+  return {
+    playerId,
+    isActive: eraStatus?.isActive ?? true,
+    era: eraStatus?.era ?? 'NBA',
+    awards,
+    records,
+    retiredJerseys,
+    championshipAppearances,
+  };
 }
 
 export async function getFactOfTheDay(

@@ -15,6 +15,7 @@ export type {
   TeamHistoryProfileSeed,
   TeamHofSeed,
 } from './types';
+export type { HistoricalPlayerPhotoSeed } from './player-photos';
 
 export { HISTORY_PLAYERS } from './players';
 export { ALL_STAR_AWARDS, ALL_STAR_EXTRA_PLAYERS } from './all-stars';
@@ -39,3 +40,8 @@ export {
   RETIRED_JERSEYS,
   FRANCHISE_RIVALRIES,
 } from './retired-jerseys-and-rivalries';
+export {
+  HISTORICAL_PLAYER_PHOTOS,
+  getBbrefHeadshotUrl,
+  getNbaHeadshotUrl,
+} from './player-photos';

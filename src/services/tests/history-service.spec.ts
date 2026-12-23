@@ -1,7 +1,9 @@
 import { describe, expect, it, mock } from 'bun:test';
 import type { HistoryRepository } from '../../repositories/history-repository';
+import type { PlayerRepository } from '../../repositories/player-repository';
 import type { TeamRepository } from '../../repositories/team-repository';
 import {
+  getAllDefensiveSelections,
   getAllNbaSelections,
   getAllStarSelections,
   getChampions,
@@ -9,6 +11,7 @@ import {
   getHallOfFame,
   getMvps,
   getPalmares,
+  getPlayerHistory,
   getTeamHallOfFame,
   getTeamHistory,
 } from '../history-service';
@@ -50,9 +53,25 @@ function createMockHistoryRepo(): HistoryRepository {
         seriesScore: '4-1',
         coachName: 'Mike Brown',
         finalsMvp: null,
+        sixthManName: null,
+        sixthManPlayerId: null,
+        sixthManNotes: null,
+        finalsMvpStats: null,
         lineup: [],
       },
     ]),
+    findAwardsByPlayerId: mock(async () => []),
+    findPlayerEraStatus: mock(async () => ({
+      isActive: false,
+      era: 'NBA' as const,
+    })),
+    findHistoricalRecordsByPlayerId: mock(async () => []),
+    findRetiredJerseysByPlayerId: mock(async () => []),
+    findPlayerChampionshipAppearances: mock(async () => []),
+    findTeamRelocations: mock(async () => []),
+    findTeamHistoricalLogos: mock(async () => []),
+    findTeamRetiredJerseys: mock(async () => []),
+    findTeamRivalries: mock(async () => []),
     findChampionshipsByFranchise: mock(async () => []),
     findTeamHistoryProfile: mock(async (teamId) => ({
       teamId,
@@ -202,6 +221,46 @@ describe('history-service', () => {
     const afterMidnightArt = new Date('2026-12-23T03:00:00Z');
     await getFactOfTheDay(afterMidnightArt, repo);
     expect(repo.findDailyFact).toHaveBeenCalledWith(12, 23, 357);
+  });
+
+  it('queries ALL_DEF_1 and ALL_DEF_2 selections in getAllDefensiveSelections', async () => {
+    const repo = createMockHistoryRepo();
+    await getAllDefensiveSelections(repo);
+
+    expect(repo.findAwardsByTypes).toHaveBeenCalledWith([
+      'ALL_DEF_1',
+      'ALL_DEF_2',
+    ]);
+  });
+
+  it('returns consolidated player history and throws NotFoundError when missing', async () => {
+    const repo = createMockHistoryRepo();
+    const playersRepo: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async (id) =>
+        id === 10
+          ? {
+              id: 10,
+              firstName: 'Shai',
+              lastName: 'Gilgeous-Alexander',
+              position: 'G',
+              jerseyNumber: 2,
+              photoUrl: null,
+              team: null,
+            }
+          : undefined,
+      ),
+    };
+
+    const playerHistory = await getPlayerHistory(10, repo, playersRepo);
+    expect(playerHistory.playerId).toBe(10);
+    expect(playerHistory.era).toBe('NBA');
+    expect(repo.findAwardsByPlayerId).toHaveBeenCalledWith(10);
+    expect(repo.findPlayerChampionshipAppearances).toHaveBeenCalledWith(10);
+
+    await expect(
+      getPlayerHistory(999, repo, playersRepo),
+    ).rejects.toMatchObject({ statusCode: 404 });
   });
 
   it('returns consolidated team history with profile, championships, finals and HOF', async () => {
