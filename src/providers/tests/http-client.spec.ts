@@ -3,10 +3,13 @@ import { ExternalHttpError, fetchExternalJson } from '../http-client';
 
 describe('fetchExternalJson', () => {
   it('returns parsed JSON on first successful attempt', async () => {
-    const result = await fetchExternalJson<{ ok: boolean }>('https://api.example.com/data', {
-      fetchFn: (async () =>
-        new Response(JSON.stringify({ ok: true }), { status: 200 })),
-    });
+    const result = await fetchExternalJson<{ ok: boolean }>(
+      'https://api.example.com/data',
+      {
+        fetchFn: async () =>
+          new Response(JSON.stringify({ ok: true }), { status: 200 }),
+      },
+    );
 
     expect(result).toEqual({ ok: true });
   });
@@ -15,22 +18,27 @@ describe('fetchExternalJson', () => {
     let calls = 0;
     const delays: number[] = [];
 
-    const result = await fetchExternalJson<{ items: number[] }>('https://api.example.com/rate', {
-      maxRetries: 2,
-      sleepFn: async (ms) => {
-        delays.push(ms);
-      },
-      fetchFn: (async () => {
-        calls++;
-        if (calls === 1) {
-          return new Response('rate limited', {
-            status: 429,
-            headers: { 'Retry-After': '2' },
+    const result = await fetchExternalJson<{ items: number[] }>(
+      'https://api.example.com/rate',
+      {
+        maxRetries: 2,
+        sleepFn: async (ms) => {
+          delays.push(ms);
+        },
+        fetchFn: async () => {
+          calls++;
+          if (calls === 1) {
+            return new Response('rate limited', {
+              status: 429,
+              headers: { 'Retry-After': '2' },
+            });
+          }
+          return new Response(JSON.stringify({ items: [1, 2] }), {
+            status: 200,
           });
-        }
-        return new Response(JSON.stringify({ items: [1, 2] }), { status: 200 });
-      }),
-    });
+        },
+      },
+    );
 
     expect(calls).toBe(2);
     expect(delays).toEqual([2000]);
@@ -49,10 +57,10 @@ describe('fetchExternalJson', () => {
         sleepFn: async (ms) => {
           delays.push(ms);
         },
-        fetchFn: (async () => {
+        fetchFn: async () => {
           calls++;
           return new Response('unavailable', { status: 503 });
-        }),
+        },
       }),
     ).rejects.toBeInstanceOf(ExternalHttpError);
 
@@ -66,10 +74,10 @@ describe('fetchExternalJson', () => {
     await expect(
       fetchExternalJson('https://api.example.com/missing', {
         maxRetries: 3,
-        fetchFn: (async () => {
+        fetchFn: async () => {
           calls++;
           return new Response('not found', { status: 404 });
-        }),
+        },
       }),
     ).rejects.toThrow('External HTTP error 404');
 
@@ -88,10 +96,10 @@ describe('fetchExternalJson', () => {
         sleepFn: async (ms) => {
           delays.push(ms);
         },
-        fetchFn: (async () => {
+        fetchFn: async () => {
           calls++;
           throw new DOMException('The operation timed out', 'TimeoutError');
-        }),
+        },
       }),
     ).rejects.toThrow('The operation timed out');
 

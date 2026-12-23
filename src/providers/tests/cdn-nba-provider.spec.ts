@@ -7,7 +7,7 @@ describe('CdnNbaDataProvider', () => {
       scoreboardUrl: 'https://cdn.example.com/scoreboard.json',
       standingsUrl: null,
       httpOptions: {
-        fetchFn: (async () =>
+        fetchFn: async () =>
           new Response(
             JSON.stringify({
               scoreboard: {
@@ -37,7 +37,7 @@ describe('CdnNbaDataProvider', () => {
               },
             }),
             { status: 200 },
-          )),
+          ),
       },
     });
 
@@ -46,7 +46,9 @@ describe('CdnNbaDataProvider', () => {
     expect(games[0]?.externalId).toBe('0022600100');
     expect(games[0]?.homeTeamAbbreviation).toBe('BOS');
     expect(games[0]?.status).toBe('live');
-    expect(games[0]?.broadcasters).toEqual([{ name: 'ESPN', scope: 'national' }]);
+    expect(games[0]?.broadcasters).toEqual([
+      { name: 'ESPN', scope: 'national' },
+    ]);
   });
 
   it('throws on malformed scoreboard payload', async () => {
@@ -54,8 +56,8 @@ describe('CdnNbaDataProvider', () => {
       scoreboardUrl: 'https://cdn.example.com/scoreboard.json',
       standingsUrl: null,
       httpOptions: {
-        fetchFn: (async () =>
-          new Response(JSON.stringify({ invalid: true }), { status: 200 })),
+        fetchFn: async () =>
+          new Response(JSON.stringify({ invalid: true }), { status: 200 }),
       },
     });
 
@@ -69,7 +71,7 @@ describe('CdnNbaDataProvider', () => {
       scoreboardUrl: null,
       standingsUrl: 'https://cdn.example.com/standings.json',
       httpOptions: {
-        fetchFn: (async () =>
+        fetchFn: async () =>
           new Response(
             JSON.stringify({
               standings: [
@@ -87,7 +89,7 @@ describe('CdnNbaDataProvider', () => {
               ],
             }),
             { status: 200 },
-          )),
+          ),
       },
     });
 

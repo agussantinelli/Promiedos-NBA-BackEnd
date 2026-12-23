@@ -4,7 +4,8 @@ import { EspnNbaDataProvider } from '../espn-nba-provider';
 describe('EspnNbaDataProvider', () => {
   it('maps ESPN scoreboard events and normalizes team abbreviations', async () => {
     const provider = new EspnNbaDataProvider({
-      scoreboardUrl: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
+      scoreboardUrl:
+        'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
       httpOptions: {
         fetchFn: async () =>
           new Response(
@@ -25,18 +26,31 @@ describe('EspnNbaDataProvider', () => {
                           homeAway: 'home',
                           team: { abbreviation: 'GS' },
                           score: '112',
-                          linescores: [{ value: 28 }, { value: 30 }, { value: 27 }, { value: 27 }],
+                          linescores: [
+                            { value: 28 },
+                            { value: 30 },
+                            { value: 27 },
+                            { value: 27 },
+                          ],
                         },
                         {
                           homeAway: 'away',
                           team: { abbreviation: 'WSH' },
                           score: '105',
-                          linescores: [{ value: 25 }, { value: 26 }, { value: 24 }, { value: 30 }],
+                          linescores: [
+                            { value: 25 },
+                            { value: 26 },
+                            { value: 24 },
+                            { value: 30 },
+                          ],
                         },
                       ],
                       broadcasts: [
                         { market: 'national', names: ['ESPN', 'Prime Video'] },
-                        { market: 'local', names: ['KUNP 16', 'BlazerVision', 'NBA League Pass'] },
+                        {
+                          market: 'local',
+                          names: ['KUNP 16', 'BlazerVision', 'NBA League Pass'],
+                        },
                       ],
                     },
                   ],
@@ -69,7 +83,8 @@ describe('EspnNbaDataProvider', () => {
   it('maps ESPN standings conferences and home/road split records', async () => {
     const provider = new EspnNbaDataProvider({
       scoreboardUrl: null,
-      standingsUrl: 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings',
+      standingsUrl:
+        'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings',
       httpOptions: {
         fetchFn: async () =>
           new Response(
@@ -121,7 +136,8 @@ describe('EspnNbaDataProvider', () => {
   it('maps ESPN team roster with coach, height in meters, and player bio', async () => {
     const provider = new EspnNbaDataProvider({
       scoreboardUrl: null,
-      rosterBaseUrl: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams',
+      rosterBaseUrl:
+        'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams',
       httpOptions: {
         fetchFn: async () =>
           new Response(
@@ -136,7 +152,9 @@ describe('EspnNbaDataProvider', () => {
                   displayHeight: '6\' 2"',
                   dateOfBirth: '2002-03-18T08:00Z',
                   position: { abbreviation: 'G' },
-                  headshot: { href: 'https://a.espncdn.com/headshots/4433188.png' },
+                  headshot: {
+                    href: 'https://a.espncdn.com/headshots/4433188.png',
+                  },
                 },
               ],
             }),
@@ -166,7 +184,8 @@ describe('EspnNbaDataProvider', () => {
   it('maps ESPN team schedule completed games sorted by most recent', async () => {
     const provider = new EspnNbaDataProvider({
       scoreboardUrl: null,
-      rosterBaseUrl: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams',
+      rosterBaseUrl:
+        'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams',
       httpOptions: {
         fetchFn: async () =>
           new Response(
@@ -177,10 +196,21 @@ describe('EspnNbaDataProvider', () => {
                   date: '2026-12-10T00:00Z',
                   competitions: [
                     {
-                      status: { period: 4, type: { state: 'post', completed: true } },
+                      status: {
+                        period: 4,
+                        type: { state: 'post', completed: true },
+                      },
                       competitors: [
-                        { homeAway: 'home', team: { abbreviation: 'BOS' }, score: { value: 112 } },
-                        { homeAway: 'away', team: { abbreviation: 'NY' }, score: { value: 104 } },
+                        {
+                          homeAway: 'home',
+                          team: { abbreviation: 'BOS' },
+                          score: { value: 112 },
+                        },
+                        {
+                          homeAway: 'away',
+                          team: { abbreviation: 'NY' },
+                          score: { value: 104 },
+                        },
                       ],
                     },
                   ],
@@ -190,7 +220,10 @@ describe('EspnNbaDataProvider', () => {
                   date: '2026-12-22T00:00Z',
                   competitions: [
                     {
-                      status: { period: 0, type: { state: 'pre', completed: false } },
+                      status: {
+                        period: 0,
+                        type: { state: 'pre', completed: false },
+                      },
                       competitors: [
                         { homeAway: 'home', team: { abbreviation: 'BOS' } },
                         { homeAway: 'away', team: { abbreviation: 'GS' } },
@@ -220,7 +253,8 @@ describe('EspnNbaDataProvider', () => {
   it('maps ESPN league leaders across categories and computes Stocks', async () => {
     const provider = new EspnNbaDataProvider({
       scoreboardUrl: null,
-      leadersUrl: 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete',
+      leadersUrl:
+        'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete',
       httpOptions: {
         fetchFn: async () =>
           new Response(
