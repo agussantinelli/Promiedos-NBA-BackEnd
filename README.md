@@ -25,7 +25,7 @@
   <img src="https://img.shields.io/badge/kysely--postgres--js-5.1.0-000000?style=for-the-badge" alt="kysely-postgres-js"/>
   <img src="https://img.shields.io/badge/PostgreSQL-postgres--js%203.4.11-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/Bun%20Test-113%20Tests-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
+  <img src="https://img.shields.io/badge/Bun%20Test-117%20Tests-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
   <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
   <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
@@ -99,14 +99,14 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 4</strong></td>
-      <td>Estadísticas avanzadas (<code>Stocks</code>), boxscores completos y transmisiones oficiales</td>
-      <td>⬜ Pendiente</td>
+      <td><strong>Fase 4–8</strong></td>
+      <td>Proveedores en vivo (ESPN/RSS), caché TTL, boxscores (<code>Stocks</code>), noticias, <code>/api/history/*</code>, Palmarés y Hall of Fame</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Seeding histórico masivo NBA/ABA (relocalizaciones, escudos, quintetos campeones, FMVP y series)</td>
-      <td>🟡 Seed ✅</td>
+      <td>Seeding histórico masivo NBA/ABA (<code>011</code>), <code>/api/players/:id/history</code>, <code>/api/teams/:id/history</code>, <code>/api/history/all-defensive</code> y sincronización de fotos (<code>db:sync-photos</code>)</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
@@ -150,7 +150,7 @@
 
 <h2>📡 Funcionalidades Principales y Superficie de API</h2>
 
-<h3>Estado Actual (Fase 2 — Implementado)</h3>
+<h3>Estado Actual (Fases 0–9 — Implementado)</h3>
 <table>
   <thead>
     <tr>
@@ -169,59 +169,38 @@
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/teams</code> · <code>/api/teams/:id</code></td>
+      <td><code>/api/teams</code> · <code>/:id</code> · <code>/:id/roster</code> · <code>/:id/stats</code> · <code>/:id/history</code></td>
       <td>✅ Implementado</td>
-      <td>Listado filtrable (<code>conference</code>, <code>division</code>) y detalle de franquicia.</td>
+      <td>Listado filtrable, ficha de franquicia, plantel vigente, estadísticas e historia completa (relocalizaciones, escudos locales, dorsales retirados, rivalidades y HOF).</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/games/today</code> · <code>/by-date</code> · <code>/:id</code></td>
+      <td><code>/api/games/today</code> · <code>/by-date</code> · <code>/live</code> · <code>/:id</code></td>
       <td>✅ Implementado</td>
-      <td>Partidos del día (<code>America/New_York</code>), por fecha y detalle.</td>
+      <td>Partidos del día (<code>America/Argentina/Buenos_Aires</code>), en vivo, por fecha y detalle con boxscore completo y broadcasters.</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/players</code> · <code>/api/players/:id</code></td>
+      <td><code>/api/players</code> · <code>/:id</code> · <code>/:id/stats</code> · <code>/:id/history</code></td>
       <td>✅ Implementado</td>
-      <td>Listado paginado/buscable y detalle de jugador.</td>
+      <td>Listado paginado/buscable, ficha con foto carnet, promedios (<code>Stocks</code>) y vitrina histórica completa.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/standings</code> · <code>/api/stats/leaders</code> · <code>/api/news</code></td>
+      <td>✅ Implementado</td>
+      <td>Tabla de posiciones por conferencia y división, líderes estadísticos y noticias NBA vía RSS.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/history/*</code></td>
+      <td>✅ Implementado</td>
+      <td><code>/mvps</code>, <code>/champions</code>, <code>/palmares</code>, <code>/hall-of-fame</code>, <code>/all-star</code>, <code>/all-nba</code>, <code>/all-defensive</code> y <code>/fact-of-the-day</code>.</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Superficie de API Planificada (Fases 1–3)</h3>
-<table>
-  <thead>
-    <tr>
-      <th align="left">Dominio</th>
-      <th align="left">Rutas Previstas</th>
-      <th align="left">Fase</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Partidos y Resultados</strong></td>
-      <td><code>GET /api/games/today</code>, <code>GET /api/games/live</code>, <code>GET /api/games/by-date?date=YYYY-MM-DD</code>, <code>GET /api/games/:id</code></td>
-      <td>Fase 1 / 3</td>
-    </tr>
-    <tr>
-      <td><strong>Equipos (Franquicias)</strong></td>
-      <td><code>GET /api/teams</code>, <code>GET /api/teams/:id</code>, <code>GET /api/teams/:id/stats</code></td>
-      <td>Fase 1 / 2</td>
-    </tr>
-    <tr>
-      <td><strong>Jugadores y Estadísticas</strong></td>
-      <td><code>GET /api/players</code>, <code>GET /api/players/:id</code>, <code>GET /api/players/:id/stats</code>, <code>GET /api/stats/leaders?metric=ppg</code></td>
-      <td>Fase 1 / 2</td>
-    </tr>
-    <tr>
-      <td><strong>Historia y Logros</strong></td>
-      <td><code>GET /api/history/mvps</code>, <code>GET /api/history/champions</code>, <code>GET /api/history/hall-of-fame</code>, <code>GET /api/history/all-star</code></td>
-      <td>Fase 2</td>
-    </tr>
-  </tbody>
-</table>
-
-<p>👉 Contratos completos y códigos HTTP en <a href="./docs/code/04_API_ENDPOINTS.md"><strong><code>docs/code/04_API_ENDPOINTS.md</code></strong></a>.</p>
+<p>👉 Contratos completos y códigos HTTP en <a href="./docs/code/04_API_ENDPOINTS_CATALOG.md"><strong><code>docs/code/04_API_ENDPOINTS_CATALOG.md</code></strong></a>.</p>
 
 <hr/>
 
@@ -357,7 +336,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fases 0–7 completadas + Seed Histórico 8–10):</strong> <code>bun test</code> ejecuta <code>113</code> tests en <code>27</code> archivos con cobertura 1:1 en proveedores, repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
+  <p><strong>Estado real actual (Fases 0–9 completadas + Seed Histórico Fase 10):</strong> <code>bun test</code> ejecuta <code>117</code> tests en <code>27</code> archivos con cobertura 1:1 en proveedores, repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
 </blockquote>
 
 <table>
@@ -372,7 +351,7 @@
   <tbody>
     <tr>
       <td><strong>Unit &amp; Integration Tests</strong></td>
-      <td><code>27</code> archivos / <code>113</code> tests</td>
+      <td><code>27</code> archivos / <code>117</code> tests</td>
       <td><code>bun test</code> (<code>src/*/tests/</code> + <code>tests/integration/</code>)</td>
       <td><strong>Obligatorio 1:1</strong> en <code>providers/</code>, <code>repositories/</code>, <code>services/</code> y <code>utils/</code> + flujos HTTP con TypeBox y Kysely.</td>
     </tr>
@@ -393,12 +372,13 @@ bun run build
 # Formateo con Prettier y linting con ESLint
 bun run format
 bun run lint
-# Suite unitaria e integración (113 tests en 27 archivos)
+# Suite unitaria e integración (117 tests en 27 archivos)
 bun test
-# Migraciones y seeding idempotente
+# Migraciones, seeding idempotente y fotos de jugadores
 bun run db:migrate
 bun run db:seed
 bun run db:seed-history
+bun run db:sync-photos
 </code></pre>
 
 <p>👉 Ver guía completa en <a href="./docs/guides/02_TESTING.md"><strong><code>docs/guides/02_TESTING.md</code></strong></a>.</p>
