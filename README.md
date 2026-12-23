@@ -25,7 +25,7 @@
   <img src="https://img.shields.io/badge/kysely--postgres--js-5.1.0-000000?style=for-the-badge" alt="kysely-postgres-js"/>
   <img src="https://img.shields.io/badge/PostgreSQL-postgres--js%203.4.11-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/Bun%20Test-117%20Tests-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
+  <img src="https://img.shields.io/badge/Bun%20Test-Testing-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
   <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
   <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
