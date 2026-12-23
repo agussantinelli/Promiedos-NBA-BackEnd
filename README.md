@@ -102,18 +102,23 @@
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 10</strong></td>
+      <td><strong>Fase 9</strong></td>
       <td>Seeding histórico masivo NBA/ABA (relocalizaciones, escudos, quintetos campeones, FMVP y series)</td>
-      <td>⬜ Pendiente</td>
+      <td>🟡 Seed ✅</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 10</strong></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td>🟡 Seed ✅</td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Equipos Históricos icónicos y Mejor Jugador + Top 3 leyendas por franquicia (<code>/api/history/iconic-squads</code>, <code>/legends</code>)</td>
+      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong> y mapa de estadios</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
+      <td>Equipos Históricos icónicos y Mejor Jugador + Top 3 leyendas por franquicia (<code>/api/history/iconic-squads</code>, <code>/legends</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
@@ -496,27 +501,27 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 9</strong></td>
-      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios" target="_blank">Ver Fase 9</a></td>
+      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>🟡 Seed ✅</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-9--seeding-histórico-masivo-y-recapitulación-integral-nbaaba" target="_blank">Ver Fase 9</a></td>
     </tr>
     <tr>
       <td><strong>Fase 10</strong></td>
-      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
-      <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--equipos-históricos-icónicos-y-top-3-leyendas-por-club" target="_blank">Ver Fase 10</a></td>
+      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
+      <td>🟡 Seed ✅</td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-10--crónicas-mejores-historias-y-datos-curiosos-nbaaba" target="_blank">Ver Fase 10</a></td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Crónicas, mejores historias y datos curiosos NBA/ABA (<code>/history/stories</code>)</td>
+      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong>, mapa de estadios y auditoría WCAG 2.1</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--crónicas-mejores-historias-y-datos-curiosos-nbaaba" target="_blank">Ver Fase 11</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-11--trayectoria-de-jugadores-mvp-tracker-y-mapa-de-estadios" target="_blank">Ver Fase 11</a></td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Seeding histórico masivo (relocalizaciones, escudos, quintetos, FMVP, series, dorsales retirados)</td>
+      <td>Equipos históricos icónicos y Top 3 leyendas por club</td>
       <td>⬜ Pendiente</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--seeding-histórico-masivo-y-recapitulación-integral-nbaaba" target="_blank">Ver Fase 12</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--equipos-históricos-icónicos-y-top-3-leyendas-por-club" target="_blank">Ver Fase 12</a></td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>

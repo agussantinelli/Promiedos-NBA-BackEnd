@@ -22,8 +22,9 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 6** | Boxscores completos (`008`), `stats-math` (`Stocks`), `/api/stats/leaders`, `/api/players/:id/stats` y `/api/teams/:id/stats` | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia en FrontEnd | ✅ Completada |
 | **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | 🟡 8.1 BE ✅ / 8.2 FE ⬜ |
-| **Fase 9** | Trayectoria, MVP Tracker y Mapa de Estadios | ⬜ Pendiente |
-| **Fase 10–12** | Equipos Históricos Icónicos, Crónicas NBA/ABA y Seeding Histórico Masivo | ⬜ Pendiente |
+| **Fase 9** | Seeding Histórico Masivo NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 11–12** | Trayectoria/MVP Tracker/Mapa y Equipos Históricos Icónicos | ⬜ Pendiente |
 | **Fase 13–17** | Mundial FIBA y JJOO, E2E Playwright, Hardening, Producción y Multi-Liga | ⬜ Pendiente |
 
 ---
