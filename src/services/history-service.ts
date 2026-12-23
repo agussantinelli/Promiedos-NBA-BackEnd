@@ -16,20 +16,21 @@ import type {
   TeamHistoryDto,
 } from '../types/history';
 import { NotFoundError } from '../utils/errors';
+import { getNbaTodayDateString } from '../utils/nba-date';
 
 function computeDayOfYear(date: Date): {
   month: number;
   day: number;
   dayOfYear: number;
 } {
-  const month = date.getUTCMonth() + 1;
-  const day = date.getUTCDate();
-  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
-  const current = Date.UTC(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
-  );
+  const nbaDate = getNbaTodayDateString(date);
+  const [year, month, day] = nbaDate.split('-').map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const startOfYear = Date.UTC(year, 0, 0);
+  const current = Date.UTC(year, month - 1, day);
   const dayOfYear = Math.floor((current - startOfYear) / 86_400_000);
   return { month, day, dayOfYear };
 }

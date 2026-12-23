@@ -193,12 +193,15 @@ describe('history-service', () => {
     });
   });
 
-  it('computes month, day and dayOfYear for getFactOfTheDay', async () => {
+  it('computes month, day and dayOfYear in Argentina timezone at midnight boundary', async () => {
     const repo = createMockHistoryRepo();
-    const fact = await getFactOfTheDay(new Date('2026-12-22T12:00:00Z'), repo);
-    expect(fact?.month).toBe(12);
-    expect(fact?.day).toBe(22);
+    const beforeMidnightArt = new Date('2026-12-23T02:59:00Z');
+    await getFactOfTheDay(beforeMidnightArt, repo);
     expect(repo.findDailyFact).toHaveBeenCalledWith(12, 22, 356);
+
+    const afterMidnightArt = new Date('2026-12-23T03:00:00Z');
+    await getFactOfTheDay(afterMidnightArt, repo);
+    expect(repo.findDailyFact).toHaveBeenCalledWith(12, 23, 357);
   });
 
   it('returns consolidated team history with profile, championships, finals and HOF', async () => {
