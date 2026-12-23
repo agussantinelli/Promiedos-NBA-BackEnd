@@ -466,6 +466,8 @@ async function seedHistory(): Promise<void> {
         .execute();
     }
 
+    await trx.deleteFrom('franchiseLogos').execute();
+
     for (const logo of FRANCHISE_HISTORICAL_LOGOS) {
       const teamId = teamIdByAbbr.get(logo.teamAbbr.toUpperCase());
       if (teamId === undefined) {

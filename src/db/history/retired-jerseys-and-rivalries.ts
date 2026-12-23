@@ -376,6 +376,15 @@ export const RETIRED_JERSEYS: RetiredJerseySeed[] = [
     role: 'PLAYER',
     notes: null,
   },
+  {
+    teamAbbr: 'GSW',
+    jerseyNumber: '9',
+    honoreeName: 'Andre Iguodala',
+    playerKey: 'andre-iguodala',
+    retiredYear: 2025,
+    role: 'PLAYER',
+    notes: 'Finals MVP 2015 y 4x campeón NBA',
+  },
 
   {
     teamAbbr: 'DET',
