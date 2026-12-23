@@ -302,7 +302,7 @@ export const NBA_FRANCHISES: FranchiseSeed[] = [
     logoUrl: nbaLogoUrl(1610612752),
     primaryColor: '#006BB6',
     secondaryColor: '#F58426',
-    championships: 2,
+    championships: 3,
   },
   {
     abbreviation: 'OKC',
@@ -316,7 +316,7 @@ export const NBA_FRANCHISES: FranchiseSeed[] = [
     logoUrl: nbaLogoUrl(1610612760),
     primaryColor: '#007AC1',
     secondaryColor: '#EF3B24',
-    championships: 1,
+    championships: 2,
   },
   {
     abbreviation: 'ORL',
