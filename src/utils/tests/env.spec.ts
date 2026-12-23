@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { loadEnv } from '../env';
 
-const VALID_DB_URL = 'postgresql://postgres:password@localhost:5432/promiedos_nba';
+const VALID_DB_URL =
+  'postgresql://postgres:password@localhost:5432/promiedos_nba';
 
 describe('loadEnv', () => {
   it('loads defaults for development when optional variables are omitted', () => {
@@ -25,7 +26,9 @@ describe('loadEnv', () => {
   });
 
   it('throws when DATABASE_URL is missing or whitespace-only', () => {
-    expect(() => loadEnv({})).toThrow('Missing required environment variable: DATABASE_URL');
+    expect(() => loadEnv({})).toThrow(
+      'Missing required environment variable: DATABASE_URL',
+    );
     expect(() => loadEnv({ DATABASE_URL: '   ' })).toThrow(
       'Missing required environment variable: DATABASE_URL',
     );
@@ -86,10 +89,12 @@ describe('loadEnv', () => {
   });
 
   it('preserves test NODE_ENV and falls back to development for unknown values', () => {
-    expect(loadEnv({ DATABASE_URL: VALID_DB_URL, NODE_ENV: 'test' }).nodeEnv).toBe('test');
-    expect(loadEnv({ DATABASE_URL: VALID_DB_URL, NODE_ENV: 'staging' }).nodeEnv).toBe(
-      'development',
-    );
+    expect(
+      loadEnv({ DATABASE_URL: VALID_DB_URL, NODE_ENV: 'test' }).nodeEnv,
+    ).toBe('test');
+    expect(
+      loadEnv({ DATABASE_URL: VALID_DB_URL, NODE_ENV: 'staging' }).nodeEnv,
+    ).toBe('development');
   });
 
   it('falls back to default host when HOST is whitespace-only', () => {

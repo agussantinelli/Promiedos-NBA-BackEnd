@@ -20,10 +20,15 @@ describe('logger', () => {
     );
 
     expect(lines).toHaveLength(1);
-    const parsed = JSON.parse(lines[0]?.line ?? '{}') as Record<string, unknown>;
+    const parsed = JSON.parse(lines[0]?.line ?? '{}') as Record<
+      string,
+      unknown
+    >;
     expect(parsed.level).toBe('error');
     expect(parsed.authorization).toBe('[REDACTED]');
-    expect((parsed.err as { message: string }).message).toBe('Database timeout');
+    expect((parsed.err as { message: string }).message).toBe(
+      'Database timeout',
+    );
   });
 
   it('formats concise readable errors with exact location in development', () => {
@@ -44,7 +49,9 @@ describe('logger', () => {
     );
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('ERROR Unhandled server error (GET /api/games/1 · 500 · req=e274ec8a)');
+    expect(lines[0]).toContain(
+      'ERROR Unhandled server error (GET /api/games/1 · 500 · req=e274ec8a)',
+    );
     expect(lines[0]).toContain('-> TypeError: Invalid field');
     expect(lines[0]).toContain('-> Ubicación:');
   });
