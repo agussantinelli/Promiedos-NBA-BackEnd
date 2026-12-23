@@ -396,9 +396,10 @@ bun test
     <a href="./docs/code/01_ARCHITECTURE.md"><code>01_ARCHITECTURE.md</code></a> ·
     <a href="./docs/code/02_DOMAIN_AND_PERSISTENCE.md"><code>02_DOMAIN_AND_PERSISTENCE.md</code></a> ·
     <a href="./docs/code/03_SECURITY.md"><code>03_SECURITY.md</code></a> ·
-    <a href="./docs/code/04_API_ENDPOINTS.md"><code>04_API_ENDPOINTS.md</code></a> ·
+    <a href="./docs/code/04_API_ENDPOINTS_CATALOG.md"><code>04_API_ENDPOINTS_CATALOG.md</code></a> ·
     <a href="./docs/code/05_DESIGN_DECISIONS.md"><code>05_DESIGN_DECISIONS.md</code></a> ·
-    <a href="./docs/code/06_DATABASE_AND_PERSISTENCE_GUIDE.md"><code>06_DATABASE_AND_PERSISTENCE_GUIDE.md</code></a>
+    <a href="./docs/code/06_DATABASE_AND_PERSISTENCE_GUIDE.md"><code>06_DATABASE_AND_PERSISTENCE_GUIDE.md</code></a> ·
+    <a href="./docs/code/07_HISTORICAL_DATA_ORGANIZATION.md"><code>07_HISTORICAL_DATA_ORGANIZATION.md</code></a>
   </li>
   <li>
     <strong>Tecnologías e Integraciones (<a href="./docs/tech/"><code>docs/tech/</code></a>):</strong>
@@ -489,8 +490,8 @@ bun test
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club</td>
-      <td>⬜ Pendiente</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code> + API BE ✅)</td>
+      <td>🟡 8.1 BE ✅ / 8.2 FE ⬜</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame" target="_blank">Ver Fase 8</a></td>
     </tr>
     <tr>
@@ -630,6 +631,8 @@ NODE_ENV=development
 
 <h3>4️⃣ Preparar Base de Datos y Levantar Servidor</h3>
 <pre><code>bun run db:migrate
+bun run db:seed
+bun run db:seed-history
 bun run dev
 # Servidor disponible en http://localhost:3000
 # Health check: GET http://localhost:3000/health
