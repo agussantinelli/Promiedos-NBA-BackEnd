@@ -87,13 +87,11 @@ function normalizeConference(value: string): Conference {
   return value.toLowerCase().startsWith('east') ? 'East' : 'West';
 }
 
-function mapBroadcasters(
-  broadcasters?: {
-    nationalTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
-    homeTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
-    awayTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
-  },
-): ExternalBroadcaster[] {
+function mapBroadcasters(broadcasters?: {
+  nationalTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
+  homeTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
+  awayTvBroadcasters?: Array<{ broadcasterDisplay: string }>;
+}): ExternalBroadcaster[] {
   if (!broadcasters) {
     return [];
   }
@@ -119,20 +117,25 @@ export class CdnNbaDataProvider implements NbaDataProvider {
     this.config = config;
   }
 
-  async fetchScoreboardByDate(_dateStr: string): Promise<ExternalGameSnapshot[]> {
+  async fetchScoreboardByDate(
+    _dateStr: string,
+  ): Promise<ExternalGameSnapshot[]> {
     if (!this.config.scoreboardUrl) {
       return [];
     }
 
-    const payload = await fetchExternalJson<unknown>(this.config.scoreboardUrl, {
-      ...this.config.httpOptions,
-      headers: {
-        'User-Agent': 'Mozilla/5.0',
-        Referer: 'https://www.nba.com/',
-        Origin: 'https://www.nba.com',
-        ...this.config.httpOptions?.headers,
+    const payload = await fetchExternalJson<unknown>(
+      this.config.scoreboardUrl,
+      {
+        ...this.config.httpOptions,
+        headers: {
+          'User-Agent': 'Mozilla/5.0',
+          Referer: 'https://www.nba.com/',
+          Origin: 'https://www.nba.com',
+          ...this.config.httpOptions?.headers,
+        },
       },
-    });
+    );
 
     if (!Value.Check(CdnScoreboardSchema, payload)) {
       throw new Error('Malformed scoreboard payload from external provider');

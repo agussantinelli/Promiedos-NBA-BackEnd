@@ -173,10 +173,21 @@ export interface NbaDataProvider {
   fetchStandings(): Promise<ExternalTeamStanding[]>;
   fetchNews(limit?: number): Promise<ExternalNewsItem[]>;
   fetchTeamRoster?(teamAbbreviation: string): Promise<ExternalTeamRoster>;
-  fetchTeamRecentGames?(teamAbbreviation: string, limit?: number): Promise<ExternalGameSnapshot[]>;
-  fetchTeamSeasonStats?(teamAbbreviation: string): Promise<ExternalTeamSeasonStats | null>;
-  fetchGameBoxscore?(externalGameId: string): Promise<ExternalGameBoxscore | null>;
-  fetchGameTeamRecords?(externalGameId: string): Promise<ExternalGameTeamRecords | null>;
+  fetchTeamRecentGames?(
+    teamAbbreviation: string,
+    limit?: number,
+  ): Promise<ExternalGameSnapshot[]>;
+  fetchTeamSeasonStats?(
+    teamAbbreviation: string,
+  ): Promise<ExternalTeamSeasonStats | null>;
+  fetchGameBoxscore?(
+    externalGameId: string,
+  ): Promise<ExternalGameBoxscore | null>;
+  fetchGameTeamRecords?(
+    externalGameId: string,
+  ): Promise<ExternalGameTeamRecords | null>;
   fetchLeagueLeaders?(): Promise<ExternalLeagueLeader[]>;
-  fetchPlayerSeasonStats?(externalPlayerId: string): Promise<ExternalPlayerSeasonStats | null>;
+  fetchPlayerSeasonStats?(
+    externalPlayerId: string,
+  ): Promise<ExternalPlayerSeasonStats | null>;
 }

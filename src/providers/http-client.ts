@@ -88,14 +88,24 @@ async function fetchWithRetry(
         return response;
       }
 
-      if (!RETRYABLE_STATUS_CODES.has(response.status) || attempt === maxRetries) {
+      if (
+        !RETRYABLE_STATUS_CODES.has(response.status) ||
+        attempt === maxRetries
+      ) {
         throw new ExternalHttpError(url, response.status);
       }
 
-      const retryAfterMs = parseRetryAfterMs(response.headers.get('Retry-After'));
-      await sleepFn(computeDelayMs(attempt, baseDelayMs, retryAfterMs, randomFn));
+      const retryAfterMs = parseRetryAfterMs(
+        response.headers.get('Retry-After'),
+      );
+      await sleepFn(
+        computeDelayMs(attempt, baseDelayMs, retryAfterMs, randomFn),
+      );
     } catch (error) {
-      if (error instanceof ExternalHttpError && !RETRYABLE_STATUS_CODES.has(error.status)) {
+      if (
+        error instanceof ExternalHttpError &&
+        !RETRYABLE_STATUS_CODES.has(error.status)
+      ) {
         throw error;
       }
       lastError = error;

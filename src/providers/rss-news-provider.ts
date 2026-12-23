@@ -51,7 +51,9 @@ function decodeXmlEntities(input: string): string {
 }
 
 function extractTag(block: string, tag: string): string {
-  const match = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i').exec(block);
+  const match = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i').exec(
+    block,
+  );
   return match ? decodeXmlEntities(match[1]) : '';
 }
 
@@ -66,7 +68,11 @@ function detectTeams(text: string): string[] {
   return [...found];
 }
 
-export function parseRssFeed(xml: string, sourceLabel: string, limit = 20): ExternalNewsItem[] {
+export function parseRssFeed(
+  xml: string,
+  sourceLabel: string,
+  limit = 20,
+): ExternalNewsItem[] {
   const items: ExternalNewsItem[] = [];
   const itemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
   let match: RegExpExecArray | null;
@@ -84,9 +90,10 @@ export function parseRssFeed(xml: string, sourceLabel: string, limit = 20): Exte
     const summary = rawSummary.toLowerCase() === 'null' ? '' : rawSummary;
     const guid = extractTag(block, 'guid') || url;
     const pubDateRaw = extractTag(block, 'pubDate');
-    const publishedAt = pubDateRaw && Number.isFinite(Date.parse(pubDateRaw))
-      ? new Date(pubDateRaw)
-      : new Date();
+    const publishedAt =
+      pubDateRaw && Number.isFinite(Date.parse(pubDateRaw))
+        ? new Date(pubDateRaw)
+        : new Date();
 
     items.push({
       externalId: guid,
@@ -107,7 +114,11 @@ export class RssNewsProvider {
   private readonly sourceLabel: string;
   private readonly httpOptions?: HttpClientOptions;
 
-  constructor(feedUrl: string | null, sourceLabel = 'ESPN NBA', httpOptions?: HttpClientOptions) {
+  constructor(
+    feedUrl: string | null,
+    sourceLabel = 'ESPN NBA',
+    httpOptions?: HttpClientOptions,
+  ) {
     this.feedUrl = feedUrl;
     this.sourceLabel = sourceLabel;
     this.httpOptions = httpOptions;

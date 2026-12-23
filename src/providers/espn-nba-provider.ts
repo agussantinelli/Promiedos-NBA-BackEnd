@@ -1,7 +1,12 @@
 import { t } from 'elysia';
 import { Value } from '@sinclair/typebox/value';
 import type { Conference, GameStatus } from '../db/schema';
-import { computeStocks, parseMadeAttempted, parseMinutesString, roundStat } from '../utils/stats-math';
+import {
+  computeStocks,
+  parseMadeAttempted,
+  parseMinutesString,
+  roundStat,
+} from '../utils/stats-math';
 import { fetchExternalJson, type HttpClientOptions } from './http-client';
 import type {
   ExternalBoxscorePlayerStat,
@@ -394,7 +399,12 @@ function mapArgentinaBroadcaster(rawName: string): ExternalBroadcaster | null {
   if (lower.includes('prime video') || lower.includes('amazon')) {
     return { name: 'Prime Video', scope: 'streaming' };
   }
-  if (lower === 'tnt' || lower.includes('tnt ') || lower.includes('trutv') || lower === 'max') {
+  if (
+    lower === 'tnt' ||
+    lower.includes('tnt ') ||
+    lower.includes('trutv') ||
+    lower === 'max'
+  ) {
     return { name: 'TNT / Max', scope: 'national' };
   }
   return null;
@@ -424,7 +434,10 @@ function mapBroadcasters(
   return result;
 }
 
-function parseSplitRecord(displayValue?: string): { wins: number; losses: number } {
+function parseSplitRecord(displayValue?: string): {
+  wins: number;
+  losses: number;
+} {
   if (!displayValue) {
     return { wins: 0, losses: 0 };
   }
@@ -449,7 +462,10 @@ function formatFeetInchesToMeters(raw?: string): string | null {
   return `${meters.toFixed(2)} m`;
 }
 
-function splitFullName(fullName?: string): { firstName: string; lastName: string } {
+function splitFullName(fullName?: string): {
+  firstName: string;
+  lastName: string;
+} {
   const parts = (fullName ?? '').trim().split(/\s+/);
   const firstName = parts[0] ?? '';
   const lastName = parts.slice(1).join(' ');
@@ -464,7 +480,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     this.config = config;
   }
 
-  async fetchScoreboardByDate(dateStr: string): Promise<ExternalGameSnapshot[]> {
+  async fetchScoreboardByDate(
+    dateStr: string,
+  ): Promise<ExternalGameSnapshot[]> {
     if (!this.config.scoreboardUrl) {
       return [];
     }
@@ -541,7 +559,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
 
     const result: ExternalTeamStanding[] = [];
     for (const conf of payload.children) {
-      const conference: Conference = conf.name.toLowerCase().includes('east') ? 'East' : 'West';
+      const conference: Conference = conf.name.toLowerCase().includes('east')
+        ? 'East'
+        : 'West';
 
       for (const entry of conf.standings.entries) {
         const statByName = new Map(entry.stats.map((s) => [s.name, s]));
@@ -564,9 +584,11 @@ export class EspnNbaDataProvider implements NbaDataProvider {
           awayLosses: away.losses,
           lastTen,
           streak,
-          oppg: typeof avgPointsAgainst === 'number' && Number.isFinite(avgPointsAgainst)
-            ? roundStat(avgPointsAgainst)
-            : undefined,
+          oppg:
+            typeof avgPointsAgainst === 'number' &&
+            Number.isFinite(avgPointsAgainst)
+              ? roundStat(avgPointsAgainst)
+              : undefined,
           isNbaCupWinner: false,
         });
       }
@@ -622,7 +644,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
         lastName,
         position: athlete.position?.abbreviation ?? null,
         jerseyNumber: Number.isInteger(jerseyParsed) ? jerseyParsed : null,
-        birthDate: athlete.dateOfBirth ? athlete.dateOfBirth.slice(0, 10) : null,
+        birthDate: athlete.dateOfBirth
+          ? athlete.dateOfBirth.slice(0, 10)
+          : null,
         height: formatFeetInchesToMeters(athlete.displayHeight),
         photoUrl: athlete.headshot?.href ?? null,
       };
@@ -662,17 +686,26 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       if (!comp) {
         continue;
       }
-      const isFinal = comp.status.type.completed === true || mapEspnState(comp.status.type.state) === 'final';
+      const isFinal =
+        comp.status.type.completed === true ||
+        mapEspnState(comp.status.type.state) === 'final';
       if (!isFinal) {
         continue;
       }
       const home = comp.competitors.find((c) => c.homeAway === 'home');
       const away = comp.competitors.find((c) => c.homeAway === 'away');
-      if (!home || !away || home.score === undefined || away.score === undefined) {
+      if (
+        !home ||
+        !away ||
+        home.score === undefined ||
+        away.score === undefined
+      ) {
         continue;
       }
-      const homeScore = typeof home.score === 'string' ? Number(home.score) : home.score.value;
-      const awayScore = typeof away.score === 'string' ? Number(away.score) : away.score.value;
+      const homeScore =
+        typeof home.score === 'string' ? Number(home.score) : home.score.value;
+      const awayScore =
+        typeof away.score === 'string' ? Number(away.score) : away.score.value;
       if (!Number.isFinite(homeScore) || !Number.isFinite(awayScore)) {
         continue;
       }
@@ -697,7 +730,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       .slice(0, limit);
   }
 
-  async fetchGameBoxscore(externalGameId: string): Promise<ExternalGameBoxscore | null> {
+  async fetchGameBoxscore(
+    externalGameId: string,
+  ): Promise<ExternalGameBoxscore | null> {
     if (!this.config.gameSummaryUrl) {
       return null;
     }
@@ -741,11 +776,21 @@ export class EspnNbaDataProvider implements NbaDataProvider {
           return Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
         };
 
-        const fg = parseMadeAttempted(readStat('fieldGoalsMade-fieldGoalsAttempted'));
-        const fg3 = parseMadeAttempted(readStat('threePointFieldGoalsMade-threePointFieldGoalsAttempted'));
-        const ft = parseMadeAttempted(readStat('freeThrowsMade-freeThrowsAttempted'));
-        const { firstName, lastName } = splitFullName(item.athlete.displayName ?? item.athlete.shortName);
-        const jerseyParsed = item.athlete.jersey ? Number(item.athlete.jersey) : NaN;
+        const fg = parseMadeAttempted(
+          readStat('fieldGoalsMade-fieldGoalsAttempted'),
+        );
+        const fg3 = parseMadeAttempted(
+          readStat('threePointFieldGoalsMade-threePointFieldGoalsAttempted'),
+        );
+        const ft = parseMadeAttempted(
+          readStat('freeThrowsMade-freeThrowsAttempted'),
+        );
+        const { firstName, lastName } = splitFullName(
+          item.athlete.displayName ?? item.athlete.shortName,
+        );
+        const jerseyParsed = item.athlete.jersey
+          ? Number(item.athlete.jersey)
+          : NaN;
 
         players.push({
           externalId: item.athlete.id,
@@ -800,11 +845,16 @@ export class EspnNbaDataProvider implements NbaDataProvider {
 
     const categoryIndexes = new Map<string, Map<string, number>>();
     for (const cat of payload.categories) {
-      categoryIndexes.set(cat.name, new Map(cat.names.map((name, idx) => [name, idx])));
+      categoryIndexes.set(
+        cat.name,
+        new Map(cat.names.map((name, idx) => [name, idx])),
+      );
     }
 
     return payload.athletes.map((entry) => {
-      const catValues = new Map(entry.categories.map((c) => [c.name, c.values]));
+      const catValues = new Map(
+        entry.categories.map((c) => [c.name, c.values]),
+      );
       const readVal = (catName: string, statName: string): number => {
         const idx = categoryIndexes.get(catName)?.get(statName);
         if (idx === undefined) {
@@ -863,12 +913,15 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     const labels = payload.statistics?.labels ?? [];
     const splits = payload.statistics?.splits ?? [];
     const regular =
-      splits.find((s) => s.displayName?.toLowerCase().includes('regular')) ?? splits[0];
+      splits.find((s) => s.displayName?.toLowerCase().includes('regular')) ??
+      splits[0];
     if (!regular || labels.length === 0) {
       return null;
     }
 
-    const idxMap = new Map(labels.map((label, idx) => [label.toUpperCase(), idx]));
+    const idxMap = new Map(
+      labels.map((label, idx) => [label.toUpperCase(), idx]),
+    );
     const readNum = (label: string): number => {
       const idx = idxMap.get(label.toUpperCase());
       if (idx === undefined) {
@@ -940,7 +993,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     };
   }
 
-  async fetchTeamSeasonStats(teamAbbreviation: string): Promise<ExternalTeamSeasonStats | null> {
+  async fetchTeamSeasonStats(
+    teamAbbreviation: string,
+  ): Promise<ExternalTeamSeasonStats | null> {
     if (!this.config.rosterBaseUrl) {
       return null;
     }
@@ -1006,7 +1061,9 @@ export class EspnNbaDataProvider implements NbaDataProvider {
     };
   }
 
-  async fetchGameTeamRecords(externalGameId: string): Promise<ExternalGameTeamRecords | null> {
+  async fetchGameTeamRecords(
+    externalGameId: string,
+  ): Promise<ExternalGameTeamRecords | null> {
     if (!this.config.gameSummaryUrl) {
       return null;
     }
