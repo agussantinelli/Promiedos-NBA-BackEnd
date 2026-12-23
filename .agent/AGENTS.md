@@ -21,7 +21,8 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 5** | Datos reales en vivo desde ESPN/RSS, caché LRU+TTL, roster con `player_team_tenures` y broadcasters | ✅ Completada |
 | **Fase 6** | Boxscores completos (`008`), `stats-math` (`Stocks`), `/api/stats/leaders`, `/api/players/:id/stats` y `/api/teams/:id/stats` | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia en FrontEnd | ✅ Completada |
-| **Fase 8–9** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día), Trayectoria, MVP Tracker y Mapa de Estadios | ⬜ Pendiente |
+| **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | 🟡 8.1 BE ✅ / 8.2 FE ⬜ |
+| **Fase 9** | Trayectoria, MVP Tracker y Mapa de Estadios | ⬜ Pendiente |
 | **Fase 10–12** | Equipos Históricos Icónicos, Crónicas NBA/ABA y Seeding Histórico Masivo | ⬜ Pendiente |
 | **Fase 13–17** | Mundial FIBA y JJOO, E2E Playwright, Hardening, Producción y Multi-Liga | ⬜ Pendiente |
 
@@ -81,6 +82,8 @@ Promiedos-NBA-BackEnd/
 - `bun run format` — Formatea `src/**/*.ts` con Prettier.
 - `bun run lint` — Ejecuta ESLint sobre `src/**/*.ts`.
 - `bun run db:migrate` — Ejecuta migraciones pendientes en PostgreSQL con Kysely `Migrator`.
+- `bun run db:seed` — Carga liga NBA, temporada activa y 30 franquicias de forma idempotente.
+- `bun run db:seed-history` — Carga archivo histórico completo (`src/db/history/`): jugadores/leyendas, premios, campeonatos NBA/ABA, HOF, récords, efemérides y perfiles de club.
 
 ### Variables de Entorno (`.env` — cargado automáticamente por Bun)
 | Variable | Obligatoria | Valor por Defecto / Ejemplo | Notas |
