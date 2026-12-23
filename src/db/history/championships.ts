@@ -1269,7 +1269,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-0',
     coachName: 'Chuck Daly',
     finalsMvpKey: 'joe-dumars',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'isiah-thomas',
+        position: 'PG',
+      },
+      {
+        playerKey: 'joe-dumars',
+        position: 'SG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'mark-aguirre',
+        position: 'SF',
+      },
+      {
+        playerKey: 'rick-mahorn',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-laimbeer',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1281,7 +1303,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Pat Riley',
     finalsMvpKey: 'james-worthy',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'magic-johnson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'byron-scott',
+        position: 'SG',
+      },
+      {
+        playerKey: 'james-worthy',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'ac-green',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1293,7 +1337,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Pat Riley',
     finalsMvpKey: 'magic-johnson',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'magic-johnson',
+        position: 'PG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'byron-scott',
+        position: 'SG',
+      },
+      {
+        playerKey: 'james-worthy',
+        position: 'SF',
+      },
+      {
+        playerKey: 'ac-green',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1305,7 +1371,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'K.C. Jones',
     finalsMvpKey: 'larry-bird',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'dennis-johnson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'danny-ainge',
+        position: 'SG',
+      },
+      {
+        playerKey: 'larry-bird',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'kevin-mchale',
+        position: 'PF',
+      },
+      {
+        playerKey: 'robert-parish',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1317,7 +1405,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Pat Riley',
     finalsMvpKey: 'kareem-abdul-jabbar',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'magic-johnson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'byron-scott',
+        position: 'SG',
+      },
+      {
+        playerKey: 'james-worthy',
+        position: 'SF',
+      },
+      {
+        playerKey: 'kurt-rambis',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1329,7 +1439,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'K.C. Jones',
     finalsMvpKey: 'larry-bird',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'dennis-johnson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'gerald-henderson',
+        position: 'SG',
+      },
+      {
+        playerKey: 'larry-bird',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'cedric-maxwell',
+        position: 'PF',
+      },
+      {
+        playerKey: 'robert-parish',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1341,7 +1473,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-0',
     coachName: 'Billy Cunningham',
     finalsMvpKey: 'moses-malone',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'maurice-cheeks',
+        position: 'PG',
+      },
+      {
+        playerKey: 'andrew-toney',
+        position: 'SG',
+      },
+      {
+        playerKey: 'julius-erving',
+        position: 'SF',
+      },
+      {
+        playerKey: 'marc-iavaroni',
+        position: 'PF',
+      },
+      {
+        playerKey: 'moses-malone',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1353,7 +1507,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Pat Riley',
     finalsMvpKey: 'magic-johnson',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'norm-nixon',
+        position: 'PG',
+      },
+      {
+        playerKey: 'magic-johnson',
+        position: 'SG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'jamaal-wilkes',
+        position: 'SF',
+      },
+      {
+        playerKey: 'kurt-rambis',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1365,7 +1541,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Bill Fitch',
     finalsMvpKey: 'cedric-maxwell',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'nate-archibald',
+        position: 'PG',
+      },
+      {
+        playerKey: 'chris-ford',
+        position: 'SG',
+      },
+      {
+        playerKey: 'larry-bird',
+        position: 'SF',
+      },
+      {
+        playerKey: 'cedric-maxwell',
+        position: 'PF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'robert-parish',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1377,7 +1575,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Paul Westhead',
     finalsMvpKey: 'magic-johnson',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'norm-nixon',
+        position: 'PG',
+      },
+      {
+        playerKey: 'magic-johnson',
+        position: 'SG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'jamaal-wilkes',
+        position: 'SF',
+      },
+      {
+        playerKey: 'jim-chones',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1389,7 +1609,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Lenny Wilkens',
     finalsMvpKey: 'dennis-johnson',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'gus-williams',
+        position: 'PG',
+      },
+      {
+        playerKey: 'dennis-johnson',
+        position: 'SG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'john-johnson',
+        position: 'SF',
+      },
+      {
+        playerKey: 'lonnie-shelton',
+        position: 'PF',
+      },
+      {
+        playerKey: 'jack-sikma',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1401,7 +1643,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Dick Motta',
     finalsMvpKey: 'wes-unseld',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'tom-henderson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'kevin-grevey',
+        position: 'SG',
+      },
+      {
+        playerKey: 'bob-dandridge',
+        position: 'SF',
+      },
+      {
+        playerKey: 'elvin-hayes',
+        position: 'PF',
+      },
+      {
+        playerKey: 'wes-unseld',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1413,7 +1677,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Jack Ramsay',
     finalsMvpKey: 'bill-walton',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'lionel-hollins',
+        position: 'PG',
+      },
+      {
+        playerKey: 'johnny-davis',
+        position: 'SG',
+      },
+      {
+        playerKey: 'bob-gross',
+        position: 'SF',
+      },
+      {
+        playerKey: 'maurice-lucas',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-walton',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1425,7 +1711,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Tom Heinsohn',
     finalsMvpKey: 'jo-jo-white',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'jo-jo-white',
+        position: 'PG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'charlie-scott',
+        position: 'SG',
+      },
+      {
+        playerKey: 'john-havlicek',
+        position: 'SF',
+      },
+      {
+        playerKey: 'paul-silas',
+        position: 'PF',
+      },
+      {
+        playerKey: 'dave-cowens',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1437,7 +1745,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-0',
     coachName: 'Al Attles',
     finalsMvpKey: 'rick-barry',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'butch-beard',
+        position: 'PG',
+      },
+      {
+        playerKey: 'charles-johnson',
+        position: 'SG',
+      },
+      {
+        playerKey: 'rick-barry',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'jamaal-wilkes',
+        position: 'PF',
+      },
+      {
+        playerKey: 'clifford-ray',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1449,7 +1779,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Tom Heinsohn',
     finalsMvpKey: 'john-havlicek',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'jo-jo-white',
+        position: 'PG',
+      },
+      {
+        playerKey: 'don-chaney',
+        position: 'SG',
+      },
+      {
+        playerKey: 'john-havlicek',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'paul-silas',
+        position: 'PF',
+      },
+      {
+        playerKey: 'dave-cowens',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1461,7 +1813,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Red Holzman',
     finalsMvpKey: 'willis-reed',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'walt-frazier',
+        position: 'PG',
+      },
+      {
+        playerKey: 'earl-monroe',
+        position: 'SG',
+      },
+      {
+        playerKey: 'bill-bradley',
+        position: 'SF',
+      },
+      {
+        playerKey: 'dave-debusschere',
+        position: 'PF',
+      },
+      {
+        playerKey: 'willis-reed',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1473,7 +1847,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Bill Sharman',
     finalsMvpKey: 'wilt-chamberlain',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'jerry-west',
+        position: 'PG',
+      },
+      {
+        playerKey: 'gail-goodrich',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-mcmillian',
+        position: 'SF',
+      },
+      {
+        playerKey: 'happy-hairston',
+        position: 'PF',
+      },
+      {
+        playerKey: 'wilt-chamberlain',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1485,7 +1881,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-0',
     coachName: 'Larry Costello',
     finalsMvpKey: 'kareem-abdul-jabbar',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'oscar-robertson',
+        position: 'PG',
+      },
+      {
+        playerKey: 'jon-mcglocklin',
+        position: 'SG',
+      },
+      {
+        playerKey: 'bob-dandridge',
+        position: 'SF',
+      },
+      {
+        playerKey: 'greg-smith',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kareem-abdul-jabbar',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1497,7 +1915,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Red Holzman',
     finalsMvpKey: 'willis-reed',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'walt-frazier',
+        position: 'PG',
+      },
+      {
+        playerKey: 'dick-barnett',
+        position: 'SG',
+      },
+      {
+        playerKey: 'bill-bradley',
+        position: 'SF',
+      },
+      {
+        playerKey: 'dave-debusschere',
+        position: 'PF',
+      },
+      {
+        playerKey: 'willis-reed',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1509,7 +1949,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Bill Russell',
     finalsMvpKey: 'jerry-west',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'em-bryant',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'john-havlicek',
+        position: 'SF',
+      },
+      {
+        playerKey: 'bailey-howell',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1521,7 +1982,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Bill Russell',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'larry-siegfried',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'john-havlicek',
+        position: 'SF',
+      },
+      {
+        playerKey: 'bailey-howell',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1533,7 +2015,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Alex Hannum',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'wali-jones',
+        position: 'PG',
+      },
+      {
+        playerKey: 'hal-greer',
+        position: 'SG',
+      },
+      {
+        playerKey: 'chet-walker',
+        position: 'SF',
+      },
+      {
+        playerKey: 'lucious-jackson',
+        position: 'PF',
+      },
+      {
+        playerKey: 'wilt-chamberlain',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1545,7 +2048,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'k-c-jones',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'john-havlicek',
+        position: 'SF',
+      },
+      {
+        playerKey: 'tom-sanders',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1557,7 +2081,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'k-c-jones',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'tom-sanders',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1569,7 +2114,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'k-c-jones',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'tom-sanders',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1581,7 +2147,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'tom-sanders',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1593,7 +2180,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'sam-jones',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'tom-sanders',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1605,7 +2213,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bill-sharman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'jim-loscutoff',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1617,7 +2246,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bill-sharman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'frank-ramsey',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1629,7 +2279,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-0',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bill-sharman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'jim-loscutoff',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1641,7 +2312,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Alex Hannum',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'slater-martin',
+        position: 'PG',
+      },
+      {
+        playerKey: 'jack-mcmahon',
+        position: 'SG',
+      },
+      {
+        playerKey: 'cliff-hagan',
+        position: 'SF',
+      },
+      {
+        playerKey: 'bob-pettit',
+        position: 'PF',
+      },
+      {
+        playerKey: 'charlie-share',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1653,7 +2345,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Red Auerbach',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-cousy',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bill-sharman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'tom-heinsohn',
+        position: 'SF',
+      },
+      {
+        playerKey: 'jim-loscutoff',
+        position: 'PF',
+      },
+      {
+        playerKey: 'bill-russell',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1665,7 +2378,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'George Senesky',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'jack-george',
+        position: 'PG',
+      },
+      {
+        playerKey: 'tom-gola',
+        position: 'SG',
+      },
+      {
+        playerKey: 'paul-arizin',
+        position: 'SF',
+      },
+      {
+        playerKey: 'joe-graboski',
+        position: 'PF',
+      },
+      {
+        playerKey: 'neil-johnston',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1677,7 +2411,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Al Cervi',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'george-king',
+        position: 'PG',
+      },
+      {
+        playerKey: 'paul-seymour',
+        position: 'SG',
+      },
+      {
+        playerKey: 'earl-lloyd',
+        position: 'SF',
+      },
+      {
+        playerKey: 'dolph-schayes',
+        position: 'PF',
+      },
+      {
+        playerKey: 'johnny-kerr',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1689,7 +2444,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'John Kundla',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'slater-martin',
+        position: 'PG',
+      },
+      {
+        playerKey: 'whitey-skoog',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-pollard',
+        position: 'SF',
+      },
+      {
+        playerKey: 'vern-mikkelsen',
+        position: 'PF',
+      },
+      {
+        playerKey: 'george-mikan',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1701,7 +2477,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'John Kundla',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'slater-martin',
+        position: 'PG',
+      },
+      {
+        playerKey: 'pep-saul',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-pollard',
+        position: 'SF',
+      },
+      {
+        playerKey: 'vern-mikkelsen',
+        position: 'PF',
+      },
+      {
+        playerKey: 'george-mikan',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1713,7 +2510,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'John Kundla',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'slater-martin',
+        position: 'PG',
+      },
+      {
+        playerKey: 'pep-saul',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-pollard',
+        position: 'SF',
+      },
+      {
+        playerKey: 'vern-mikkelsen',
+        position: 'PF',
+      },
+      {
+        playerKey: 'george-mikan',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1725,7 +2543,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Les Harrison',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'bob-davies',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bobby-wanzer',
+        position: 'SG',
+      },
+      {
+        playerKey: 'arnie-johnson',
+        position: 'SF',
+      },
+      {
+        playerKey: 'jack-coleman',
+        position: 'PF',
+      },
+      {
+        playerKey: 'arnie-risen',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1737,7 +2576,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'John Kundla',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'herm-schaefer',
+        position: 'PG',
+      },
+      {
+        playerKey: 'bob-harrison',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-pollard',
+        position: 'SF',
+      },
+      {
+        playerKey: 'vern-mikkelsen',
+        position: 'PF',
+      },
+      {
+        playerKey: 'george-mikan',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1749,7 +2609,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'John Kundla',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'herm-schaefer',
+        position: 'PG',
+      },
+      {
+        playerKey: 'don-carlson',
+        position: 'SG',
+      },
+      {
+        playerKey: 'jim-pollard',
+        position: 'SF',
+      },
+      {
+        playerKey: 'arnie-ferrin',
+        position: 'PF',
+      },
+      {
+        playerKey: 'george-mikan',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1761,7 +2642,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Buddy Jeannette',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'buddy-jeannette',
+        position: 'PG',
+      },
+      {
+        playerKey: 'paul-hoffman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'chick-reiser',
+        position: 'SF',
+      },
+      {
+        playerKey: 'kleggie-hermsen',
+        position: 'PF',
+      },
+      {
+        playerKey: 'connie-simmons',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'NBA',
@@ -1773,7 +2675,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Eddie Gottlieb',
     finalsMvpKey: null,
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'george-senesky',
+        position: 'PG',
+      },
+      {
+        playerKey: 'angelo-musi',
+        position: 'SG',
+      },
+      {
+        playerKey: 'howie-dallmar',
+        position: 'SF',
+      },
+      {
+        playerKey: 'joe-fulks',
+        position: 'PF',
+      },
+      {
+        playerKey: 'art-hillhouse',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1785,7 +2708,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Kevin Loughery',
     finalsMvpKey: 'julius-erving',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'brian-taylor',
+        position: 'PG',
+      },
+      {
+        playerKey: 'john-williamson',
+        position: 'SG',
+      },
+      {
+        playerKey: 'julius-erving',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'rich-jones',
+        position: 'PF',
+      },
+      {
+        playerKey: 'kim-hughes',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1797,7 +2742,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Hubie Brown',
     finalsMvpKey: 'artis-gilmore',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'louie-dampier',
+        position: 'PG',
+      },
+      {
+        playerKey: 'ted-mcclain',
+        position: 'SG',
+      },
+      {
+        playerKey: 'wil-jones',
+        position: 'SF',
+      },
+      {
+        playerKey: 'dan-issel',
+        position: 'PF',
+      },
+      {
+        playerKey: 'artis-gilmore',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1809,7 +2776,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Kevin Loughery',
     finalsMvpKey: 'julius-erving',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'brian-taylor',
+        position: 'PG',
+      },
+      {
+        playerKey: 'john-williamson',
+        position: 'SG',
+      },
+      {
+        playerKey: 'julius-erving',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'larry-kenon',
+        position: 'PF',
+      },
+      {
+        playerKey: 'billy-paultz',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1821,7 +2810,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Bobby Leonard',
     finalsMvpKey: 'george-mcginnis',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'freddie-lewis',
+        position: 'PG',
+      },
+      {
+        playerKey: 'donnie-freeman',
+        position: 'SG',
+      },
+      {
+        playerKey: 'roger-brown',
+        position: 'SF',
+      },
+      {
+        playerKey: 'george-mcginnis',
+        position: 'PF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'mel-daniels',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1833,7 +2844,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Bobby Leonard',
     finalsMvpKey: 'freddie-lewis',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'freddie-lewis',
+        position: 'PG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'billy-keller',
+        position: 'SG',
+      },
+      {
+        playerKey: 'roger-brown',
+        position: 'SF',
+      },
+      {
+        playerKey: 'george-mcginnis',
+        position: 'PF',
+      },
+      {
+        playerKey: 'mel-daniels',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1845,7 +2878,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Bill Sharman',
     finalsMvpKey: 'zelmo-beaty',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'glen-combs',
+        position: 'PG',
+      },
+      {
+        playerKey: 'ron-boone',
+        position: 'SG',
+      },
+      {
+        playerKey: 'willie-wise',
+        position: 'SF',
+      },
+      {
+        playerKey: 'red-robbins',
+        position: 'PF',
+      },
+      {
+        playerKey: 'zelmo-beaty',
+        position: 'C',
+        isFinalsMvp: true,
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1857,7 +2912,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-2',
     coachName: 'Bobby Leonard',
     finalsMvpKey: 'roger-brown',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'freddie-lewis',
+        position: 'PG',
+      },
+      {
+        playerKey: 'billy-keller',
+        position: 'SG',
+      },
+      {
+        playerKey: 'roger-brown',
+        position: 'SF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'bob-netolicky',
+        position: 'PF',
+      },
+      {
+        playerKey: 'mel-daniels',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1869,7 +2946,29 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-1',
     coachName: 'Alex Hannum',
     finalsMvpKey: 'warren-jabali',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'larry-brown',
+        position: 'PG',
+      },
+      {
+        playerKey: 'warren-jabali',
+        position: 'SG',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'doug-moe',
+        position: 'SF',
+      },
+      {
+        playerKey: 'gary-bradds',
+        position: 'PF',
+      },
+      {
+        playerKey: 'ira-harge',
+        position: 'C',
+      },
+    ],
   },
   {
     league: 'ABA',
@@ -1881,6 +2980,28 @@ export const HISTORY_CHAMPIONSHIPS: ChampionshipSeed[] = [
     seriesScore: '4-3',
     coachName: 'Vince Cazzetta',
     finalsMvpKey: 'connie-hawkins',
-    lineup: [],
+    lineup: [
+      {
+        playerKey: 'charlie-williams',
+        position: 'PG',
+      },
+      {
+        playerKey: 'chico-vaughn',
+        position: 'SG',
+      },
+      {
+        playerKey: 'art-heyman',
+        position: 'SF',
+      },
+      {
+        playerKey: 'connie-hawkins',
+        position: 'PF',
+        isFinalsMvp: true,
+      },
+      {
+        playerKey: 'trooper-washington',
+        position: 'C',
+      },
+    ],
   },
 ];
