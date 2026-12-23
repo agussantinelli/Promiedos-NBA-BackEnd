@@ -4,7 +4,9 @@ import type { Database } from '../db/schema';
 import type { ListPlayersFilters, PlayerDto } from '../types/player';
 
 export interface PlayerRepository {
-  findPaginated(filters: ListPlayersFilters): Promise<{ items: PlayerDto[]; total: number }>;
+  findPaginated(
+    filters: ListPlayersFilters,
+  ): Promise<{ items: PlayerDto[]; total: number }>;
   findById(id: number): Promise<PlayerDto | undefined>;
 }
 
@@ -48,7 +50,9 @@ function mapPlayerRow(row: JoinedPlayerRow): PlayerDto {
   };
 }
 
-export function createPlayerRepository(database?: Kysely<Database>): PlayerRepository {
+export function createPlayerRepository(
+  database?: Kysely<Database>,
+): PlayerRepository {
   const resolveDb = () => database ?? getDb();
 
   return {
@@ -67,7 +71,10 @@ export function createPlayerRepository(database?: Kysely<Database>): PlayerRepos
       if (trimmedSearch) {
         const pattern = `%${trimmedSearch}%`;
         baseQuery = baseQuery.where((eb) =>
-          eb.or([eb('p.firstName', 'ilike', pattern), eb('p.lastName', 'ilike', pattern)]),
+          eb.or([
+            eb('p.firstName', 'ilike', pattern),
+            eb('p.lastName', 'ilike', pattern),
+          ]),
         );
       }
 

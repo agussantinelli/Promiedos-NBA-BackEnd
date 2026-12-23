@@ -1,4 +1,8 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type { ExternalNewsItem } from '../providers/nba-provider';
 
 export interface NewsItemDto {
@@ -26,7 +30,10 @@ export class NewsService {
   private readonly provider: NewsProviderPort;
   private readonly cache: CacheStore;
 
-  constructor(provider: NewsProviderPort, cache: CacheStore = defaultCacheStore) {
+  constructor(
+    provider: NewsProviderPort,
+    cache: CacheStore = defaultCacheStore,
+  ) {
     this.provider = provider;
     this.cache = cache;
   }

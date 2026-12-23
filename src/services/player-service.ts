@@ -1,5 +1,12 @@
-import { playerRepository, type PlayerRepository } from '../repositories/player-repository';
-import type { ListPlayersFilters, PaginatedPlayersDto, PlayerDto } from '../types/player';
+import {
+  playerRepository,
+  type PlayerRepository,
+} from '../repositories/player-repository';
+import type {
+  ListPlayersFilters,
+  PaginatedPlayersDto,
+  PlayerDto,
+} from '../types/player';
 import { NotFoundError } from '../utils/errors';
 
 export async function listPlayers(

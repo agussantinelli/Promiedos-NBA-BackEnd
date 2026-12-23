@@ -1,6 +1,13 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type { NbaDataProvider } from '../providers/nba-provider';
-import { teamRepository, type TeamRepository } from '../repositories/team-repository';
+import {
+  teamRepository,
+  type TeamRepository,
+} from '../repositories/team-repository';
 import type {
   ListTeamsFilters,
   TeamDetailDto,
@@ -18,7 +25,10 @@ export interface TeamRosterOptions {
 }
 
 export interface TeamRecentGamesOptions {
-  syncRecentGames?: (teamAbbreviation: string, limit: number) => Promise<number>;
+  syncRecentGames?: (
+    teamAbbreviation: string,
+    limit: number,
+  ) => Promise<number>;
   cache?: CacheStore;
 }
 
@@ -53,7 +63,9 @@ export async function getTeamRecentGames(
   const syncKey = `recent-games:synced:team:${id}`;
 
   if (options.syncRecentGames && !cache.get<boolean>(syncKey)) {
-    const synced = await options.syncRecentGames(team.abbreviation, limit).catch(() => 0);
+    const synced = await options
+      .syncRecentGames(team.abbreviation, limit)
+      .catch(() => 0);
     if (synced > 0) {
       cache.set(syncKey, true, CACHE_TTL_MS.STANDINGS);
     }
@@ -71,7 +83,11 @@ export async function getTeamRoster(
   const cache = options.cache ?? defaultCacheStore;
   const syncKey = `roster:synced:team:${id}`;
 
-  if (options.provider?.fetchTeamRoster && repository.syncRoster && !cache.get<boolean>(syncKey)) {
+  if (
+    options.provider?.fetchTeamRoster &&
+    repository.syncRoster &&
+    !cache.get<boolean>(syncKey)
+  ) {
     const externalRoster = await options.provider
       .fetchTeamRoster(team.abbreviation)
       .catch(() => null);

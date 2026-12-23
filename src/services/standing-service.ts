@@ -1,4 +1,8 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type { NbaDataProvider } from '../providers/nba-provider';
 import {
   standingRepository,
@@ -41,7 +45,8 @@ function compareStandings(a: RankedCandidate, b: RankedCandidate): number {
 
 function toConferenceList(entries: MutableStanding[]): TeamStandingDto[] {
   const candidates: RankedCandidate[] = entries.map((entry) => {
-    const winPct = entry.played === 0 ? 0 : Number((entry.wins / entry.played).toFixed(3));
+    const winPct =
+      entry.played === 0 ? 0 : Number((entry.wins / entry.played).toFixed(3));
     return {
       pointDiff: entry.pointDiff,
       dto: {
@@ -72,7 +77,10 @@ function toConferenceList(entries: MutableStanding[]): TeamStandingDto[] {
 
   return candidates.map((item, index) => {
     const gamesBehind = leader
-      ? Math.max(0, (leader.wins - item.dto.wins + (item.dto.losses - leader.losses)) / 2)
+      ? Math.max(
+          0,
+          (leader.wins - item.dto.wins + (item.dto.losses - leader.losses)) / 2,
+        )
       : 0;
     return {
       ...item.dto,
@@ -118,7 +126,10 @@ export async function getStandings(
 
   if (externalStandings.length > 0) {
     const byAbbr = new Map(
-      Array.from(table.values()).map((entry) => [entry.team.abbreviation.toUpperCase(), entry]),
+      Array.from(table.values()).map((entry) => [
+        entry.team.abbreviation.toUpperCase(),
+        entry,
+      ]),
     );
     for (const ext of externalStandings) {
       const entry = byAbbr.get(ext.teamAbbreviation.toUpperCase());
@@ -138,8 +149,12 @@ export async function getStandings(
 
     const allEntries = Array.from(table.values());
     const dto: StandingsDto = {
-      east: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'East')),
-      west: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'West')),
+      east: toConferenceList(
+        allEntries.filter((entry) => entry.team.conference === 'East'),
+      ),
+      west: toConferenceList(
+        allEntries.filter((entry) => entry.team.conference === 'West'),
+      ),
     };
     cache.set('standings:live', dto, CACHE_TTL_MS.STANDINGS);
     return dto;
@@ -174,7 +189,11 @@ export async function getStandings(
 
   const allEntries = Array.from(table.values());
   return {
-    east: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'East')),
-    west: toConferenceList(allEntries.filter((entry) => entry.team.conference === 'West')),
+    east: toConferenceList(
+      allEntries.filter((entry) => entry.team.conference === 'East'),
+    ),
+    west: toConferenceList(
+      allEntries.filter((entry) => entry.team.conference === 'West'),
+    ),
   };
 }

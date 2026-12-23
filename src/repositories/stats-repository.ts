@@ -1,7 +1,10 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
 import type { Database, GameStatus } from '../db/schema';
-import type { ExternalGameBoxscore, ExternalLeagueLeader } from '../providers/nba-provider';
+import type {
+  ExternalGameBoxscore,
+  ExternalLeagueLeader,
+} from '../providers/nba-provider';
 import type { GameTeamDto } from '../types/game';
 import type { GameBoxscoreDto, PlayerGameBoxscoreDto } from '../types/stats';
 import { computeStocks } from '../utils/stats-math';
@@ -86,11 +89,16 @@ export interface StatsRepository {
     homeTeam: GameTeamDto,
     awayTeam: GameTeamDto,
   ): Promise<GameBoxscoreDto | null>;
-  upsertGameBoxscore(gameId: number, boxscore: ExternalGameBoxscore): Promise<void>;
+  upsertGameBoxscore(
+    gameId: number,
+    boxscore: ExternalGameBoxscore,
+  ): Promise<void>;
   findPlayerStatRows(playerId: number): Promise<PlayerStatQueryRow[]>;
   findAllPlayerStatRows(teamId?: number): Promise<AggregatedPlayerStatRow[]>;
   findPlayerExternalId?(playerId: number): Promise<string | null>;
-  resolveLeaderPlayerIds?(leaders: ExternalLeagueLeader[]): Promise<Map<string, number>>;
+  resolveLeaderPlayerIds?(
+    leaders: ExternalLeagueLeader[],
+  ): Promise<Map<string, number>>;
 }
 
 export function createStatsRepository(
@@ -212,8 +220,12 @@ export function createStatsRepository(
         plusMinus: row.plusMinus,
       });
 
-      const awayPlayers = rows.filter((r) => r.teamId === awayTeam.id).map(toDto);
-      const homePlayers = rows.filter((r) => r.teamId === homeTeam.id).map(toDto);
+      const awayPlayers = rows
+        .filter((r) => r.teamId === awayTeam.id)
+        .map(toDto);
+      const homePlayers = rows
+        .filter((r) => r.teamId === homeTeam.id)
+        .map(toDto);
 
       return {
         away: { team: awayTeam, players: awayPlayers },
@@ -223,12 +235,18 @@ export function createStatsRepository(
 
     async upsertGameBoxscore(gameId, boxscore) {
       const db = resolveDb();
-      const teamRows = await db.selectFrom('teams').select(['id', 'abbreviation']).execute();
-      const teamMap = new Map(teamRows.map((t) => [t.abbreviation.toUpperCase(), t.id]));
+      const teamRows = await db
+        .selectFrom('teams')
+        .select(['id', 'abbreviation'])
+        .execute();
+      const teamMap = new Map(
+        teamRows.map((t) => [t.abbreviation.toUpperCase(), t.id]),
+      );
 
       await db.transaction().execute(async (trx) => {
         for (const teamEntry of boxscore.teams) {
-          const teamId = teamMap.get(teamEntry.teamAbbreviation.toUpperCase()) ?? null;
+          const teamId =
+            teamMap.get(teamEntry.teamAbbreviation.toUpperCase()) ?? null;
           if (!teamId) {
             continue;
           }
@@ -448,7 +466,11 @@ export function createStatsRepository(
         db
           .selectFrom('players')
           .select(['id', 'externalId'])
-          .where('externalId', 'in', leaders.map((l) => l.externalId))
+          .where(
+            'externalId',
+            'in',
+            leaders.map((l) => l.externalId),
+          )
           .execute(),
         db.selectFrom('teams').select(['id', 'abbreviation']).execute(),
       ]);
@@ -460,13 +482,16 @@ export function createStatsRepository(
         }
       }
 
-      const teamByAbbr = new Map(teams.map((t) => [t.abbreviation.toUpperCase(), t.id]));
+      const teamByAbbr = new Map(
+        teams.map((t) => [t.abbreviation.toUpperCase(), t.id]),
+      );
 
       for (const leader of leaders) {
         if (idMap.has(leader.externalId)) {
           continue;
         }
-        const teamId = teamByAbbr.get(leader.teamAbbreviation.toUpperCase()) ?? null;
+        const teamId =
+          teamByAbbr.get(leader.teamAbbreviation.toUpperCase()) ?? null;
         const inserted = await db
           .insertInto('players')
           .values({

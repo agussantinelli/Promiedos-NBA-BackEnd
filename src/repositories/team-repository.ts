@@ -18,7 +18,9 @@ export interface TeamRepository {
   syncRoster?(teamId: number, roster: ExternalTeamRoster): Promise<void>;
 }
 
-export function createTeamRepository(database?: Kysely<Database>): TeamRepository {
+export function createTeamRepository(
+  database?: Kysely<Database>,
+): TeamRepository {
   const resolveDb = () => database ?? getDb();
 
   return {
@@ -103,7 +105,12 @@ export function createTeamRepository(database?: Kysely<Database>): TeamRepositor
         .where('g.status', '=', 'final')
         .where('g.homeScore', 'is not', null)
         .where('g.awayScore', 'is not', null)
-        .where((eb) => eb.or([eb('g.homeTeamId', '=', teamId), eb('g.awayTeamId', '=', teamId)]))
+        .where((eb) =>
+          eb.or([
+            eb('g.homeTeamId', '=', teamId),
+            eb('g.awayTeamId', '=', teamId),
+          ]),
+        )
         .orderBy('g.scheduledAt', 'desc')
         .limit(limit)
         .execute();
@@ -155,6 +162,7 @@ export function createTeamRepository(database?: Kysely<Database>): TeamRepositor
         ])
         .where('t.teamId', '=', teamId)
         .where('t.isActive', '=', true)
+        .where('p.isActive', '=', true)
         .orderBy('t.jerseyNumber', 'asc')
         .orderBy('p.lastName', 'asc')
         .execute();
@@ -176,6 +184,7 @@ export function createTeamRepository(database?: Kysely<Database>): TeamRepositor
           'photoUrl',
         ])
         .where('teamId', '=', teamId)
+        .where('isActive', '=', true)
         .orderBy('jerseyNumber', 'asc')
         .orderBy('lastName', 'asc')
         .execute();

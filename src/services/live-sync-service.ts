@@ -1,6 +1,10 @@
 import { sql } from 'kysely';
 import type { BroadcasterInfo } from '../db/schema';
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type {
   ExternalGameSnapshot,
   NbaDataProvider,
@@ -10,7 +14,12 @@ import { getNbaTodayDateString } from '../utils/nba-date';
 export interface LiveSyncRepository {
   findActiveSeasonId(): Promise<number | null>;
   findTeamIdMap(): Promise<Map<string, number>>;
-  upsertGame(seasonId: number | null, homeTeamId: number, awayTeamId: number, snapshot: ExternalGameSnapshot): Promise<void>;
+  upsertGame(
+    seasonId: number | null,
+    homeTeamId: number,
+    awayTeamId: number,
+    snapshot: ExternalGameSnapshot,
+  ): Promise<void>;
   updateNbaCupWinner(winnerAbbreviation: string | null): Promise<void>;
 }
 
@@ -41,7 +50,9 @@ export class LiveSyncService {
     return utc.toISOString().slice(0, 10);
   }
 
-  private async upsertSnapshots(snapshots: ExternalGameSnapshot[]): Promise<number> {
+  private async upsertSnapshots(
+    snapshots: ExternalGameSnapshot[],
+  ): Promise<number> {
     const [seasonId, teamMap] = await Promise.all([
       this.repository.findActiveSeasonId(),
       this.repository.findTeamIdMap(),
@@ -62,7 +73,12 @@ export class LiveSyncService {
         continue;
       }
 
-      await this.repository.upsertGame(seasonId, homeTeamId, awayTeamId, snapshot);
+      await this.repository.upsertGame(
+        seasonId,
+        homeTeamId,
+        awayTeamId,
+        snapshot,
+      );
       syncedGames++;
     }
 
@@ -76,18 +92,27 @@ export class LiveSyncService {
       this.provider.fetchScoreboardByDate(prevDate),
     ]);
 
-    const syncedGames = await this.upsertSnapshots([...prevGames, ...currentGames]);
+    const syncedGames = await this.upsertSnapshots([
+      ...prevGames,
+      ...currentGames,
+    ]);
 
     this.cache.delete('games:live');
     this.cache.delete(`games:date:${dateStr}`);
     return syncedGames;
   }
 
-  async syncTeamRecentGames(teamAbbreviation: string, limit = 10): Promise<number> {
+  async syncTeamRecentGames(
+    teamAbbreviation: string,
+    limit = 10,
+  ): Promise<number> {
     if (!this.provider.fetchTeamRecentGames) {
       return 0;
     }
-    const snapshots = await this.provider.fetchTeamRecentGames(teamAbbreviation, limit);
+    const snapshots = await this.provider.fetchTeamRecentGames(
+      teamAbbreviation,
+      limit,
+    );
     return this.upsertSnapshots(snapshots);
   }
 
@@ -98,7 +123,8 @@ export class LiveSyncService {
       this.provider.fetchStandings().catch(() => []),
     ]);
 
-    const cupWinner = standings.find((entry) => entry.isNbaCupWinner)?.teamAbbreviation ?? null;
+    const cupWinner =
+      standings.find((entry) => entry.isNbaCupWinner)?.teamAbbreviation ?? null;
     if (cupWinner) {
       await this.repository.updateNbaCupWinner(cupWinner);
     }
@@ -127,12 +153,19 @@ export function createLiveSyncRepository(
     },
 
     async findTeamIdMap() {
-      const rows = await getDbFn().selectFrom('teams').select(['id', 'abbreviation']).execute();
-      return new Map(rows.map((row) => [row.abbreviation.toUpperCase(), row.id]));
+      const rows = await getDbFn()
+        .selectFrom('teams')
+        .select(['id', 'abbreviation'])
+        .execute();
+      return new Map(
+        rows.map((row) => [row.abbreviation.toUpperCase(), row.id]),
+      );
     },
 
     async upsertGame(seasonId, homeTeamId, awayTeamId, snapshot) {
-      const broadcastersJson = sql<BroadcasterInfo[]>`${JSON.stringify(snapshot.broadcasters)}::jsonb`;
+      const broadcastersJson = sql<
+        BroadcasterInfo[]
+      >`${JSON.stringify(snapshot.broadcasters)}::jsonb`;
       const updateFields: Record<string, unknown> = {
         homeScore: snapshot.homeScore,
         awayScore: snapshot.awayScore,

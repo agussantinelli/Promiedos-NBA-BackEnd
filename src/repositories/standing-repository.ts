@@ -25,7 +25,9 @@ export interface StandingRepository {
   findFinalGames(): Promise<CompletedGameRecord[]>;
 }
 
-export function createStandingRepository(database?: Kysely<Database>): StandingRepository {
+export function createStandingRepository(
+  database?: Kysely<Database>,
+): StandingRepository {
   const resolveDb = () => database ?? getDb();
 
   return {
@@ -56,8 +58,10 @@ export function createStandingRepository(database?: Kysely<Database>): StandingR
         .where('awayScore', 'is not', null)
         .execute();
 
-      return rows
-        .filter((row): row is CompletedGameRecord => row.homeScore !== null && row.awayScore !== null);
+      return rows.filter(
+        (row): row is CompletedGameRecord =>
+          row.homeScore !== null && row.awayScore !== null,
+      );
     },
   };
 }

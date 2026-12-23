@@ -1,4 +1,8 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type {
   ExternalLeagueLeader,
   ExternalPlayerSeasonStats,
@@ -6,13 +10,19 @@ import type {
   ExternalTeamStanding,
   NbaDataProvider,
 } from '../providers/nba-provider';
-import { playerRepository, type PlayerRepository } from '../repositories/player-repository';
+import {
+  playerRepository,
+  type PlayerRepository,
+} from '../repositories/player-repository';
 import {
   statsRepository,
   type AggregatedPlayerStatRow,
   type StatsRepository,
 } from '../repositories/stats-repository';
-import { teamRepository, type TeamRepository } from '../repositories/team-repository';
+import {
+  teamRepository,
+  type TeamRepository,
+} from '../repositories/team-repository';
 import type {
   GameBoxscoreDto,
   PlayerGameBoxscoreDto,
@@ -24,7 +34,12 @@ import type {
 } from '../types/stats';
 import type { TeamRosterPlayerDto } from '../types/team';
 import { NotFoundError } from '../utils/errors';
-import { computePercentage, computePerGameAverage, computeStocks, roundStat } from '../utils/stats-math';
+import {
+  computePercentage,
+  computePerGameAverage,
+  computeStocks,
+  roundStat,
+} from '../utils/stats-math';
 
 export interface BoxscoreSyncOptions {
   provider?: Pick<NbaDataProvider, 'fetchGameBoxscore'>;
@@ -91,7 +106,10 @@ function mergeDnpRosterPlayers(
   return [...existingPlayers, ...dnpPlayers];
 }
 
-function getMetricValue(row: AggregatedPlayerStatRow, metric: StatsMetric): number {
+function getMetricValue(
+  row: AggregatedPlayerStatRow,
+  metric: StatsMetric,
+): number {
   switch (metric) {
     case 'ppg':
       return computePerGameAverage(row.totalPoints, row.gamesPlayed);
@@ -124,19 +142,38 @@ export async function getGameBoxscore(
     return null;
   }
 
-  let boxscore = await repository.findGameBoxscore(gameId, meta.homeTeam, meta.awayTeam);
+  let boxscore = await repository.findGameBoxscore(
+    gameId,
+    meta.homeTeam,
+    meta.awayTeam,
+  );
   const cache = options.cache ?? defaultCacheStore;
   const syncKey = `boxscore:synced:game:${gameId}`;
 
-  const needsSync = !boxscore || (meta.status === 'live' && !cache.get<boolean>(syncKey));
+  const needsSync =
+    !boxscore || (meta.status === 'live' && !cache.get<boolean>(syncKey));
 
-  if (needsSync && meta.externalId && options.provider?.fetchGameBoxscore && !cache.get<boolean>(syncKey)) {
-    const external = await options.provider.fetchGameBoxscore(meta.externalId).catch(() => null);
+  if (
+    needsSync &&
+    meta.externalId &&
+    options.provider?.fetchGameBoxscore &&
+    !cache.get<boolean>(syncKey)
+  ) {
+    const external = await options.provider
+      .fetchGameBoxscore(meta.externalId)
+      .catch(() => null);
     if (external && external.teams.length > 0) {
       await repository.upsertGameBoxscore(gameId, external);
-      const ttl = meta.status === 'live' ? CACHE_TTL_MS.LIVE_GAMES : CACHE_TTL_MS.PAST_GAMES;
+      const ttl =
+        meta.status === 'live'
+          ? CACHE_TTL_MS.LIVE_GAMES
+          : CACHE_TTL_MS.PAST_GAMES;
       cache.set(syncKey, true, ttl);
-      boxscore = await repository.findGameBoxscore(gameId, meta.homeTeam, meta.awayTeam);
+      boxscore = await repository.findGameBoxscore(
+        gameId,
+        meta.homeTeam,
+        meta.awayTeam,
+      );
     }
   }
 
@@ -176,14 +213,21 @@ export async function getPlayerStats(
   const rows = await repository.findPlayerStatRows(playerId);
   let externalStats: ExternalPlayerSeasonStats | null = null;
 
-  if (options.provider?.fetchPlayerSeasonStats && repository.findPlayerExternalId) {
-    const externalId = await repository.findPlayerExternalId(playerId).catch(() => null);
+  if (
+    options.provider?.fetchPlayerSeasonStats &&
+    repository.findPlayerExternalId
+  ) {
+    const externalId = await repository
+      .findPlayerExternalId(playerId)
+      .catch(() => null);
     if (externalId) {
       const cache = options.cache ?? defaultCacheStore;
       const cacheKey = `player:stats:live:${playerId}`;
       externalStats = cache.get<ExternalPlayerSeasonStats>(cacheKey);
       if (!externalStats) {
-        externalStats = await options.provider.fetchPlayerSeasonStats(externalId).catch(() => null);
+        externalStats = await options.provider
+          .fetchPlayerSeasonStats(externalId)
+          .catch(() => null);
         if (externalStats) {
           cache.set(cacheKey, externalStats, CACHE_TTL_MS.STANDINGS);
         }
@@ -262,9 +306,15 @@ export async function getPlayerStats(
 
   let recentGames = dbRecentGames;
   if (dbRecentGames.length < 5 && externalStats?.recentGames?.length) {
-    const teamsList = await (options.teamsRepo ?? teamRepository).findMany({}).catch(() => []);
-    const teamByAbbr = new Map(teamsList.map((t) => [t.abbreviation.toUpperCase(), t]));
-    const existingDates = new Set(dbRecentGames.map((g) => g.scheduledAt.slice(0, 10)));
+    const teamsList = await (options.teamsRepo ?? teamRepository)
+      .findMany({})
+      .catch(() => []);
+    const teamByAbbr = new Map(
+      teamsList.map((t) => [t.abbreviation.toUpperCase(), t]),
+    );
+    const existingDates = new Set(
+      dbRecentGames.map((g) => g.scheduledAt.slice(0, 10)),
+    );
 
     const extraGames = externalStats.recentGames
       .filter((g) => !existingDates.has(g.scheduledAt.slice(0, 10)))
@@ -303,7 +353,10 @@ export async function getPlayerStats(
       });
 
     recentGames = [...dbRecentGames, ...extraGames]
-      .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime(),
+      )
       .slice(0, 10);
   }
 
@@ -327,15 +380,21 @@ export async function getPlayerStats(
     gamesPlayed: externalStats?.gamesPlayed ?? gamesPlayed,
     mpg: externalStats?.mpg ?? computePerGameAverage(totalMinutes, gamesPlayed),
     ppg: externalStats?.ppg ?? computePerGameAverage(totalPoints, gamesPlayed),
-    rpg: externalStats?.rpg ?? computePerGameAverage(totalRebounds, gamesPlayed),
+    rpg:
+      externalStats?.rpg ?? computePerGameAverage(totalRebounds, gamesPlayed),
     apg: externalStats?.apg ?? computePerGameAverage(totalAssists, gamesPlayed),
     spg: externalStats?.spg ?? spg,
     bpg: externalStats?.bpg ?? bpg,
     stocks: externalStats?.stocks ?? roundStat(computeStocks(spg, bpg)),
-    tpg: externalStats?.tpg ?? computePerGameAverage(totalTurnovers, gamesPlayed),
-    fgPct: externalStats?.fgPct ?? computePercentage(totalFgMade, totalFgAttempted),
-    fg3Pct: externalStats?.fg3Pct ?? computePercentage(totalFg3Made, totalFg3Attempted),
-    ftPct: externalStats?.ftPct ?? computePercentage(totalFtMade, totalFtAttempted),
+    tpg:
+      externalStats?.tpg ?? computePerGameAverage(totalTurnovers, gamesPlayed),
+    fgPct:
+      externalStats?.fgPct ?? computePercentage(totalFgMade, totalFgAttempted),
+    fg3Pct:
+      externalStats?.fg3Pct ??
+      computePercentage(totalFg3Made, totalFg3Attempted),
+    ftPct:
+      externalStats?.ftPct ?? computePercentage(totalFtMade, totalFtAttempted),
     recentGames,
   };
 }
@@ -352,17 +411,25 @@ export async function getStatsLeaders(
     let externalLeaders = cache.get<ExternalLeagueLeader[]>(cacheKey);
 
     if (!externalLeaders) {
-      externalLeaders = await options.provider.fetchLeagueLeaders().catch(() => []);
+      externalLeaders = await options.provider
+        .fetchLeagueLeaders()
+        .catch(() => []);
       if (externalLeaders.length > 0) {
         cache.set(cacheKey, externalLeaders, CACHE_TTL_MS.STANDINGS);
       }
     }
 
     if (externalLeaders.length > 0) {
-      const teamsList = await (options.teamsRepo ?? teamRepository).findMany({});
-      const teamByAbbr = new Map(teamsList.map((t) => [t.abbreviation.toUpperCase(), t]));
+      const teamsList = await (options.teamsRepo ?? teamRepository).findMany(
+        {},
+      );
+      const teamByAbbr = new Map(
+        teamsList.map((t) => [t.abbreviation.toUpperCase(), t]),
+      );
       const playerIdMap = repository.resolveLeaderPlayerIds
-        ? await repository.resolveLeaderPlayerIds(externalLeaders).catch(() => new Map<string, number>())
+        ? await repository
+            .resolveLeaderPlayerIds(externalLeaders)
+            .catch(() => new Map<string, number>())
         : new Map<string, number>();
 
       return externalLeaders
@@ -466,7 +533,9 @@ export async function getTeamStatsSummary(
     const cacheKey = `team:stats:live:${teamId}`;
     externalStats = cache.get<ExternalTeamSeasonStats>(cacheKey);
     if (!externalStats) {
-      externalStats = await options.provider.fetchTeamSeasonStats(team.abbreviation).catch(() => null);
+      externalStats = await options.provider
+        .fetchTeamSeasonStats(team.abbreviation)
+        .catch(() => null);
       if (externalStats) {
         cache.set(cacheKey, externalStats, CACHE_TTL_MS.STANDINGS);
       }
@@ -484,7 +553,8 @@ export async function getTeamStatsSummary(
       }
     }
     standingOppg = standings.find(
-      (s) => s.teamAbbreviation.toUpperCase() === team.abbreviation.toUpperCase(),
+      (s) =>
+        s.teamAbbreviation.toUpperCase() === team.abbreviation.toUpperCase(),
     )?.oppg;
   }
 
@@ -495,7 +565,10 @@ export async function getTeamStatsSummary(
 
   const gamesPlayed = recentGames.length;
   const totalTeamPoints = recentGames.reduce((acc, g) => acc + g.teamScore, 0);
-  const totalOpponentPoints = recentGames.reduce((acc, g) => acc + g.opponentScore, 0);
+  const totalOpponentPoints = recentGames.reduce(
+    (acc, g) => acc + g.opponentScore,
+    0,
+  );
   const totalRebounds = rows.reduce((acc, r) => acc + r.totalRebounds, 0);
   const totalAssists = rows.reduce((acc, r) => acc + r.totalAssists, 0);
   const totalSteals = rows.reduce((acc, r) => acc + r.totalSteals, 0);
@@ -521,8 +594,10 @@ export async function getTeamStatsSummary(
       .sort((a, b) => b.value - a.value)
       .slice(0, 5);
 
-  const ppg = externalStats?.ppg ?? computePerGameAverage(totalTeamPoints, gamesPlayed);
-  const oppg = standingOppg ?? computePerGameAverage(totalOpponentPoints, gamesPlayed);
+  const ppg =
+    externalStats?.ppg ?? computePerGameAverage(totalTeamPoints, gamesPlayed);
+  const oppg =
+    standingOppg ?? computePerGameAverage(totalOpponentPoints, gamesPlayed);
   const pace = externalStats?.pace ?? 0;
   const ortg =
     externalStats && externalStats.ortg > 0
@@ -532,8 +607,10 @@ export async function getTeamStatsSummary(
         : 0;
   const drtg = pace > 0 && oppg > 0 ? roundStat((oppg / pace) * 100) : 0;
   const netRtg = ortg > 0 && drtg > 0 ? roundStat(ortg - drtg) : 0;
-  const spg = externalStats?.spg ?? computePerGameAverage(totalSteals, statGames);
-  const bpg = externalStats?.bpg ?? computePerGameAverage(totalBlocks, statGames);
+  const spg =
+    externalStats?.spg ?? computePerGameAverage(totalSteals, statGames);
+  const bpg =
+    externalStats?.bpg ?? computePerGameAverage(totalBlocks, statGames);
 
   return {
     teamId,

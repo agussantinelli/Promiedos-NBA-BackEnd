@@ -3,7 +3,14 @@ import { getDb } from '../../db';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { teamRepository } from '../../repositories/team-repository';
 import { statsRepository } from '../../repositories/stats-repository';
-import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
+import {
+  createLiveSyncRepository,
+  LiveSyncService,
+} from '../../services/live-sync-service';
+import {
+  getTeamHallOfFame,
+  getTeamHistory,
+} from '../../services/history-service';
 import { getTeamStatsSummary } from '../../services/stats-service';
 import {
   getTeamById,
@@ -43,7 +50,10 @@ function createRecentGamesSyncHandler() {
   if (!provider) {
     return undefined;
   }
-  const syncService = new LiveSyncService(provider, createLiveSyncRepository(getDb));
+  const syncService = new LiveSyncService(
+    provider,
+    createLiveSyncRepository(getDb),
+  );
   return (teamAbbreviation: string, limit: number) =>
     syncService.syncTeamRecentGames(teamAbbreviation, limit);
 }
@@ -51,7 +61,8 @@ function createRecentGamesSyncHandler() {
 export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
   .get(
     '/',
-    async ({ query }) => listTeams({ conference: query.conference, division: query.division }),
+    async ({ query }) =>
+      listTeams({ conference: query.conference, division: query.division }),
     { query: listTeamsQuerySchema },
   )
   .get('/:id', async ({ params }) => getTeamById(Number(params.id)), {
@@ -96,6 +107,22 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
   .get(
     '/:id/roster',
     async ({ params }) =>
-      getTeamRoster(Number(params.id), teamRepository, { provider: createRosterProvider() }),
+      getTeamRoster(Number(params.id), teamRepository, {
+        provider: createRosterProvider(),
+      }),
     { params: teamIdParamsSchema },
+  )
+  .get(
+    '/:id/hall-of-fame',
+    async ({ params }) => getTeamHallOfFame(Number(params.id)),
+    {
+      params: teamIdParamsSchema,
+    },
+  )
+  .get(
+    '/:id/history',
+    async ({ params }) => getTeamHistory(Number(params.id)),
+    {
+      params: teamIdParamsSchema,
+    },
   );

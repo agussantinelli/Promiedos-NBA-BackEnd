@@ -10,7 +10,10 @@ import {
   listLiveGames,
   listTodayGames,
 } from '../../services/game-service';
-import { createLiveSyncRepository, LiveSyncService } from '../../services/live-sync-service';
+import {
+  createLiveSyncRepository,
+  LiveSyncService,
+} from '../../services/live-sync-service';
 import { getGameBoxscore } from '../../services/stats-service';
 import { loadEnv } from '../../utils/env';
 
@@ -22,7 +25,8 @@ const gameIdParamsSchema = t.Object({
   id: t.String({ pattern: '^[1-9]\\d*$' }),
 });
 
-function createSyncDateHandler(): ((dateStr: string) => Promise<number>) | undefined {
+function createSyncDateHandler():
+  ((dateStr: string) => Promise<number>) | undefined {
   const env = loadEnv();
   if (!env.nbaScoreboardUrl || env.nodeEnv === 'test') {
     return undefined;
@@ -31,7 +35,10 @@ function createSyncDateHandler(): ((dateStr: string) => Promise<number>) | undef
     scoreboardUrl: env.nbaScoreboardUrl,
     standingsUrl: env.nbaStandingsUrl,
   });
-  const syncService = new LiveSyncService(provider, createLiveSyncRepository(getDb));
+  const syncService = new LiveSyncService(
+    provider,
+    createLiveSyncRepository(getDb),
+  );
   return (dateStr: string) => syncService.syncDate(dateStr);
 }
 
@@ -48,12 +55,18 @@ function createBoxscoreProvider() {
 }
 
 export const gamesRoutes = new Elysia({ prefix: '/api/games' })
-  .get('/today', async () => listTodayGames(new Date(), gameRepository, { syncDate: createSyncDateHandler() }))
+  .get('/today', async () =>
+    listTodayGames(new Date(), gameRepository, {
+      syncDate: createSyncDateHandler(),
+    }),
+  )
   .get('/live', async () => listLiveGames())
   .get(
     '/by-date',
     async ({ query }) =>
-      listGamesByDate(query.date, gameRepository, { syncDate: createSyncDateHandler() }),
+      listGamesByDate(query.date, gameRepository, {
+        syncDate: createSyncDateHandler(),
+      }),
     { query: byDateQuerySchema },
   )
   .get(
@@ -66,7 +79,9 @@ export const gamesRoutes = new Elysia({ prefix: '/api/games' })
         getGameBoxscore(gameId, statsRepository, { provider }),
         statsRepository.findGameBoxscoreMeta(gameId),
       ]);
-      const records = await getGameTeamRecords(game, meta?.externalId ?? null, { provider });
+      const records = await getGameTeamRecords(game, meta?.externalId ?? null, {
+        provider,
+      });
       return {
         ...game,
         ...records,

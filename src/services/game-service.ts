@@ -1,10 +1,17 @@
-import { CACHE_TTL_MS, defaultCacheStore, type CacheStore } from '../providers/cache-store';
+import {
+  CACHE_TTL_MS,
+  defaultCacheStore,
+  type CacheStore,
+} from '../providers/cache-store';
 import type {
   ExternalGameTeamRecords,
   ExternalTeamStanding,
   NbaDataProvider,
 } from '../providers/nba-provider';
-import { gameRepository, type GameRepository } from '../repositories/game-repository';
+import {
+  gameRepository,
+  type GameRepository,
+} from '../repositories/game-repository';
 import type { GameDto } from '../types/game';
 import { NotFoundError } from '../utils/errors';
 import { getNbaDayUtcRange, getNbaTodayDateString } from '../utils/nba-date';
@@ -69,7 +76,9 @@ export async function getGameById(
 }
 
 export interface GameRecordsOptions {
-  provider?: Partial<Pick<NbaDataProvider, 'fetchGameTeamRecords' | 'fetchStandings'>>;
+  provider?: Partial<
+    Pick<NbaDataProvider, 'fetchGameTeamRecords' | 'fetchStandings'>
+  >;
   cache?: CacheStore;
 }
 
@@ -88,7 +97,9 @@ export async function getGameTeamRecords(
     }
 
     if (externalId && options.provider?.fetchGameTeamRecords) {
-      const records = await options.provider.fetchGameTeamRecords(externalId).catch(() => null);
+      const records = await options.provider
+        .fetchGameTeamRecords(externalId)
+        .catch(() => null);
       if (records && (records.homeRecord || records.awayRecord)) {
         cache.set(cacheKey, records, CACHE_TTL_MS.PAST_GAMES);
         return records;
@@ -109,7 +120,9 @@ export async function getGameTeamRecords(
     }
 
     const findRecord = (abbr: string): string | null => {
-      const entry = standings?.find((s) => s.teamAbbreviation.toUpperCase() === abbr.toUpperCase());
+      const entry = standings?.find(
+        (s) => s.teamAbbreviation.toUpperCase() === abbr.toUpperCase(),
+      );
       return entry ? `${entry.wins}-${entry.losses}` : null;
     };
 
@@ -121,7 +134,9 @@ export async function getGameTeamRecords(
   }
 
   if (externalId && options.provider?.fetchGameTeamRecords) {
-    const records = await options.provider.fetchGameTeamRecords(externalId).catch(() => null);
+    const records = await options.provider
+      .fetchGameTeamRecords(externalId)
+      .catch(() => null);
     if (records) {
       return records;
     }

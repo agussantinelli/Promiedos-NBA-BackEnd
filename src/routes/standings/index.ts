@@ -15,6 +15,7 @@ function createStandingsProvider() {
   });
 }
 
-export const standingsRoutes = new Elysia({ prefix: '/api/standings' }).get('/', async () =>
-  getStandings(standingRepository, createStandingsProvider()),
+export const standingsRoutes = new Elysia({ prefix: '/api/standings' }).get(
+  '/',
+  async () => getStandings(standingRepository, createStandingsProvider()),
 );

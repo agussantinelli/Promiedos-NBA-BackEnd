@@ -1,6 +1,11 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
-import type { BroadcasterInfo, Database, GameStatus, QuarterScores } from '../db/schema';
+import type {
+  BroadcasterInfo,
+  Database,
+  GameStatus,
+  QuarterScores,
+} from '../db/schema';
 import type { GameDto } from '../types/game';
 
 export interface GameRepository {
@@ -33,7 +38,9 @@ interface JoinedGameRow {
   awayTeamPrimaryColor: string | null;
 }
 
-function normalizeBroadcasters(value: BroadcasterInfo[] | string | null | undefined): BroadcasterInfo[] {
+function normalizeBroadcasters(
+  value: BroadcasterInfo[] | string | null | undefined,
+): BroadcasterInfo[] {
   if (Array.isArray(value)) {
     return value;
   }
@@ -108,7 +115,9 @@ function baseGamesQuery(database: Kysely<Database>) {
     ]);
 }
 
-export function createGameRepository(database?: Kysely<Database>): GameRepository {
+export function createGameRepository(
+  database?: Kysely<Database>,
+): GameRepository {
   const resolveDb = () => database ?? getDb();
 
   return {
@@ -134,7 +143,9 @@ export function createGameRepository(database?: Kysely<Database>): GameRepositor
     },
 
     async findById(id) {
-      const row = await baseGamesQuery(resolveDb()).where('g.id', '=', id).executeTakeFirst();
+      const row = await baseGamesQuery(resolveDb())
+        .where('g.id', '=', id)
+        .executeTakeFirst();
       return row ? mapGameRow(row) : undefined;
     },
   };
