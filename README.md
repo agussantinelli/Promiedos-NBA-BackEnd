@@ -22,10 +22,12 @@
   <img src="https://img.shields.io/badge/TypeBox-Validation-4F46E5?style=for-the-badge" alt="TypeBox"/>
   <img src="https://img.shields.io/badge/@elysiajs/cors-1.4.3-6366F1?style=for-the-badge" alt="Elysia CORS"/>
   <img src="https://img.shields.io/badge/Kysely-0.29.10-000000?style=for-the-badge" alt="Kysely"/>
+  <img src="https://img.shields.io/badge/kysely--postgres--js-5.1.0-000000?style=for-the-badge" alt="kysely-postgres-js"/>
   <img src="https://img.shields.io/badge/PostgreSQL-postgres--js%203.4.11-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
   <img src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/Bun%20Test-Unit%20%26%20Integration-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
+  <img src="https://img.shields.io/badge/Bun%20Test-113%20Tests-000000?style=for-the-badge&logo=bun&logoColor=white" alt="Bun Test"/>
   <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
+  <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
   <img src="https://img.shields.io/badge/ESPN%20API%20%26%20RSS-Live%20Sync-CC0000?style=for-the-badge" alt="ESPN API & RSS"/>
 </div>
@@ -298,48 +300,56 @@
 
 <h2>🔌 Ingesta Externa, Proveedores y Caché TTL</h2>
 <p>
-  El consumo de datos reales de la NBA se abstrae detrás del contrato <code>NbaDataProvider</code> para desacoplar la API interna de las fuentes externas.
+  El consumo de datos reales de la NBA se abstrae detrás del contrato <code>NbaDataProvider</code> para desacoplar completamente la API interna y el modelo relacional de las particularidades de cada fuente externa o feed de noticias.
 </p>
 <ul>
-  <li><strong>Proveedores activos (<code>src/providers/</code>):</strong> Adaptadores para ESPN Scoreboard/Boxscore/Roster, CDN NBA y feeds RSS de noticias.</li>
-  <li><strong>Cliente HTTP resiliente (<code>http-client.ts</code>):</strong> Manejo centralizado de timeouts, reintentos y parseo validado con TypeBox antes de persistir o cachear.</li>
-  <li><strong>Caché LRU + TTL (<code>cache-store.ts</code>):</strong> Reduce latencia y protege contra rate limits externos; <code>live-sync-service.ts</code> invalida y sincroniza partidos, standings y rosters bajo demanda.</li>
+  <li><strong>Proveedores activos (<code>src/providers/</code>):</strong> <code>EspnNbaDataProvider</code> sincroniza scoreboard diario, standings, broadcasters oficiales, rosters completos y calendario de equipos; <code>RssNewsProvider</code> ingesta y normaliza titulares en tiempo real para <code>/api/news</code>.</li>
+  <li><strong>Cliente HTTP resiliente (<code>http-client.ts</code>):</strong> Centraliza timeouts configurables, reintentos ante fallos transitorios y parseo validado mediante esquemas TypeBox antes de entregar datos a los servicios.</li>
+  <li><strong>Caché LRU + TTL (<code>cache-store.ts</code>):</strong> Almacena respuestas calientes por clave de dominio (ej. partidos en vivo, líderes, noticias e historia) evitando sobrecargar las APIs externas y reduciendo drásticamente la latencia de respuesta.</li>
+  <li><strong>Sincronización bajo demanda (<code>live-sync-service.ts</code>):</strong> Coordina la ingesta de jornadas, standings, boxscores faltantes y traspasos de roster, invalidando selectivamente las claves de caché afectadas tras persistir en PostgreSQL.</li>
+  <li><strong>Aislamiento de fallos:</strong> Si una fuente externa responde con error o timeout, los proveedores registran el incidente y permiten servir datos ya persistidos sin derribar la API.</li>
 </ul>
 
 <hr/>
 
 <h2>🧮 Lógica de Dominio NBA y Cómputo Estadístico</h2>
 <p>
-  Las reglas de negocio viven en funciones puras y servicios desacoplados tanto del transporte HTTP como del query builder SQL.
+  Todas las reglas de negocio del baloncesto viven en funciones puras y servicios desacoplados tanto del transporte HTTP de Elysia como del query builder SQL de Kysely, facilitando su testeo determinista 1:1.
 </p>
 <ul>
-  <li><strong>Métricas individuales y avanzadas (<code>stats-math.ts</code>):</strong> Cálculo de <code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>SPG</code>, <code>BPG</code>, <code>Stocks</code> (robos + tapones), <code>TC%</code>, <code>3P%</code> y <code>TL%</code>.</li>
-  <li><strong>Eficiencia colectiva:</strong> Cómputo y persistencia de <code>ORtg</code>, <code>DRtg</code>, <code>Net Rtg</code> y <code>Pace</code> por franquicia en <code>team_season_stats</code>.</li>
-  <li><strong>Rankings y récords históricos:</strong> Regla mínima del <code>70%</code> de partidos jugados en <code>/api/stats/leaders</code> y cálculo de récords de equipo al momento exacto de partidos pasados.</li>
+  <li><strong>Métricas individuales y Stocks (<code>stats-math.ts</code>):</strong> Calcula promedios por partido (<code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>SPG</code>, <code>BPG</code>, <code>MPG</code>), porcentajes de tiro (<code>TC%</code>, <code>3P%</code>, <code>TL%</code>) y la métrica combinada <code>Stocks</code> (<code>steals + blocks</code>), protegiendo cada fórmula contra divisiones por cero.</li>
+  <li><strong>Eficiencia colectiva de franquicias:</strong> Computa y persiste <code>Pace</code> (posesiones por partido), <code>ORtg</code> (puntos por cada 100 posesiones), <code>DRtg</code> (puntos permitidos por cada 100 posesiones) y <code>Net Rtg</code> en <code>team_season_stats</code>.</li>
+  <li><strong>Rankings de líderes (<code>stats-service.ts</code>):</strong> Aplica la regla mínima del <code>70%</code> de partidos disputados por el equipo para calificar en <code>/api/stats/leaders</code> y soporta ordenamiento dinámico por cualquier categoría estadística.</li>
+  <li><strong>Récords contextuales por partido:</strong> Calcula el récord acumulado de cada franquicia al momento exacto de partidos históricos finalizados, diferenciándolo de los récords vigentes en partidos programados o en vivo.</li>
+  <li><strong>Zonas horarias y continuidad histórica:</strong> Resuelve la jornada NBA en <code>America/Argentina/Buenos_Aires</code> (<code>nba-date.ts</code>) y separa jugadores activos de leyendas históricas (<code>is_active</code>, <code>era</code>) manteniendo continuidad oficial NBA/ABA.</li>
 </ul>
 
 <hr/>
 
 <h2>🗄️ Persistencia PostgreSQL, Migraciones y Seeding</h2>
 <p>
-  Toda la persistencia opera sobre PostgreSQL con <strong>Kysely</strong>, <code>CamelCasePlugin</code> y migraciones versionadas de forma estricta.
+  Toda la persistencia opera sobre PostgreSQL usando <strong>postgres-js</strong> y <strong>Kysely</strong> con <code>CamelCasePlugin</code>, manteniendo integridad referencial estricta entre entidades vivas y archivo histórico.
 </p>
 <ul>
-  <li><strong>Esquema y migraciones (<code>001</code>–<code>011</code>):</strong> Cubren franquicias, temporadas, <code>player_team_tenures</code>, boxscores, broadcasters, premios, campeonatos NBA/ABA, HOF, crónicas, relocalizaciones, escudos, dorsales retirados y rivalidades.</li>
-  <li><strong>Seeding idempotente:</strong> <code>db:seed</code> inicializa la liga, temporada activa y 30 franquicias; <code>db:seed-history</code> carga todo el archivo histórico modularizado en <code>src/db/history/</code>.</li>
-  <li><strong>Consultas eficientes:</strong> Uso de transacciones explícitas, índices compuestos y agregaciones tipadas sin exponer entidades SQL crudas en las rutas.</li>
+  <li><strong>Migraciones versionadas (<code>001</code>–<code>011</code>):</strong> Cubren ligas, temporadas, franquicias con coordenadas y datos de arenas, <code>player_team_tenures</code> (historial de traspasos), boxscores completos, broadcasters, premios, campeonatos NBA/ABA, HOF, efemérides, crónicas, relocalizaciones, escudos históricos, dorsales retirados y rivalidades.</li>
+  <li><strong>Repositorios tipados (<code>src/repositories/</code>):</strong> Centralizan queries SQL explícitas sin <code>SELECT *</code>, usando índices compuestos, agregaciones <code>jsonArrayFrom</code> y transacciones explícitas (<code>trx</code>) para operaciones multi-tabla.</li>
+  <li><strong>Seeding base idempotente (<code>db:seed</code>):</strong> Inicializa la liga NBA, la temporada activa y las 30 franquicias con sus fichas técnicas y detalles de estadio mediante <code>onConflict</code>.</li>
+  <li><strong>Seeding histórico modular (<code>db:seed-history</code>):</strong> Unifica en <code>src/db/history/</code> los catálogos de jugadores/leyendas, premios (<code>MVP</code>, <code>FMVP</code>, <code>DPOY</code>, <code>ROY</code>, <code>6MOY</code>, <code>MIP</code>, <code>ALL_STAR</code>, <code>HOF</code>, anillos), campeonatos y rotaciones, récords, efemérides, perfiles, crónicas, relocalizaciones, escudos, dorsales retirados y rivalidades en una única transacción idempotente.</li>
+  <li><strong>Integridad de esquema:</strong> Todos los tipos <code>Database</code>, <code>*Table</code> y <code>*Row</code> conviven en <code>src/db/schema.ts</code> sincronizados con cada migración.</li>
 </ul>
 
 <hr/>
 
 <h2>🛡️ Validación TypeBox, Seguridad y Observabilidad</h2>
 <p>
-  Cada endpoint valida entradas y salidas en tiempo de ejecución y mantiene trazabilidad homogénea ante errores.
+  Cada endpoint valida entradas y salidas en tiempo de ejecución mediante TypeBox nativo de Elysia, asegurando contratos predecibles hacia el FrontEnd y trazabilidad limpia ante cualquier incidente.
 </p>
 <ul>
-  <li><strong>Validación nativa Elysia:</strong> Contratos TypeBox (<code>t</code>) en parámetros, queries y cuerpos de respuesta.</li>
-  <li><strong>Gestión de errores (<code>errors.ts</code>):</strong> Jerarquía <code>AppError</code> (<code>400</code>, <code>404</code>, <code>500</code>) serializada de forma consistente sin filtrar stack traces en producción.</li>
-  <li><strong>Configuración y logging:</strong> Validación estricta de variables de entorno en <code>env.ts</code> (sin valores hardcodeados ni wildcard CORS en producción) y logs estructurados en <code>logger.ts</code>.</li>
+  <li><strong>Validación de contratos (<code>src/routes/</code>):</strong> Parámetros de ruta, query strings y payloads se declaran con <code>t</code> de Elysia para rechazar entradas inválidas con <code>400 Bad Request</code> antes de alcanzar la capa de servicio.</li>
+  <li><strong>Jerarquía de errores (<code>errors.ts</code>):</strong> Mapea <code>BadRequestError</code> (<code>400</code>), <code>NotFoundError</code> (<code>404</code>) y errores internos (<code>500</code>) de forma uniforme en el hook global <code>.onError()</code> sin filtrar stack traces en producción.</li>
+  <li><strong>Configuración estricta (<code>env.ts</code>):</strong> Valida al arranque todas las variables requeridas (<code>DATABASE_URL</code>, <code>PORT</code>, <code>HOST</code>, <code>CORS_ORIGIN</code>), prohibiendo valores hardcodeados o comodines CORS (<code>*</code>) en producción.</li>
+  <li><strong>Logging dual por entorno (<code>logger.ts</code>):</strong> Emite líneas legibles con ubicación exacta del error en desarrollo, JSON estructurado con redacción de secretos en producción y salida silenciosa durante <code>bun test</code>.</li>
+  <li><strong>Correlación de requests:</strong> Asigna un <code>x-request-id</code> único por petición para seguir fallos de extremo a extremo junto a los hooks del FrontEnd.</li>
 </ul>
 
 <hr/>
@@ -347,7 +357,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fase 3 completada):</strong> <code>bun test</code> con cobertura 1:1 en repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
+  <p><strong>Estado real actual (Fases 0–7 completadas + Seed Histórico 8–10):</strong> <code>bun test</code> ejecuta <code>113</code> tests en <code>27</code> archivos con cobertura 1:1 en proveedores, repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
 </blockquote>
 
 <table>
@@ -361,37 +371,34 @@
   </thead>
   <tbody>
     <tr>
-      <td><strong>Unit Tests</strong></td>
-      <td><code>11</code> archivos / <code>50</code> tests</td>
-      <td><code>bun test</code> (en subcarpetas <code>tests/</code>)</td>
-      <td><strong>Obligatorio 1:1</strong> para <code>src/repositories/</code>, <code>src/services/</code> y <code>src/utils/</code> (<code>test-enforcement</code>, <code>test-structure</code>).</td>
-    </tr>
-    <tr>
-      <td><strong>Integration Tests</strong></td>
-      <td><code>4</code> archivos / <code>16</code> tests</td>
-      <td><code>bun test</code> + <code>app.handle(new Request(...))</code> + PostgreSQL</td>
-      <td>Flujos HTTP completos, validación TypeBox y queries reales Kysely.</td>
+      <td><strong>Unit &amp; Integration Tests</strong></td>
+      <td><code>27</code> archivos / <code>113</code> tests</td>
+      <td><code>bun test</code> (<code>src/*/tests/</code> + <code>tests/integration/</code>)</td>
+      <td><strong>Obligatorio 1:1</strong> en <code>providers/</code>, <code>repositories/</code>, <code>services/</code> y <code>utils/</code> + flujos HTTP con TypeBox y Kysely.</td>
     </tr>
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> (residen en FrontEnd)</td>
-      <td>Playwright (ejecutado desde <code>Promiedos-NBA-FrontEnd</code> contra esta API)</td>
+      <td>Playwright (ejecutado desde <code>Promiedos-NBA-FrontEnd</code> en Fase 14)</td>
       <td>Flujos completos usuario → UI → API → DB.</td>
     </tr>
   </tbody>
 </table>
 
-<h3>Comandos de Verificación y Calidad</h3>
+<h3>Comandos de Verificación y Base de Datos</h3>
 <pre><code># Chequeo de tipos TypeScript estricto
 bun run typecheck
 # Bundle productivo para Bun
 bun run build
-# Formateo con Prettier
+# Formateo con Prettier y linting con ESLint
 bun run format
-# Linting (script definido; requiere instalar ESLint en cierre de Fase 0)
 bun run lint
-# Tests integrados con Bun (se poblarán desde Fase 1)
+# Suite unitaria e integración (113 tests en 27 archivos)
 bun test
+# Migraciones y seeding idempotente
+bun run db:migrate
+bun run db:seed
+bun run db:seed-history
 </code></pre>
 
 <p>👉 Ver guía completa en <a href="./docs/guides/02_TESTING.md"><strong><code>docs/guides/02_TESTING.md</code></strong></a>.</p>
@@ -403,14 +410,14 @@ bun test
 <pre><code>Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 20 skills normativas atómicas
+│   └── skills/                             # 21 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (typecheck, lint, test, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, dominio/DB, seguridad, API y ADRs
 │   ├── tech/                               # Stack, Bun, Elysia, Kysely, ingesta/caché y cloud
 │   └── guides/                             # Setup, testing, convenciones, deploy y runbook
 ├── src/
-│   ├── db/                                 # Conexión Kysely lazy, migraciones, schema y seed
+│   ├── db/                                 # Conexión Kysely, migraciones (001–011), history/, seed y seed-history
 │   ├── providers/                          # Proveedores externos NBA, RSS, HTTP client y caché
 │   ├── repositories/                       # Queries Kysely y mapeo a DTO (+ tests/)
 │   ├── routes/                             # Plugins Elysia por dominio (/api/*)
