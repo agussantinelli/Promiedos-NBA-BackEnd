@@ -1,10 +1,17 @@
 export type {
   ChampionshipLineupSeed,
+  ChampionshipRotationSeed,
   ChampionshipSeed,
   DailyFactSeed,
+  FranchiseLogoEraSeed,
+  FranchiseRelocationSeed,
+  FranchiseRivalrySeed,
   HistoricalRecordSeed,
+  HistoricalStorySeed,
   HistoryAwardSeed,
   HistoryPlayerSeed,
+  RetiredJerseySeed,
+  StoryCategory,
   TeamHistoryProfileSeed,
   TeamHofSeed,
 } from './types';
@@ -12,7 +19,17 @@ export type {
 export { HISTORY_PLAYERS } from './players';
 export { HISTORY_AWARDS } from './awards';
 export { HISTORY_CHAMPIONSHIPS } from './championships';
+export { CHAMPIONSHIP_ROTATIONS } from './championship-rotations';
 export { TEAM_HOF_ENTRIES } from './hall-of-fame';
 export { HISTORICAL_RECORDS } from './records';
 export { DAILY_FACTS } from './daily-facts';
 export { TEAM_HISTORY_PROFILES } from './team-profiles';
+export { HISTORICAL_STORIES } from './stories';
+export {
+  FRANCHISE_RELOCATIONS,
+  FRANCHISE_HISTORICAL_LOGOS,
+} from './relocations-and-logos';
+export {
+  RETIRED_JERSEYS,
+  FRANCHISE_RIVALRIES,
+} from './retired-jerseys-and-rivalries';

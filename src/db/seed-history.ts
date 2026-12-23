@@ -1,11 +1,17 @@
 import { sql } from 'kysely';
 import { getDb } from './index';
 import {
+  CHAMPIONSHIP_ROTATIONS,
   DAILY_FACTS,
+  FRANCHISE_HISTORICAL_LOGOS,
+  FRANCHISE_RELOCATIONS,
+  FRANCHISE_RIVALRIES,
   HISTORICAL_RECORDS,
+  HISTORICAL_STORIES,
   HISTORY_AWARDS,
   HISTORY_CHAMPIONSHIPS,
   HISTORY_PLAYERS,
+  RETIRED_JERSEYS,
   TEAM_HISTORY_PROFILES,
   TEAM_HOF_ENTRIES,
 } from './history';
@@ -355,10 +361,243 @@ async function seedHistory(): Promise<void> {
         )
         .execute();
     }
+
+    const resolvePlayerId = (
+      playerKey: string | null,
+      fullName: string | null,
+    ): number | null => {
+      if (playerKey) {
+        const byKey = playerIdByKey.get(playerKey);
+        if (byKey !== undefined) {
+          return byKey;
+        }
+      }
+      if (fullName) {
+        const byName = playerIdByName.get(normalizeName(fullName));
+        if (byName !== undefined) {
+          return byName;
+        }
+      }
+      return null;
+    };
+
+    for (const story of HISTORICAL_STORIES) {
+      const relatedTeamIds = story.relatedTeamAbbrs
+        .map((abbr) => teamIdByAbbr.get(abbr.toUpperCase()))
+        .filter((id): id is number => id !== undefined);
+
+      await trx
+        .insertInto('historicalStories')
+        .values({
+          slug: story.slug,
+          title: story.title,
+          category: story.category,
+          era: story.era,
+          league: story.league,
+          year: story.year,
+          summary: story.summary,
+          bodyMarkdown: story.bodyMarkdown,
+          relatedTeamIds: sql`${JSON.stringify(relatedTeamIds)}::jsonb`,
+          featured: story.featured,
+        })
+        .onConflict((oc) =>
+          oc.column('slug').doUpdateSet({
+            title: story.title,
+            category: story.category,
+            era: story.era,
+            league: story.league,
+            year: story.year,
+            summary: story.summary,
+            bodyMarkdown: story.bodyMarkdown,
+            relatedTeamIds: sql`${JSON.stringify(relatedTeamIds)}::jsonb`,
+            featured: story.featured,
+          }),
+        )
+        .execute();
+    }
+
+    for (const relocation of FRANCHISE_RELOCATIONS) {
+      const teamId = teamIdByAbbr.get(relocation.teamAbbr.toUpperCase());
+      if (teamId === undefined) {
+        continue;
+      }
+
+      await trx
+        .insertInto('franchiseRelocations')
+        .values({
+          teamId,
+          orderIndex: relocation.orderIndex,
+          startYear: relocation.startYear,
+          endYear: relocation.endYear,
+          city: relocation.city,
+          teamName: relocation.teamName,
+          leagueAtTime: relocation.leagueAtTime,
+          arenaName: relocation.arenaName,
+          notes: relocation.notes,
+        })
+        .onConflict((oc) =>
+          oc.columns(['teamId', 'orderIndex']).doUpdateSet({
+            startYear: relocation.startYear,
+            endYear: relocation.endYear,
+            city: relocation.city,
+            teamName: relocation.teamName,
+            leagueAtTime: relocation.leagueAtTime,
+            arenaName: relocation.arenaName,
+            notes: relocation.notes,
+          }),
+        )
+        .execute();
+    }
+
+    for (const logo of FRANCHISE_HISTORICAL_LOGOS) {
+      const teamId = teamIdByAbbr.get(logo.teamAbbr.toUpperCase());
+      if (teamId === undefined) {
+        continue;
+      }
+
+      await trx
+        .insertInto('franchiseLogos')
+        .values({
+          teamId,
+          startYear: logo.startYear,
+          endYear: logo.endYear,
+          eraLabel: logo.eraLabel,
+          logoUrl: logo.logoUrl,
+          description: logo.description,
+        })
+        .onConflict((oc) =>
+          oc.columns(['teamId', 'startYear']).doUpdateSet({
+            endYear: logo.endYear,
+            eraLabel: logo.eraLabel,
+            logoUrl: logo.logoUrl,
+            description: logo.description,
+          }),
+        )
+        .execute();
+    }
+
+    for (const jersey of RETIRED_JERSEYS) {
+      const teamId = teamIdByAbbr.get(jersey.teamAbbr.toUpperCase());
+      if (teamId === undefined) {
+        continue;
+      }
+
+      const playerId = resolvePlayerId(jersey.playerKey, jersey.honoreeName);
+
+      await trx
+        .insertInto('retiredJerseys')
+        .values({
+          teamId,
+          jerseyNumber: jersey.jerseyNumber,
+          honoreeName: jersey.honoreeName,
+          playerId,
+          retiredYear: jersey.retiredYear,
+          role: jersey.role,
+          notes: jersey.notes,
+        })
+        .onConflict((oc) =>
+          oc.columns(['teamId', 'jerseyNumber', 'honoreeName']).doUpdateSet({
+            playerId,
+            retiredYear: jersey.retiredYear,
+            role: jersey.role,
+            notes: jersey.notes,
+          }),
+        )
+        .execute();
+    }
+
+    for (const rivalry of FRANCHISE_RIVALRIES) {
+      const firstTeamId = teamIdByAbbr.get(rivalry.teamAAbbr.toUpperCase());
+      const secondTeamId = teamIdByAbbr.get(rivalry.teamBAbbr.toUpperCase());
+      if (firstTeamId === undefined || secondTeamId === undefined) {
+        continue;
+      }
+
+      await trx
+        .insertInto('franchiseRivalries')
+        .values({
+          slug: rivalry.slug,
+          firstTeamId,
+          secondTeamId,
+          title: rivalry.title,
+          eraPeak: rivalry.eraPeak,
+          playoffSeriesCount: rivalry.playoffSeriesCount,
+          summary: rivalry.summary,
+          signatureMoment: rivalry.signatureMoment,
+        })
+        .onConflict((oc) =>
+          oc.column('slug').doUpdateSet({
+            firstTeamId,
+            secondTeamId,
+            title: rivalry.title,
+            eraPeak: rivalry.eraPeak,
+            playoffSeriesCount: rivalry.playoffSeriesCount,
+            summary: rivalry.summary,
+            signatureMoment: rivalry.signatureMoment,
+          }),
+        )
+        .execute();
+    }
+
+    for (const rotation of CHAMPIONSHIP_ROTATIONS) {
+      const championship = await trx
+        .selectFrom('championships')
+        .select(['id'])
+        .where('league', '=', rotation.league)
+        .where('year', '=', rotation.year)
+        .executeTakeFirst();
+
+      if (!championship) {
+        continue;
+      }
+
+      const sixthManPlayerId = resolvePlayerId(
+        rotation.sixthManKey,
+        rotation.sixthManName,
+      );
+
+      await trx
+        .updateTable('championships')
+        .set({
+          sixthManName: rotation.sixthManName,
+          sixthManPlayerId,
+          sixthManNotes: rotation.sixthManNotes,
+          finalsMvpStats: rotation.finalsMvpStats,
+        })
+        .where('id', '=', championship.id)
+        .execute();
+
+      if (rotation.historicLineup && rotation.historicLineup.length > 0) {
+        const existingLineup = await trx
+          .selectFrom('championshipLineups')
+          .select(['id'])
+          .where('championshipId', '=', championship.id)
+          .execute();
+
+        if (existingLineup.length === 0) {
+          for (const slot of rotation.historicLineup) {
+            const playerId = resolvePlayerId(slot.playerKey, slot.playerName);
+            if (playerId === null) {
+              continue;
+            }
+
+            await trx
+              .insertInto('championshipLineups')
+              .values({
+                championshipId: championship.id,
+                playerId,
+                position: slot.position,
+                isFinalsMvp: slot.isFinalsMvp ?? false,
+              })
+              .execute();
+          }
+        }
+      }
+    }
   });
 
   console.log(
-    'Historical seed completed: awards, records, championships, HOF and daily facts',
+    'Historical seed completed: awards, records, championships, HOF, daily facts, stories, relocations, logos, retired jerseys and rivalries',
   );
 }
 
