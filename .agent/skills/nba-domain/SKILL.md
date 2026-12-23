@@ -23,7 +23,10 @@ Directrices de negocio para mantener consistencia semántica y matemática en to
    - **Redondeo:** Mantener precisión interna en `number` y redondear consistentemente a 1 decimal (o 2 en porcentajes) en los DTOs de salida.
 4. **Zonas Horarias (Argentina UTC-3):** Almacenar timestamps en UTC (`TIMESTAMPTZ`) y resolver la jornada actual (`today`) y filtros por fecha (`by-date?date=YYYY-MM-DD`) usando **`America/Argentina/Buenos_Aires`** en `src/utils/nba-date.ts`.
 5. **Historial de Planteles y Traspasos (`player_team_tenures`):** Nunca sobrescribir el historial de un jugador al ser traspasado; cerrar su etapa activa anterior (`is_active = false`, `left_at`) y abrir una nueva etapa activa en el equipo destino.
-6. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga (`leagues.quarter_minutes`) para habilitar Fase 12/13 (FIBA 40 min, EuroLeague, ACB, LNB).
+6. **Identidad Histórica y Continuidad NBA/ABA:**
+   - Separar jugadores activos de leyendas históricas mediante `players.is_active` (`true`/`false`) y `players.era` (`'NBA' | 'ABA' | 'BOTH'`); `findRosterPlayers` filtra `is_active = true` para no contaminar planteles actuales.
+   - En `championships`, separar `franchise_id` (continuidad de franquicia, ej. Minneapolis → LAL, Syracuse → PHI, Seattle → OKC, Pacers/Nets ABA) de `team_name_at_time`; franquicias extintas (*Baltimore Bullets 1948*, *Kentucky Colonels*, etc.) llevan `franchise_id = null`.
+7. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga (`leagues.quarter_minutes`) para habilitar Fase 13/17 (FIBA 40 min, EuroLeague, ACB, LNB).
 
 ## ✅ Checklist de Verificación
 
