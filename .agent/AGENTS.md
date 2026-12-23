@@ -22,7 +22,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 6** | Boxscores completos (`008`), `stats-math` (`Stocks`), `/api/stats/leaders`, `/api/players/:id/stats` y `/api/teams/:id/stats` | ✅ Completada |
 | **Fase 7** | Tiempo Real UI, Noticias y Resiliencia en FrontEnd | ✅ Completada |
 | **Fase 8** | Archivo Histórico (NBA/ABA, Palmarés, HoF, Dato del día, Perfiles `009`–`010`) | ✅ Completada |
-| **Fase 9** | Seeding Histórico Masivo NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
+| **Fase 9** | Seeding Histórico Masivo (`011` + `db:seed-history`), `/api/players/:id/history`, `/api/teams/:id/history` y mejora sideral `/players/[id]` & `/teams/[id]` | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
 | **Fase 11–12** | Trayectoria/MVP Tracker/Mapa y Equipos Históricos Icónicos | ⬜ Pendiente |
 | **Fase 13–17** | Mundial FIBA y JJOO, E2E Playwright, Hardening, Producción y Multi-Liga | ⬜ Pendiente |
@@ -84,7 +84,8 @@ Promiedos-NBA-BackEnd/
 - `bun run lint` — Ejecuta ESLint sobre `src/**/*.ts`.
 - `bun run db:migrate` — Ejecuta migraciones pendientes en PostgreSQL con Kysely `Migrator`.
 - `bun run db:seed` — Carga liga NBA, temporada activa y 30 franquicias de forma idempotente.
-- `bun run db:seed-history` — Carga archivo histórico completo (`src/db/history/`): jugadores/leyendas, premios, campeonatos NBA/ABA, HOF, récords, efemérides y perfiles de club.
+- `bun run db:seed-history` — Carga archivo histórico completo (`src/db/history/`): jugadores/leyendas, premios, campeonatos NBA/ABA, HOF, récords, efemérides, perfiles de club, crónicas, relocalizaciones, escudos, dorsales retirados y rivalidades.
+- `bun run db:sync-photos` — Sincroniza `players.photo_url` desde ESPN, `nba_api` (`cdn.nba.com`) y el catálogo curado de leyendas (`player-photos.ts`).
 
 ### Variables de Entorno (`.env` — cargado automáticamente por Bun)
 | Variable | Obligatoria | Valor por Defecto / Ejemplo | Notas |
