@@ -108,7 +108,7 @@
     <tr>
       <td><strong>Fase 10</strong></td>
       <td>Crónicas, mejores historias y datos curiosos NBA/ABA (fusión NBA–ABA, Atenas 2004, Shai×PG/Kawhi, veto CP3, Kobe, Magic)</td>
-      <td>🟡 Seed ✅</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
