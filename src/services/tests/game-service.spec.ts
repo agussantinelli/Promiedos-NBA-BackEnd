@@ -91,6 +91,65 @@ describe('game-service', () => {
     expect(findByUtcRange).not.toHaveBeenCalled();
   });
 
+  it('includes yesterday live game in today tab and today 00:00 live game in yesterday tab until final', async () => {
+    const now = new Date('2026-01-15T03:15:00.000Z');
+    const yesterdayLiveGame: GameDto = {
+      ...sampleGame,
+      id: 10,
+      status: 'live',
+      scheduledAt: '2026-01-15T02:00:00.000Z',
+    };
+    const midnightLiveGame: GameDto = {
+      ...sampleGame,
+      id: 11,
+      status: 'live',
+      scheduledAt: '2026-01-15T03:00:00.000Z',
+    };
+
+    const repository: GameRepository = {
+      findByUtcRange: mock(async (start) =>
+        start.toISOString() === '2026-01-14T03:00:00.000Z'
+          ? [yesterdayLiveGame]
+          : [midnightLiveGame],
+      ),
+      findLiveGames: mock(async () => [yesterdayLiveGame, midnightLiveGame]),
+      findById: mock(async () => undefined),
+    };
+
+    const todayResult = await listTodayGames(now, repository);
+    expect(todayResult.date).toBe('2026-01-15');
+    expect(todayResult.games.map((g) => g.id)).toEqual([10, 11]);
+
+    const yesterdayResult = await listGamesByDate('2026-01-14', repository, {
+      now,
+    });
+    expect(yesterdayResult.map((g) => g.id)).toEqual([10, 11]);
+
+    const finishedMidnightGame: GameDto = {
+      ...midnightLiveGame,
+      status: 'final',
+    };
+    const finishedRepo: GameRepository = {
+      findByUtcRange: mock(async (start) =>
+        start.toISOString() === '2026-01-14T03:00:00.000Z'
+          ? [yesterdayLiveGame]
+          : [finishedMidnightGame],
+      ),
+      findLiveGames: mock(async () => [yesterdayLiveGame]),
+      findById: mock(async () => undefined),
+    };
+
+    const yesterdayAfterFinish = await listGamesByDate(
+      '2026-01-14',
+      finishedRepo,
+      { now },
+    );
+    expect(yesterdayAfterFinish.map((g) => g.id)).toEqual([10]);
+
+    const todayAfterFinish = await listTodayGames(now, finishedRepo);
+    expect(todayAfterFinish.games.map((g) => g.id)).toEqual([10, 11]);
+  });
+
   it('returns game when id exists', async () => {
     const repository: GameRepository = {
       findByUtcRange: mock(async () => []),

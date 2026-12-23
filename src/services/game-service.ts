@@ -19,6 +19,28 @@ import { getNbaDayUtcRange, getNbaTodayDateString } from '../utils/nba-date';
 export interface ListGamesOptions {
   syncDate?: (dateStr: string) => Promise<unknown>;
   cache?: CacheStore;
+  now?: Date;
+}
+
+function shiftDateString(dateStr: string, deltaDays: number): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const utc = new Date(Date.UTC(year!, month! - 1, day! + deltaDays));
+  return utc.toISOString().slice(0, 10);
+}
+
+function mergeUniqueGames(base: GameDto[], extra: GameDto[]): GameDto[] {
+  const byId = new Map<number, GameDto>();
+  for (const game of base) {
+    byId.set(game.id, game);
+  }
+  for (const game of extra) {
+    if (!byId.has(game.id)) {
+      byId.set(game.id, game);
+    }
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => a.scheduledAt.localeCompare(b.scheduledAt) || a.id - b.id,
+  );
 }
 
 export async function listGamesByDate(
@@ -35,7 +57,36 @@ export async function listGamesByDate(
     cache.set(syncKey, true, CACHE_TTL_MS.TODAY_GAMES);
   }
 
-  return repository.findByUtcRange(start, end);
+  const baseGames = await repository.findByUtcRange(start, end);
+  const todayStr = getNbaTodayDateString(options.now ?? new Date());
+  const yesterdayStr = shiftDateString(todayStr, -1);
+
+  if (dateStr !== todayStr && dateStr !== yesterdayStr) {
+    return baseGames;
+  }
+
+  const adjacentDate = dateStr === todayStr ? yesterdayStr : todayStr;
+  const adjacentSyncKey = `synced:date:${adjacentDate}`;
+  if (options.syncDate && !cache.get<boolean>(adjacentSyncKey)) {
+    await options.syncDate(adjacentDate).catch(() => undefined);
+    cache.set(adjacentSyncKey, true, CACHE_TTL_MS.TODAY_GAMES);
+  }
+
+  const { start: adjStart, end: adjEnd } = getNbaDayUtcRange(adjacentDate);
+  const liveGames = await repository.findLiveGames();
+  const adjacentLiveGames = liveGames.filter((game) => {
+    if (game.status !== 'live') {
+      return false;
+    }
+    const scheduledMs = new Date(game.scheduledAt).getTime();
+    return scheduledMs >= adjStart.getTime() && scheduledMs < adjEnd.getTime();
+  });
+
+  if (adjacentLiveGames.length === 0) {
+    return baseGames;
+  }
+
+  return mergeUniqueGames(baseGames, adjacentLiveGames);
 }
 
 export async function listTodayGames(
@@ -44,7 +95,7 @@ export async function listTodayGames(
   options: ListGamesOptions = {},
 ): Promise<{ date: string; games: GameDto[] }> {
   const date = getNbaTodayDateString(now);
-  const games = await listGamesByDate(date, repository, options);
+  const games = await listGamesByDate(date, repository, { ...options, now });
   return { date, games };
 }
 
