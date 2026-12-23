@@ -283,29 +283,6 @@ export function createHistoryRepository(
     },
 
     async findDailyFact(month, day, dayOfYear) {
-      const exact = await resolveDb()
-        .selectFrom('dailyFacts')
-        .select([
-          'id',
-          'month',
-          'day',
-          'year',
-          'league',
-          'title',
-          'description',
-          'relatedTeamId',
-          'relatedPlayerId',
-        ])
-        .where('month', '=', month)
-        .where('day', '=', day)
-        .orderBy('year', 'desc')
-        .orderBy('id', 'asc')
-        .executeTakeFirst();
-
-      if (exact) {
-        return exact;
-      }
-
       const allFacts = await resolveDb()
         .selectFrom('dailyFacts')
         .select([
@@ -326,7 +303,9 @@ export function createHistoryRepository(
         return null;
       }
 
-      return allFacts[dayOfYear % allFacts.length] ?? null;
+      const seed = dayOfYear * 31 + month * 17 + day;
+      const index = ((seed * 2654435761) >>> 0) % allFacts.length;
+      return allFacts[index] ?? null;
     },
   };
 }

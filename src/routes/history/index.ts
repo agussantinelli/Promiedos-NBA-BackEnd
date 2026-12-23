@@ -1,5 +1,6 @@
 import { Elysia, t } from 'elysia';
 import {
+  getAllNbaSelections,
   getAllStarSelections,
   getChampions,
   getFactOfTheDay,
@@ -24,4 +25,5 @@ export const historyRoutes = new Elysia({ prefix: '/api/history' })
   })
   .get('/hall-of-fame', async () => getHallOfFame())
   .get('/all-star', async () => getAllStarSelections())
+  .get('/all-nba', async () => getAllNbaSelections())
   .get('/fact-of-the-day', async () => getFactOfTheDay());

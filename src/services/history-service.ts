@@ -46,6 +46,12 @@ export async function getAllStarSelections(
   return repo.findAwardsByTypes(['ALL_STAR']);
 }
 
+export async function getAllNbaSelections(
+  repo: HistoryRepository = historyRepository,
+): Promise<AwardEntryDto[]> {
+  return repo.findAwardsByTypes(['ALL_NBA_1', 'ALL_NBA_2', 'ALL_NBA_3']);
+}
+
 export async function getHallOfFame(
   repo: HistoryRepository = historyRepository,
 ): Promise<AwardEntryDto[]> {

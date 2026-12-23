@@ -2,6 +2,7 @@ import { describe, expect, it, mock } from 'bun:test';
 import type { HistoryRepository } from '../../repositories/history-repository';
 import type { TeamRepository } from '../../repositories/team-repository';
 import {
+  getAllNbaSelections,
   getAllStarSelections,
   getChampions,
   getFactOfTheDay,
@@ -155,6 +156,17 @@ describe('history-service', () => {
     expect(repo.findAwardsByTypes).toHaveBeenCalledWith(['ALL_STAR']);
     await getHallOfFame(repo);
     expect(repo.findAwardsByTypes).toHaveBeenCalledWith(['HOF']);
+  });
+
+  it('queries ALL_NBA_1, ALL_NBA_2 and ALL_NBA_3 selections in getAllNbaSelections', async () => {
+    const repo = createMockHistoryRepo();
+    await getAllNbaSelections(repo);
+
+    expect(repo.findAwardsByTypes).toHaveBeenCalledWith([
+      'ALL_NBA_1',
+      'ALL_NBA_2',
+      'ALL_NBA_3',
+    ]);
   });
 
   it('aggregates palmares by franchise continuity', async () => {
