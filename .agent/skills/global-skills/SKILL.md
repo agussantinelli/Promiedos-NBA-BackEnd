@@ -29,6 +29,7 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 18. **[no-browser](../no-browser/SKILL.md):** Prohibición absoluta del subagente del navegador en Promiedos-NBA.
 19. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs/fallbacks de entorno en código y lectura centralizada desde `.env`.
 20. **[api-providers](../api-providers/SKILL.md):** Contrato `NbaDataProvider`, `http-client.ts` resiliente, validación TypeBox y caché TTL en `src/providers/`.
+21. **[history-seeding](../history-seeding/SKILL.md):** Modularización de `src/db/history/`, resolución de FKs e idempotencia en `db:seed-history`.
 
 ## 🛠️ Uso
 

@@ -15,7 +15,7 @@ Directrices para diagnosticar el comportamiento de la API en local y producción
    - **Producción (`NODE_ENV=production`):** JSON estructurado en una línea con redacción automática de campos sensibles (`authorization`, `password`, `token`, `DATABASE_URL`).
    - **Test (`NODE_ENV=test`):** Silencioso para mantener limpia la salida de `bun test`.
 3. **Correlación de Requests:** Generar `x-request-id` (`crypto.randomUUID()`) en `.onRequest` de `src/app.ts` y devolverlo en la respuesta HTTP para correlacionar logs entre FrontEnd y BackEnd.
-4. **Health & Readiness:** Mantener `GET /health` liviano (liveness) y exponer `/health/ready` en Fase 11 verificando conectividad real a PostgreSQL (`SELECT 1`).
+4. **Health & Readiness:** Mantener `GET /health` liviano (liveness) y exponer `/health/ready` en Fase 15 verificando conectividad real a PostgreSQL (`SELECT 1`).
 5. **Error Tracking Centralizado:** Capturar excepciones no controladas en `.onError(...)` global de `src/app.ts`, mapeando `AppError` a su `statusCode` y devolviendo `500` limpio en errores inesperados.
 
 ## ✅ Checklist de Verificación

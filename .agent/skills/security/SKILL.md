@@ -11,7 +11,7 @@ Estándares de defensa en profundidad para exponer la API REST en desarrollo y p
 
 1. **CORS Estricto en Producción:** En `NODE_ENV=production`, `CORS_ORIGIN` debe definirse explícitamente con los orígenes autorizados del FrontEnd. Prohibido usar `origin: '*'` en producción.
 2. **Validación de Entrada:** Todo endpoint en `src/routes/` debe validar `params`, `query` y `body` con TypeBox (`t`) nativo de Elysia (`additionalProperties: false` en payloads de escritura).
-3. **Headers OWASP & Rate Limiting (Fase 4):** Agregar cabeceras HTTP seguras en hook `onAfterHandle` (o plugin de seguridad) y limitar tasa de requests por IP (`elysia-rate-limit` o equivalente) para mitigar abuso y scraping agresivo.
+3. **Headers OWASP & Rate Limiting (Fase 15):** Agregar cabeceras HTTP seguras en hook `onAfterHandle` (o plugin de seguridad) y limitar tasa de requests por IP (`elysia-rate-limit` o equivalente) para mitigar abuso y scraping agresivo.
 4. **Secretos y Credenciales:**
    - Nunca commitear `.env`, claves de API externas ni `DATABASE_URL` con contraseñas reales.
    - Redactar `authorization`, `cookie` y tokens internos en el logger estructurado.

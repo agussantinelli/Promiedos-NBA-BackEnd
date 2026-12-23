@@ -10,7 +10,9 @@ Directrices obligatorias para la capa de persistencia en `src/db/` y las consult
 ## 📏 Reglas Obligatorias
 
 1. **Tipos de Esquema Únicos (`src/db/schema.ts`):** Definir `Database`, `*Table`, `*Row` (`Selectable`), `New*` (`Insertable`) y `*Update` (`Updateable`) en `src/db/schema.ts`.
-2. **CamelCasePlugin (y Cuidado con JSONB):** `src/db/index.ts` usa `new CamelCasePlugin()`, mapeando `snake_case` SQL ↔ `camelCase` TS. Tener presente que también transforma claves internas de objetos JSONB; si un JSONB requiere claves literales exactas, manejarlo explícitamente.
+2. **CamelCasePlugin (y Cuidado con JSONB / Siglas):** `src/db/index.ts` usa `new CamelCasePlugin()`, mapeando `snake_case` SQL ↔ `camelCase` TS. Tener presente dos reglas:
+   - **JSONB:** también transforma claves internas de objetos JSONB; para insertar/actualizar columnas `jsonb`, usar `sql\`${JSON.stringify(value)}::jsonb\``.
+   - **Evitar segmentos de 1 letra:** nombres como `teamAId` se traducen a `team_aid` (no `team_a_id`); usar siempre palabras completas (`firstTeamId` ↔ `first_team_id`).
 3. **Selects Explícitos y Sin `SELECT *`:** Usar `.select(['id', 'name', ...])` en listados; usar `.executeTakeFirst()` o `.executeTakeFirstOrThrow()` en lugar de indexar `[0]`.
 4. **Anidación en 1 Round-Trip (`jsonArrayFrom` / `jsonObjectFrom`):** Para relaciones (ej. boxscores de un partido o jugadores de un equipo), usar `jsonArrayFrom` / `jsonObjectFrom` de `kysely/helpers/postgres` en lugar de múltiples queries o loops N+1.
 5. **Transacciones Seguras (`trx`):** Toda operación multi-tabla o seed/ingesta va en `await db.transaction().execute(async (trx) => { ... })`. **Prohibido** usar `db` global dentro del callback (usar siempre `trx`).

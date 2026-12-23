@@ -15,4 +15,4 @@ Para garantizar la fiabilidad del dominio NBA, toda lógica de negocio debe tene
 4. **Rutas (Handlers):** Los endpoints en `src/routes/` se validan mediante tests de integración (`integration-testing`) usando `app.handle(new Request(...))` en `tests/integration/`.
 5. **Creación Simultánea:** Si creás un archivo de servicio o utilidad, su `tests/[nombre].spec.ts` DEBE crearse en el mismo paso/PR.
 
-> **Estado actual (Fase 0):** El proyecto aún no posee archivos en `src/services/` (`0` unit / `0` integration). `bun test` ya viene integrado en el runtime y se activa desde el primer servicio en **Fase 1**.
+> **Estado actual:** La suite cuenta con cobertura 1:1 en `src/services/tests/`, `src/repositories/tests/`, `src/providers/tests/`, `src/utils/tests/` y tests de integración HTTP en `tests/integration/`, ejecutados con `bun test`.

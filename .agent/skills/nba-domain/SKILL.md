@@ -26,7 +26,8 @@ Directrices de negocio para mantener consistencia semántica y matemática en to
 6. **Identidad Histórica y Continuidad NBA/ABA:**
    - Separar jugadores activos de leyendas históricas mediante `players.is_active` (`true`/`false`) y `players.era` (`'NBA' | 'ABA' | 'BOTH'`); `findRosterPlayers` filtra `is_active = true` para no contaminar planteles actuales.
    - En `championships`, separar `franchise_id` (continuidad de franquicia, ej. Minneapolis → LAL, Syracuse → PHI, Seattle → OKC, Pacers/Nets ABA) de `team_name_at_time`; franquicias extintas (*Baltimore Bullets 1948*, *Kentucky Colonels*, etc.) llevan `franchise_id = null`.
-7. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga (`leagues.quarter_minutes`) para habilitar Fase 13/17 (FIBA 40 min, EuroLeague, ACB, LNB).
+   - En `daily_facts`, si no hay efeméride exacta para `(month, day)`, aplicar fallback determinístico por `day_of_year % count`.
+7. **Preparación Multi-Liga:** Evitar hardcodear reglas exclusivas de NBA (como 48 minutos por partido) en utilidades genéricas; parametrizar por liga (`leagues.quarter_minutes`) para habilitar Fase 13 y Fase 17 (FIBA 40 min, EuroLeague, ACB, LNB).
 
 ## ✅ Checklist de Verificación
 
