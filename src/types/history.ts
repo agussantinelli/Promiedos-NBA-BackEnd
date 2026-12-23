@@ -222,3 +222,33 @@ export interface PlayerHistoryDto {
   retiredJerseys: RetiredJerseyDto[];
   championshipAppearances: PlayerChampionshipAppearanceDto[];
 }
+
+export type HistoryStoryCategory =
+  | 'FUSION_ABA'
+  | 'RIVALIDADES_Y_DINASTIAS'
+  | 'TRASPASOS_Y_VETOS'
+  | 'IMPACTO_CULTURAL_Y_JUSTICIA'
+  | 'REGLAS_E_HITOS'
+  | 'SELECCIONES_Y_JJOO'
+  | 'HAZANAS_Y_CURIOSIDADES';
+
+export interface HistoricalStoryDto {
+  id: number;
+  slug: string;
+  title: string;
+  category: string;
+  era: string;
+  league: HistoryPlayerEra;
+  year: number | null;
+  summary: string;
+  bodyMarkdown: string;
+  relatedTeamIds: number[];
+  relatedTeams: HistoryTeamRefDto[];
+  featured: boolean;
+}
+
+export interface StoriesFilter {
+  category?: string;
+  era?: string;
+  teamId?: number;
+}

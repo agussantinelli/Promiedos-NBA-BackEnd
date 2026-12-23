@@ -14,9 +14,11 @@ import type {
   AwardEntryDto,
   ChampionshipDto,
   DailyFactDto,
+  HistoricalStoryDto,
   HistoryLeagueFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
+  StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
 } from '../types/history';
@@ -219,4 +221,22 @@ export async function getFactOfTheDay(
 ): Promise<DailyFactDto | null> {
   const { month, day, dayOfYear } = computeDayOfYear(now);
   return repo.findDailyFact(month, day, dayOfYear);
+}
+
+export async function getStories(
+  filters?: StoriesFilter,
+  repo: HistoryRepository = historyRepository,
+): Promise<HistoricalStoryDto[]> {
+  return repo.findStories(filters);
+}
+
+export async function getStoryBySlug(
+  slug: string,
+  repo: HistoryRepository = historyRepository,
+): Promise<HistoricalStoryDto> {
+  const story = await repo.findStoryBySlug(slug);
+  if (!story) {
+    throw new NotFoundError(`Story with slug ${slug} not found`);
+  }
+  return story;
 }

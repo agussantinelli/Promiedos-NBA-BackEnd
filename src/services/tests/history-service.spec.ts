@@ -12,6 +12,8 @@ import {
   getMvps,
   getPalmares,
   getPlayerHistory,
+  getStories,
+  getStoryBySlug,
   getTeamHallOfFame,
   getTeamHistory,
 } from '../history-service';
@@ -109,6 +111,40 @@ function createMockHistoryRepo(): HistoryRepository {
       relatedTeamId: null,
       relatedPlayerId: null,
     })),
+    findStories: mock(async () => [
+      {
+        id: 1,
+        slug: 'fusion-nba-aba-1976-y-hermanos-silna',
+        title: 'La Fusión NBA-ABA (1976)',
+        category: 'FUSION_ABA',
+        era: '1970s',
+        league: 'BOTH' as const,
+        year: 1976,
+        summary: 'Resumen de prueba',
+        bodyMarkdown: 'Cuerpo de prueba',
+        relatedTeamIds: [20],
+        relatedTeams: [],
+        featured: true,
+      },
+    ]),
+    findStoryBySlug: mock(async (slug) =>
+      slug === 'fusion-nba-aba-1976-y-hermanos-silna'
+        ? {
+            id: 1,
+            slug,
+            title: 'La Fusión NBA-ABA (1976)',
+            category: 'FUSION_ABA',
+            era: '1970s',
+            league: 'BOTH' as const,
+            year: 1976,
+            summary: 'Resumen de prueba',
+            bodyMarkdown: 'Cuerpo de prueba',
+            relatedTeamIds: [20],
+            relatedTeams: [],
+            featured: true,
+          }
+        : null,
+    ),
   };
 }
 
@@ -277,5 +313,22 @@ describe('history-service', () => {
       20,
       'runner_up',
     );
+  });
+
+  it('forwards filters in getStories and throws NotFoundError in getStoryBySlug', async () => {
+    const repo = createMockHistoryRepo();
+    const stories = await getStories({ category: 'FUSION_ABA' }, repo);
+    expect(stories).toHaveLength(1);
+    expect(repo.findStories).toHaveBeenCalledWith({ category: 'FUSION_ABA' });
+
+    const story = await getStoryBySlug(
+      'fusion-nba-aba-1976-y-hermanos-silna',
+      repo,
+    );
+    expect(story.title).toBe('La Fusión NBA-ABA (1976)');
+
+    await expect(getStoryBySlug('inexistente', repo)).rejects.toMatchObject({
+      statusCode: 404,
+    });
   });
 });
