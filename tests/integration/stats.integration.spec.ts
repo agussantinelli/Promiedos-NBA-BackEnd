@@ -23,7 +23,9 @@ describe('Stats API (integration)', () => {
   });
 
   it('GET /api/teams/2/stats returns team stats summary', async () => {
-    const response = await app.handle(new Request('http://localhost/api/teams/2/stats'));
+    const response = await app.handle(
+      new Request('http://localhost/api/teams/2/stats'),
+    );
 
     expect(response.status).toBe(200);
     const body = await response.json();

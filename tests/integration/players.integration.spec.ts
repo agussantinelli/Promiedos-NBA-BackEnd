@@ -8,14 +8,42 @@ const insertedPlayerIds: number[] = [];
 
 beforeAll(async () => {
   const db = getDb();
-  const team = await db.selectFrom('teams').select(['id']).limit(1).executeTakeFirst();
+  const team = await db
+    .selectFrom('teams')
+    .select(['id'])
+    .limit(1)
+    .executeTakeFirst();
   const teamId = team?.id ?? null;
 
   const fixtures = [
-    { firstName: 'Nikola', lastName: 'Jokic', position: 'C', jerseyNumber: 15, externalId: 'test-int-jokic' },
-    { firstName: 'Jayson', lastName: 'Tatum', position: 'F', jerseyNumber: 0, externalId: 'test-int-tatum' },
-    { firstName: 'Stephen', lastName: 'Curry', position: 'G', jerseyNumber: 30, externalId: 'test-int-curry' },
-    { firstName: 'LeBron', lastName: 'James', position: 'F', jerseyNumber: 23, externalId: 'test-int-james' },
+    {
+      firstName: 'Nikola',
+      lastName: 'Jokic',
+      position: 'C',
+      jerseyNumber: 15,
+      externalId: 'test-int-jokic',
+    },
+    {
+      firstName: 'Jayson',
+      lastName: 'Tatum',
+      position: 'F',
+      jerseyNumber: 0,
+      externalId: 'test-int-tatum',
+    },
+    {
+      firstName: 'Stephen',
+      lastName: 'Curry',
+      position: 'G',
+      jerseyNumber: 30,
+      externalId: 'test-int-curry',
+    },
+    {
+      firstName: 'LeBron',
+      lastName: 'James',
+      position: 'F',
+      jerseyNumber: 23,
+      externalId: 'test-int-james',
+    },
   ];
 
   for (const fixture of fixtures) {
@@ -33,7 +61,8 @@ beforeAll(async () => {
       .values({
         ...fixture,
         teamId,
-        photoUrl: 'https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/3112335.png',
+        photoUrl:
+          'https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/3112335.png',
       })
       .returning(['id'])
       .executeTakeFirstOrThrow();
@@ -43,13 +72,18 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (insertedPlayerIds.length > 0) {
-    await getDb().deleteFrom('players').where('id', 'in', insertedPlayerIds).execute();
+    await getDb()
+      .deleteFrom('players')
+      .where('id', 'in', insertedPlayerIds)
+      .execute();
   }
 });
 
 describe('Players API (integration)', () => {
   it('GET /api/players returns paginated seeded players', async () => {
-    const response = await app.handle(new Request('http://localhost/api/players?page=1&limit=10'));
+    const response = await app.handle(
+      new Request('http://localhost/api/players?page=1&limit=10'),
+    );
 
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -72,7 +106,9 @@ describe('Players API (integration)', () => {
 
   it('GET /api/players/:id returns player detail', async () => {
     const targetId = insertedPlayerIds[0];
-    const response = await app.handle(new Request(`http://localhost/api/players/${targetId}`));
+    const response = await app.handle(
+      new Request(`http://localhost/api/players/${targetId}`),
+    );
 
     expect(response.status).toBe(200);
     const player = await response.json();
@@ -81,7 +117,9 @@ describe('Players API (integration)', () => {
   });
 
   it('GET /api/players/999999 returns 404', async () => {
-    const response = await app.handle(new Request('http://localhost/api/players/999999'));
+    const response = await app.handle(
+      new Request('http://localhost/api/players/999999'),
+    );
 
     expect(response.status).toBe(404);
   });

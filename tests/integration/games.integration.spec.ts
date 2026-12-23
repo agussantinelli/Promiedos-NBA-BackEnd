@@ -6,7 +6,9 @@ const app = createApp({ corsOrigin: 'http://localhost:5173', nodeEnv: 'test' });
 
 describe('Games API (integration)', () => {
   it('GET /api/games/today returns date and games array', async () => {
-    const response = await app.handle(new Request('http://localhost/api/games/today'));
+    const response = await app.handle(
+      new Request('http://localhost/api/games/today'),
+    );
 
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -15,7 +17,9 @@ describe('Games API (integration)', () => {
   });
 
   it('GET /api/games/by-date returns synced games for the game NBA date', async () => {
-    const todayRes = await app.handle(new Request('http://localhost/api/games/today'));
+    const todayRes = await app.handle(
+      new Request('http://localhost/api/games/today'),
+    );
     expect(todayRes.status).toBe(200);
     const todayBody = await todayRes.json();
     const firstGame = todayBody.games?.[0];
@@ -44,14 +48,18 @@ describe('Games API (integration)', () => {
   });
 
   it('GET /api/games/:id returns game detail', async () => {
-    const todayRes = await app.handle(new Request('http://localhost/api/games/today'));
+    const todayRes = await app.handle(
+      new Request('http://localhost/api/games/today'),
+    );
     const todayBody = await todayRes.json();
     const firstGame = todayBody.games?.[0];
     if (!firstGame) {
       return;
     }
 
-    const response = await app.handle(new Request(`http://localhost/api/games/${firstGame.id}`));
+    const response = await app.handle(
+      new Request(`http://localhost/api/games/${firstGame.id}`),
+    );
 
     expect(response.status).toBe(200);
     const game = await response.json();
@@ -60,7 +68,9 @@ describe('Games API (integration)', () => {
   });
 
   it('GET /api/games/999999 returns 404', async () => {
-    const response = await app.handle(new Request('http://localhost/api/games/999999'));
+    const response = await app.handle(
+      new Request('http://localhost/api/games/999999'),
+    );
 
     expect(response.status).toBe(404);
   });
