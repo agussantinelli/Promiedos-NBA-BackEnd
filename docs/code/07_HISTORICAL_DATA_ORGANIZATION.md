@@ -1,6 +1,6 @@
 # 📚 Organización de Datos Históricos (NBA y ABA)
 
-> **Documento:** `docs/code/07_HISTORICAL_DATA_ORGANIZATION.md` · **Migraciones:** `009`–`010` · **Seed:** [`src/db/seed-history.ts`](../../src/db/seed-history.ts) (`bun run db:seed-history`)
+> **Documento:** `docs/code/07_HISTORICAL_DATA_ORGANIZATION.md` · **Migraciones:** `009`–`012` · **Seed:** [`src/db/seed-history.ts`](../../src/db/seed-history.ts) (`bun run db:seed-history`)
 
 ---
 
@@ -25,7 +25,9 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 | `stories.ts` | `HISTORICAL_STORIES` | `22` | Crónicas y datos curiosos NBA/ABA en español (fusión `1976`, Silna, Bird vs. Magic, MVP `1962`, Atenas `2004`, Dream Team, etc.). |
 | `relocations-and-logos.ts` | `FRANCHISE_RELOCATIONS`, `FRANCHISE_HISTORICAL_LOGOS` | `59` / `37` | Línea de tiempo de mudanzas de las 30 franquicias y etapas de escudos históricos por era (con PNGs locales en `static/images/logos/history/`). |
 | `retired-jerseys-and-rivalries.ts` | `RETIRED_JERSEYS`, `FRANCHISE_RIVALRIES` | `74` / `8` | Dorsales retirados por club (`#6` liga incluida) y rivalidades históricas de Playoffs. |
-| `player-photos.ts` | `HISTORICAL_PLAYER_PHOTOS` | `90` | Mapeo curado (`nbaId` + `bbrefId`) de leyendas NBA/ABA usado por [`sync-player-photos.ts`](../../src/db/sync-player-photos.ts) (`bun run db:sync-photos`) para poblar `players.photo_url` junto con ESPN y `nba_api`. |
+| `franchise-legends.ts` | `FRANCHISE_LEGENDS`, `LEGENDS_EXTRA_PLAYERS` | `90` / `6` | Top 3 histórico de las 30 franquicias (`rank 1–3`) con etapa, promedios, logros y reseña en español. |
+| `iconic-squads.ts` | `ICONIC_SQUADS` | `25` | Equipos históricos icónicos NBA/ABA por era con récord, coach, resultado en Playoffs, quinteto titular, sexto hombre y legado. |
+| `player-photos.ts` | `HISTORICAL_PLAYER_PHOTOS` | `93` | Mapeo curado (`nbaId` + `bbrefId`) de leyendas NBA/ABA usado por [`sync-player-photos.ts`](../../src/db/sync-player-photos.ts) (`bun run db:sync-photos`) para poblar `players.photo_url` junto con ESPN y `nba_api`. |
 | `index.ts` | Barrel export | — | Punto único de importación usado por `seed-history.ts`. |
 
 ---
