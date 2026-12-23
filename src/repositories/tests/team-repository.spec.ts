@@ -69,7 +69,10 @@ describe('team-repository', () => {
     const { database, whereCalls } = createTeamDbMock([sampleTeam], undefined);
     const repository = createTeamRepository(database);
 
-    const result = await repository.findMany({ conference: 'East', division: 'Atlantic' });
+    const result = await repository.findMany({
+      conference: 'East',
+      division: 'Atlantic',
+    });
 
     expect(result).toEqual([sampleTeam]);
     expect(whereCalls).toEqual([

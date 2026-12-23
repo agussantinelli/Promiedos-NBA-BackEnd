@@ -54,6 +54,8 @@ describe('standing-repository', () => {
 
     const result = await repository.findFinalGames();
 
-    expect(result).toEqual([{ homeTeamId: 2, awayTeamId: 14, homeScore: 114, awayScore: 109 }]);
+    expect(result).toEqual([
+      { homeTeamId: 2, awayTeamId: 14, homeScore: 114, awayScore: 109 },
+    ]);
   });
 });

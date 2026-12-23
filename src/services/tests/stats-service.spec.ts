@@ -4,7 +4,12 @@ import type { PlayerRepository } from '../../repositories/player-repository';
 import type { StatsRepository } from '../../repositories/stats-repository';
 import type { TeamRepository } from '../../repositories/team-repository';
 import { NotFoundError } from '../../utils/errors';
-import { getGameBoxscore, getPlayerStats, getStatsLeaders, getTeamStatsSummary } from '../stats-service';
+import {
+  getGameBoxscore,
+  getPlayerStats,
+  getStatsLeaders,
+  getTeamStatsSummary,
+} from '../stats-service';
 
 const sampleTeam = {
   id: 2,
@@ -24,7 +29,9 @@ const sampleAwayTeam = {
   primaryColor: null,
 };
 
-function createStatsRepoMock(overrides: Partial<StatsRepository> = {}): StatsRepository {
+function createStatsRepoMock(
+  overrides: Partial<StatsRepository> = {},
+): StatsRepository {
   return {
     findGameBoxscoreMeta: mock(async () => null),
     findGameBoxscore: mock(async () => null),
@@ -203,8 +210,8 @@ describe('stats-service', () => {
       findById: mock(async () => undefined),
     } as unknown as TeamRepository;
 
-    await expect(getTeamStatsSummary(999, createStatsRepoMock(), teamsRepo)).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      getTeamStatsSummary(999, createStatsRepoMock(), teamsRepo),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 });

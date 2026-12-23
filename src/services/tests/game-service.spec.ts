@@ -2,7 +2,12 @@ import { describe, expect, it, mock } from 'bun:test';
 import type { GameRepository } from '../../repositories/game-repository';
 import type { GameDto } from '../../types/game';
 import { BadRequestError, NotFoundError } from '../../utils/errors';
-import { getGameById, listGamesByDate, listLiveGames, listTodayGames } from '../game-service';
+import {
+  getGameById,
+  listGamesByDate,
+  listLiveGames,
+  listTodayGames,
+} from '../game-service';
 import { MemoryCacheStore } from '../../providers/cache-store';
 
 const sampleGame: GameDto = {
@@ -59,7 +64,10 @@ describe('game-service', () => {
       findById: mock(async () => undefined),
     };
 
-    const result = await listTodayGames(new Date('2026-01-15T02:30:00.000Z'), repository);
+    const result = await listTodayGames(
+      new Date('2026-01-15T02:30:00.000Z'),
+      repository,
+    );
 
     expect(result.date).toBe('2026-01-14');
     expect(result.games).toEqual([sampleGame]);
@@ -77,7 +85,9 @@ describe('game-service', () => {
       findById: mock(async () => undefined),
     };
 
-    await expect(listGamesByDate('2026-02-30', repository)).rejects.toThrow(BadRequestError);
+    await expect(listGamesByDate('2026-02-30', repository)).rejects.toThrow(
+      BadRequestError,
+    );
     expect(findByUtcRange).not.toHaveBeenCalled();
   });
 
@@ -104,7 +114,9 @@ describe('game-service', () => {
   });
 
   it('returns cached live games when present', async () => {
-    const findLiveGames = mock(async () => [{ ...sampleGame, status: 'live' as const }]);
+    const findLiveGames = mock(async () => [
+      { ...sampleGame, status: 'live' as const },
+    ]);
     const repository: GameRepository = {
       findByUtcRange: mock(async () => []),
       findLiveGames,

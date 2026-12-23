@@ -22,15 +22,25 @@ const samplePlayer: PlayerDto = {
 
 describe('player-service', () => {
   it('returns paginated players and computes totalPages for partial last page', async () => {
-    const findPaginated = mock(async () => ({ items: [samplePlayer], total: 26 }));
+    const findPaginated = mock(async () => ({
+      items: [samplePlayer],
+      total: 26,
+    }));
     const repository: PlayerRepository = {
       findPaginated,
       findById: mock(async () => undefined),
     };
 
-    const result = await listPlayers({ page: 1, limit: 10, search: 'LeBron' }, repository);
+    const result = await listPlayers(
+      { page: 1, limit: 10, search: 'LeBron' },
+      repository,
+    );
 
-    expect(findPaginated).toHaveBeenCalledWith({ page: 1, limit: 10, search: 'LeBron' });
+    expect(findPaginated).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      search: 'LeBron',
+    });
     expect(result).toEqual({
       items: [samplePlayer],
       pagination: {

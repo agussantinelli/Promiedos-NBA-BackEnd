@@ -1,5 +1,8 @@
 import { describe, expect, it, mock } from 'bun:test';
-import type { StandingRepository, StandingTeamRecord } from '../../repositories/standing-repository';
+import type {
+  StandingRepository,
+  StandingTeamRecord,
+} from '../../repositories/standing-repository';
 import { getStandings } from '../standing-service';
 
 const teams: StandingTeamRecord[] = [

@@ -38,13 +38,15 @@ const sampleJoinedRow = {
   homeTeamName: 'Celtics',
   homeTeamAbbreviation: 'BOS',
   homeTeamCity: 'Boston',
-  homeTeamLogoUrl: 'https://cdn.nba.com/logos/nba/1610612738/primary/L/logo.svg',
+  homeTeamLogoUrl:
+    'https://cdn.nba.com/logos/nba/1610612738/primary/L/logo.svg',
   homeTeamPrimaryColor: '#007A33',
   awayTeamId: 14,
   awayTeamName: 'Lakers',
   awayTeamAbbreviation: 'LAL',
   awayTeamCity: 'Los Angeles',
-  awayTeamLogoUrl: 'https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg',
+  awayTeamLogoUrl:
+    'https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg',
   awayTeamPrimaryColor: '#552583',
 };
 
@@ -52,7 +54,10 @@ describe('game-repository', () => {
   it('maps joined game rows into GameDto list for a UTC range', async () => {
     const start = new Date('2026-01-14T05:00:00.000Z');
     const end = new Date('2026-01-15T05:00:00.000Z');
-    const { database, whereCalls } = createGameDbMock([sampleJoinedRow], undefined);
+    const { database, whereCalls } = createGameDbMock(
+      [sampleJoinedRow],
+      undefined,
+    );
     const repository = createGameRepository(database);
 
     const games = await repository.findByUtcRange(start, end);
@@ -77,7 +82,8 @@ describe('game-repository', () => {
           name: 'Celtics',
           abbreviation: 'BOS',
           city: 'Boston',
-          logoUrl: 'https://cdn.nba.com/logos/nba/1610612738/primary/L/logo.svg',
+          logoUrl:
+            'https://cdn.nba.com/logos/nba/1610612738/primary/L/logo.svg',
           primaryColor: '#007A33',
         },
         awayTeam: {
@@ -85,7 +91,8 @@ describe('game-repository', () => {
           name: 'Lakers',
           abbreviation: 'LAL',
           city: 'Los Angeles',
-          logoUrl: 'https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg',
+          logoUrl:
+            'https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg',
           primaryColor: '#552583',
         },
       },

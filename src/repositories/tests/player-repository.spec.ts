@@ -3,7 +3,11 @@ import type { Kysely } from 'kysely';
 import type { Database } from '../../db/schema';
 import { createPlayerRepository } from '../player-repository';
 
-function createPlayerDbMock(rows: unknown[], countRow: { total: string } | undefined, singleRow: unknown) {
+function createPlayerDbMock(
+  rows: unknown[],
+  countRow: { total: string } | undefined,
+  singleRow: unknown,
+) {
   const limitCalls: number[] = [];
   const offsetCalls: number[] = [];
   const whereCalls: unknown[] = [];
@@ -43,7 +47,9 @@ function createPlayerDbMock(rows: unknown[], countRow: { total: string } | undef
       return builder;
     }),
     execute: mock(async () => rows),
-    executeTakeFirst: mock(async () => (singleRow !== undefined ? singleRow : countRow)),
+    executeTakeFirst: mock(async () =>
+      singleRow !== undefined ? singleRow : countRow,
+    ),
   };
 
   const database = {
@@ -69,14 +75,15 @@ const samplePlayerRow = {
 
 describe('player-repository', () => {
   it('returns paginated players and trims search before building ilike pattern', async () => {
-    const { database, limitCalls, offsetCalls, ilikePatterns } = createPlayerDbMock(
-      [samplePlayerRow],
-      { total: '1' },
-      undefined,
-    );
+    const { database, limitCalls, offsetCalls, ilikePatterns } =
+      createPlayerDbMock([samplePlayerRow], { total: '1' }, undefined);
     const repository = createPlayerRepository(database);
 
-    const result = await repository.findPaginated({ page: 2, limit: 10, search: '  LeBron  ' });
+    const result = await repository.findPaginated({
+      page: 2,
+      limit: 10,
+      search: '  LeBron  ',
+    });
 
     expect(limitCalls).toEqual([10]);
     expect(offsetCalls).toEqual([10]);
@@ -89,7 +96,8 @@ describe('player-repository', () => {
           lastName: 'James',
           position: 'F',
           jerseyNumber: 23,
-          photoUrl: 'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
+          photoUrl:
+            'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
           team: {
             id: 14,
             name: 'Lakers',
@@ -111,7 +119,12 @@ describe('player-repository', () => {
     );
     const repository = createPlayerRepository(database);
 
-    await repository.findPaginated({ page: 1, limit: 25, teamId: 14, search: '   ' });
+    await repository.findPaginated({
+      page: 1,
+      limit: 25,
+      teamId: 14,
+      search: '   ',
+    });
 
     expect(whereCalls).toEqual([['p.teamId', '=', 14]]);
     expect(ilikePatterns).toEqual([]);

@@ -58,7 +58,13 @@ describe('LiveSyncService', () => {
 
     const repository: LiveSyncRepository = {
       findActiveSeasonId: mock(async () => 1),
-      findTeamIdMap: mock(async () => new Map([['BOS', 2], ['LAL', 14]])),
+      findTeamIdMap: mock(
+        async () =>
+          new Map([
+            ['BOS', 2],
+            ['LAL', 14],
+          ]),
+      ),
       upsertGame,
       updateNbaCupWinner,
     };

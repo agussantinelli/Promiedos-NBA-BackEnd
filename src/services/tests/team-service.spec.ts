@@ -33,7 +33,7 @@ const sampleDetail: TeamDetailDto = {
   foundedYear: 1946,
   arena: 'TD Garden',
   arenaImageUrl: '/images/arenas/bos.webp',
-  nickname: 'The C\'s',
+  nickname: "The C's",
   headCoach: 'Joe Mazzulla',
   arenaCapacity: 19156,
   arenaOpenedYear: 1995,
@@ -70,7 +70,9 @@ const samplePlayer: TeamRosterPlayerDto = {
   photoUrl: null,
 };
 
-function createRepositoryMock(overrides: Partial<TeamRepository> = {}): TeamRepository {
+function createRepositoryMock(
+  overrides: Partial<TeamRepository> = {},
+): TeamRepository {
   return {
     findMany: mock(async () => []),
     findById: mock(async () => undefined),
@@ -95,10 +97,16 @@ describe('team-service', () => {
     const findMany = mock(async () => [sampleSummary]);
     const repository = createRepositoryMock({ findMany });
 
-    const result = await listTeams({ conference: 'East', division: 'Atlantic' }, repository);
+    const result = await listTeams(
+      { conference: 'East', division: 'Atlantic' },
+      repository,
+    );
 
     expect(result).toEqual([sampleSummary]);
-    expect(findMany).toHaveBeenCalledWith({ conference: 'East', division: 'Atlantic' });
+    expect(findMany).toHaveBeenCalledWith({
+      conference: 'East',
+      division: 'Atlantic',
+    });
   });
 
   it('returns team detail when id exists', async () => {
@@ -114,7 +122,9 @@ describe('team-service', () => {
   it('throws NotFoundError when team id does not exist', async () => {
     const repository = createRepositoryMock();
 
-    await expect(getTeamById(999, repository)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getTeamById(999, repository)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 
   it('returns recent games for an existing team and syncs once within TTL', async () => {
@@ -126,8 +136,14 @@ describe('team-service', () => {
       findRecentGames,
     });
 
-    const first = await getTeamRecentGames(2, 5, repository, { syncRecentGames, cache });
-    const second = await getTeamRecentGames(2, 5, repository, { syncRecentGames, cache });
+    const first = await getTeamRecentGames(2, 5, repository, {
+      syncRecentGames,
+      cache,
+    });
+    const second = await getTeamRecentGames(2, 5, repository, {
+      syncRecentGames,
+      cache,
+    });
 
     expect(first).toEqual([sampleRecentGame]);
     expect(second).toEqual([sampleRecentGame]);
@@ -174,8 +190,14 @@ describe('team-service', () => {
     });
     const cache = new MemoryCacheStore(10, () => 1_000);
 
-    await getTeamRoster(2, repository, { provider: { fetchTeamRoster }, cache });
-    await getTeamRoster(2, repository, { provider: { fetchTeamRoster }, cache });
+    await getTeamRoster(2, repository, {
+      provider: { fetchTeamRoster },
+      cache,
+    });
+    await getTeamRoster(2, repository, {
+      provider: { fetchTeamRoster },
+      cache,
+    });
 
     expect(fetchTeamRoster).toHaveBeenCalledTimes(1);
     expect(syncRoster).toHaveBeenCalledTimes(1);
