@@ -4,40 +4,41 @@
 
 ---
 
-## 1. Logging Estructurado
+## 1. Logging Estructurado (`src/utils/logger.ts` — Fase 14 ✅)
 
-- **Fase 0:** Logs de arranque en `src/index.ts` indicando host y puerto activo.
-- **Fases 1–4:** Incorporar logger estructurado JSON (`pino` o `@bogeychan/elysia-logger`) enganchado al lifecycle de Elysia (`onRequest`, `onAfterResponse`, `onError`) para ingestión directa en plataformas cloud.
-- **Redacción obligatoria (Fase 4):** Excluir cabeceras `authorization`, `cookie` y tokens internos de los logs.
+- **Desarrollo:** Salida legible en una línea (`[HH:MM:SS] LEVEL message (...)`) con ubicación exacta (`extractLocation`).
+- **Producción:** JSON estructurado en una línea enganchado a `src/app.ts` (`requestId`, `method`, `path`, `statusCode`, `durationMs`) para ingestión directa en **Railway Logs**.
+- **Redacción automática:** Oculta (`[REDACTED]`) `password`, `authorization`, `cookie`, `set-cookie`, `databaseurl`, `token`, `secret`, `sentrydsn` y `dsn`.
 
 ---
 
-## 2. Health Checks y Probes
+## 2. Health Checks y Readiness (`src/app.ts` — Fase 14 ✅)
 
 | Endpoint | Tipo | Estado | Comportamiento |
 |---|---|---|---|
-| `GET /health` | Liveness | ✅ Implementado (`src/index.ts`) | Responde `{ "status": "ok" }` sin dependencias externas. Confirma que el proceso Bun está vivo. |
-| `GET /health/ready` | Readiness | ⬜ Planificado (Fase 4) | Ejecuta `SELECT 1` contra PostgreSQL. Devuelve `200` si la DB responde o `503 Service Unavailable` si falla. |
+| `GET /health` | Liveness | ✅ Activo | Responde `{ "status": "ok" }` sin dependencias externas. Confirma que el proceso Bun está vivo. |
+| `GET /health/ready` | Readiness | ✅ Activo | Ejecuta `SELECT 1` contra PostgreSQL (`checkDatabaseReady()`). Devuelve `200` (`{ "status": "ready", "database": "up" }`) o `503` (`not_ready`). |
 
 ---
 
-## 3. Error Tracking (Planificado — Fase 4)
+## 3. Error Tracking (`@sentry/bun` — Fase 14 ✅)
 
-- Integración de **Sentry (`@sentry/bun`)** condicionada a la presencia de `SENTRY_DSN` en producción.
-- Captura centralizada desde `.onError(...)` global de Elysia únicamente para errores `5xx` (evitar ruido de `400`/`404`/`422` esperados).
+- Integración de **`@sentry/bun`** en [`src/utils/sentry.ts`](../../src/utils/sentry.ts) condicionada a la presencia de `SENTRY_DSN` en producción.
+- Captura centralizada desde `.onError(...)` en `src/app.ts` únicamente para errores `5xx` (excluyendo `AppError` 4xx, `VALIDATION` y `NOT_FOUND`).
 
 ---
 
-## 4. Arquitectura Cloud Objetivo (Fase 4)
+## 4. Arquitectura Cloud Elegida (Fase 16)
 
 ```mermaid
 flowchart LR
-    Browser["Usuario"] --> FE["FrontEnd (Vercel / Cloudflare / Netlify)\nHTTPS"]
-    FE -- "HTTPS REST + CORS" --> BE["BackEnd (Railway / Render / Fly.io)\nBun (oven/bun) + Elysia"]
-    BE -- "TLS (sslmode=require)" --> DB[("PostgreSQL Gestionado\nNeon / Supabase")]
+    Browser["Usuario"] --> FE["FrontEnd (Cloudflare Pages)\n@sveltejs/adapter-cloudflare · HTTPS"]
+    FE -- "HTTPS REST + CORS" --> BE["BackEnd (Railway)\nBun (oven/bun) + Elysia"]
+    BE -- "TLS (sslmode=require)" --> DB[("PostgreSQL Gestionado\nRailway / Neon / Supabase")]
     BE -. "Errores 5xx" .-> SENTRY["Sentry"]
 ```
 
-### Criterios de Elección de Infraestructura
-- **Compute BackEnd:** Plataforma PaaS con soporte Docker (`oven/bun` imagen oficial) o buildpack Bun, despliegue automático desde GitHub, health check en `/health` y reinicio sin downtime (Railway, Render o Fly.io).
-- **Base de Datos:** PostgreSQL gestionado con backups automáticos, SSL obligatorio y rama/instancia separada para staging/test (Neon o Supabase).
+### Decisiones de Infraestructura
+- **Compute BackEnd:** **Railway** (plataforma elegida) con runtime Bun (`oven/bun`), deploys automáticos desde GitHub, health check en `/health/ready` y rollback en 1 clic.
+- **FrontEnd:** **Cloudflare Pages** (`@sveltejs/adapter-cloudflare`).
+- **Base de Datos:** PostgreSQL gestionado con backups automáticos, SSL obligatorio y conexión directa para `bun run db:migrate`.

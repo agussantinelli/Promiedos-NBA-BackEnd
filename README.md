@@ -635,8 +635,8 @@ bun run db:sync-photos
 
 <h3>Arquitectura Cloud Objetivo (Fase 16)</h3>
 <ul>
-  <li><strong>Compute (API):</strong> Plataforma PaaS (Railway, Render o Fly.io) corriendo imagen oficial <code>oven/bun</code> ejecutando <code>bun run build</code> → <code>bun run start</code> (<code>bun run dist/index.js</code>) detrás de HTTPS.</li>
-  <li><strong>Base de Datos:</strong> PostgreSQL gestionado (Neon o Supabase) con conexiones TLS (<code>sslmode=require</code>) y migraciones aplicadas en pipeline (<code>bun run db:migrate</code>).</li>
+  <li><strong>Compute (API):</strong> <strong>Railway</strong> (elegido: servicio Bun con imagen <code>oven/bun</code> o Railpack) ejecutando <code>bun run build</code> → <code>bun run start</code> (<code>bun run dist/index.js</code>) detrás de HTTPS.</li>
+  <li><strong>Base de Datos:</strong> PostgreSQL gestionado (Railway PostgreSQL, Neon o Supabase) con conexiones TLS (<code>sslmode=require</code>) y migraciones aplicadas en pipeline (<code>bun run db:migrate</code>).</li>
   <li><strong>Health &amp; Readiness:</strong> <code>GET /health</code> (liveness) y <code>GET /health/ready</code> (verificación real <code>SELECT 1</code> contra PostgreSQL).</li>
 </ul>
 
