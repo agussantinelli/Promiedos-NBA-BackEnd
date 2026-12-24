@@ -158,7 +158,38 @@ const EspnRosterSchema = t.Object({
       fullName: t.Optional(t.String()),
       jersey: t.Optional(t.String()),
       displayHeight: t.Optional(t.String()),
+      displayWeight: t.Optional(t.String()),
       dateOfBirth: t.Optional(t.String()),
+      birthPlace: t.Optional(
+        t.Object({
+          city: t.Optional(t.String()),
+          state: t.Optional(t.String()),
+          country: t.Optional(t.String()),
+        }),
+      ),
+      college: t.Optional(
+        t.Object({
+          name: t.Optional(t.String()),
+        }),
+      ),
+      draft: t.Optional(
+        t.Object({
+          year: t.Optional(t.Number()),
+          round: t.Optional(t.Number()),
+          selection: t.Optional(t.Number()),
+          team: t.Optional(
+            t.Object({
+              displayName: t.Optional(t.String()),
+              abbreviation: t.Optional(t.String()),
+            }),
+          ),
+        }),
+      ),
+      experience: t.Optional(
+        t.Object({
+          years: t.Optional(t.Number()),
+        }),
+      ),
       position: t.Optional(
         t.Object({
           abbreviation: t.Optional(t.String()),
@@ -638,6 +669,17 @@ export class EspnNbaDataProvider implements NbaDataProvider {
       const lastName = athlete.lastName?.trim() || fallbackName.lastName;
       const jerseyParsed = athlete.jersey ? Number(athlete.jersey) : NaN;
 
+      const birthPlaceParts = [
+        athlete.birthPlace?.city?.trim(),
+        athlete.birthPlace?.state?.trim(),
+        athlete.birthPlace?.country?.trim(),
+      ].filter((part): part is string => Boolean(part));
+
+      const weightMatch = athlete.displayWeight?.match(/(\d+)/);
+      const weightKg = weightMatch
+        ? `${Math.round(Number(weightMatch[1]) * 0.453592)} kg`
+        : null;
+
       return {
         externalId: athlete.id,
         firstName,
@@ -649,6 +691,19 @@ export class EspnNbaDataProvider implements NbaDataProvider {
           : null,
         height: formatFeetInchesToMeters(athlete.displayHeight),
         photoUrl: athlete.headshot?.href ?? null,
+        birthPlace:
+          birthPlaceParts.length > 0 ? birthPlaceParts.join(', ') : null,
+        nationality: athlete.birthPlace?.country?.trim() || null,
+        weight: weightKg,
+        draftYear: athlete.draft?.year ?? null,
+        draftRound: athlete.draft?.round ?? null,
+        draftPick: athlete.draft?.selection ?? null,
+        draftTeam:
+          athlete.draft?.team?.displayName?.trim() ||
+          athlete.draft?.team?.abbreviation?.trim() ||
+          null,
+        college: athlete.college?.name?.trim() || null,
+        experienceYears: athlete.experience?.years ?? null,
       };
     });
 

@@ -43,6 +43,10 @@ export function createTeamRepository(
           'primaryColor',
           'secondaryColor',
           'championships',
+          'latitude',
+          'longitude',
+          'arena',
+          'arenaAddress',
         ]);
 
       if (filters.conference) {
@@ -356,6 +360,31 @@ export function createTeamRepository(
                   birthDate: entry.birthDate,
                   height: entry.height,
                   photoUrl: entry.photoUrl,
+                  ...(entry.birthPlace !== undefined && {
+                    birthPlace: entry.birthPlace,
+                  }),
+                  ...(entry.nationality !== undefined && {
+                    nationality: entry.nationality,
+                  }),
+                  ...(entry.weight !== undefined && { weight: entry.weight }),
+                  ...(entry.draftYear !== undefined && {
+                    draftYear: entry.draftYear,
+                  }),
+                  ...(entry.draftRound !== undefined && {
+                    draftRound: entry.draftRound,
+                  }),
+                  ...(entry.draftPick !== undefined && {
+                    draftPick: entry.draftPick,
+                  }),
+                  ...(entry.draftTeam !== undefined && {
+                    draftTeam: entry.draftTeam,
+                  }),
+                  ...(entry.college !== undefined && {
+                    college: entry.college,
+                  }),
+                  ...(entry.experienceYears !== undefined && {
+                    experienceYears: entry.experienceYears,
+                  }),
                 })
                 .where('id', '=', playerId)
                 .execute();
@@ -372,6 +401,15 @@ export function createTeamRepository(
                   birthDate: entry.birthDate,
                   height: entry.height,
                   photoUrl: entry.photoUrl,
+                  birthPlace: entry.birthPlace ?? null,
+                  nationality: entry.nationality ?? null,
+                  weight: entry.weight ?? null,
+                  draftYear: entry.draftYear ?? null,
+                  draftRound: entry.draftRound ?? null,
+                  draftPick: entry.draftPick ?? null,
+                  draftTeam: entry.draftTeam ?? null,
+                  college: entry.college ?? null,
+                  experienceYears: entry.experienceYears ?? null,
                 })
                 .returning(['id'])
                 .executeTakeFirstOrThrow();

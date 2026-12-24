@@ -29,6 +29,7 @@ export interface TeamRecentGamesOptions {
     teamAbbreviation: string,
     limit: number,
   ) => Promise<number>;
+  syncMissingGameBoxscore?: (gameId: number) => Promise<void>;
   cache?: CacheStore;
 }
 
@@ -71,7 +72,19 @@ export async function getTeamRecentGames(
     }
   }
 
-  return repository.findRecentGames(id, limit);
+  const games = await repository.findRecentGames(id, limit);
+
+  if (options.syncMissingGameBoxscore) {
+    const missing = games.filter((game) => !game.topScorer).slice(0, 15);
+    if (missing.length > 0) {
+      await Promise.allSettled(
+        missing.map((game) => options.syncMissingGameBoxscore!(game.gameId)),
+      );
+      return repository.findRecentGames(id, limit);
+    }
+  }
+
+  return games;
 }
 
 export async function getTeamRoster(

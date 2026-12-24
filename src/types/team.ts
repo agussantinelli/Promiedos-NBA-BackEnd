@@ -16,6 +16,10 @@ export interface TeamSummaryDto {
   primaryColor: string | null;
   secondaryColor: string | null;
   championships: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  arena?: string | null;
+  arenaAddress?: string | null;
 }
 
 export interface TeamDetailDto extends TeamSummaryDto {

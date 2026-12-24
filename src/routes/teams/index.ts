@@ -11,7 +11,10 @@ import {
   getTeamHallOfFame,
   getTeamHistory,
 } from '../../services/history-service';
-import { getTeamStatsSummary } from '../../services/stats-service';
+import {
+  getGameBoxscore,
+  getTeamStatsSummary,
+} from '../../services/stats-service';
 import {
   getTeamById,
   getTeamRecentGames,
@@ -58,6 +61,21 @@ function createRecentGamesSyncHandler() {
     syncService.syncTeamRecentGames(teamAbbreviation, limit);
 }
 
+function createBoxscoreSyncHandler() {
+  const env = loadEnv();
+  if (!env.nbaGameSummaryUrl || env.nodeEnv === 'test') {
+    return undefined;
+  }
+  const provider = new EspnNbaDataProvider({
+    scoreboardUrl: env.nbaScoreboardUrl,
+    standingsUrl: env.nbaStandingsUrl,
+    gameSummaryUrl: env.nbaGameSummaryUrl,
+  });
+  return async (gameId: number) => {
+    await getGameBoxscore(gameId, statsRepository, { provider });
+  };
+}
+
 export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
   .get(
     '/',
@@ -74,6 +92,7 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
       const limit = query.limit ? Math.min(20, Number(query.limit)) : undefined;
       return getTeamRecentGames(Number(params.id), limit, teamRepository, {
         syncRecentGames: createRecentGamesSyncHandler(),
+        syncMissingGameBoxscore: createBoxscoreSyncHandler(),
       });
     },
     {
@@ -87,6 +106,7 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
       const limit = query.limit ? Math.min(100, Number(query.limit)) : 82;
       return getTeamRecentGames(Number(params.id), limit, teamRepository, {
         syncRecentGames: createRecentGamesSyncHandler(),
+        syncMissingGameBoxscore: createBoxscoreSyncHandler(),
       });
     },
     {

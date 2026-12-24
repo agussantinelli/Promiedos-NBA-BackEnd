@@ -54,6 +54,15 @@ export interface ExternalRosterPlayer {
   birthDate: string | null;
   height: string | null;
   photoUrl: string | null;
+  birthPlace?: string | null;
+  nationality?: string | null;
+  weight?: string | null;
+  draftYear?: number | null;
+  draftRound?: number | null;
+  draftPick?: number | null;
+  draftTeam?: string | null;
+  college?: string | null;
+  experienceYears?: number | null;
 }
 
 export interface ExternalTeamRoster {
