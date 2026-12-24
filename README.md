@@ -694,8 +694,9 @@ bun run db:sync-photos
 </table>
 
 <p>
-  👉 Manual detallado en <a href="./docs/guides/04_PRODUCTION_DEPLOY.md"><strong><code>docs/guides/04_PRODUCTION_DEPLOY.md</code></strong></a> y
-  <a href="./docs/guides/05_TROUBLESHOOTING_RUNBOOK.md"><strong><code>docs/guides/05_TROUBLESHOOTING_RUNBOOK.md</code></strong></a>.
+  👉 Manual detallado en <a href="./docs/guides/04_PRODUCTION_DEPLOY.md"><strong><code>docs/guides/04_PRODUCTION_DEPLOY.md</code></strong></a>,
+  <a href="./docs/guides/05_TROUBLESHOOTING_RUNBOOK.md"><strong><code>docs/guides/05_TROUBLESHOOTING_RUNBOOK.md</code></strong></a> y la
+  <a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/docs/guides/07_EXTERNAL_INTEGRATIONS_GUIDE.md" target="_blank"><strong>guía de integraciones externas</strong></a>.
 </p>
 
 <hr/>
