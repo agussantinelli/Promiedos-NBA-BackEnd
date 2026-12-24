@@ -44,8 +44,8 @@
 ### 3.2 Partidos y Resultados (`src/routes/games/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
-| `GET` | `/api/games/today` | — | ✅ Fase 2 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`). |
-| `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 | Partidos de una fecha específica. |
+| `GET` | `/api/games/today` | — | ✅ Fase 2 / 12 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`) con metadata de fase (`phase`, `roundLabel`, `isElimination`). |
+| `GET` | `/api/games/by-date` | `?date=YYYY-MM-DD` (requerido) | ✅ Fase 2 / 12 | Partidos de una fecha específica con metadata de fase (`REGULAR`, `PLAY_IN`, `PLAYOFF`). |
 | `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 6 | Detalle del partido, `homeRecord`/`awayRecord` (histórico al momento del partido si es `final`, actual si es `live`/`scheduled`), parciales por cuarto, `broadcasters` y `boxscore` completo (`titulares`, `suplentes`, `No jugaron`). |
 | `GET` | `/api/games/live` | — | ✅ Fase 5 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
@@ -53,6 +53,7 @@
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/standings` | — | ✅ Fase 3 | Tabla de posiciones por conferencia (`east`, `west`) con `rank`, `played`, `wins`, `losses`, `winPct`, `gamesBehind` (`DJ`), `homeRecord`, `awayRecord` e `isNbaCupWinner`. |
+| `GET` | `/api/standings/playoffs` | — | ✅ Fase 12 | Cuadro temporal de **Play-In y Playoffs** (`PROJECTED` / `ACTIVE`), `isPlayoffsDefault` automático al completarse `82` PJ o el `11` de abril, Play-In 1/2 y cruces de ambas conferencias + Finales NBA. |
 | `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 / 11 | Listado de las 30 franquicias NBA con coordenadas geográficas (`latitude`, `longitude`), `arena` y `arenaAddress`. |
 | `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), DT, logo y campeonatos. |
 | `GET` | `/api/teams/:id/recent-games` | `:id`, `?limit=10` | ✅ Fase 5 / 11 | Últimos partidos finalizados de la franquicia (con auto-sync en paralelo de boxscores faltantes para poblar `topScorer`). |
@@ -63,6 +64,7 @@
 | `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Métricas de equipo en vivo (`ORtg`, `DRtg`, `Net Rtg`, `Pace`, `PPG`, `OPPG`, `TC%`, `3P%`, `TL%`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 | `GET` | `/api/teams/:id/history` | `:id` (`integer > 0`) | ✅ Fase 8 / 9 | Respuesta consolidada para pestaña `Historia`: `profile`, `championships` (con `sixthManName`, `finalsMvpStats`, `lineup`), `finalsAppearances`, `hallOfFame`, `relocations`, `historicalLogos`, `retiredJerseys` y `rivalries`. |
+| `GET` | `/api/teams/:id/legends` | `:id` (`integer > 0`) | ✅ Fase 12 | Podio histórico del club: `bestPlayer` (`#1`) y `topThree` leyendas con años en el club, promedios, logros y reseña en español. |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -89,6 +91,7 @@
 | `GET` | `/api/history/fact-of-the-day` | — | ✅ Fase 8.1 | **Dato del día**: efeméride NBA/ABA por fecha exacta con fallback determinístico `dayOfYear % count`. |
 | `GET` | `/api/history/stories` | `?category=...&era=...&teamId=...` | ✅ Fase 10 | Listado filtrable de las `22` crónicas curadas NBA/ABA en español con franquicias protagonistas. |
 | `GET` | `/api/history/stories/:slug` | `:slug` (`string`) | ✅ Fase 10 | Detalle completo en markdown de una crónica histórica con equipos vinculados. |
+| `GET` | `/api/history/iconic-squads` | `?era=...&league=NBA\|ABA&teamId=...` | ✅ Fase 12 | Listado filtrable de los `25` equipos históricos icónicos NBA/ABA con récord, DT, resultado en Playoffs, quinteto titular, sexto hombre, legado y momento clave. |
 
 ---
 
