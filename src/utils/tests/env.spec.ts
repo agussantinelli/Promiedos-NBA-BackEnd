@@ -15,7 +15,7 @@ describe('loadEnv', () => {
       corsOrigin: '*',
       nodeEnv: 'development',
       enableLiveSync: false,
-      rateLimitMax: 120,
+      rateLimitMax: 1000,
       rateLimitWindowMs: 60_000,
       sentryDsn: null,
       nbaScoreboardUrl: null,

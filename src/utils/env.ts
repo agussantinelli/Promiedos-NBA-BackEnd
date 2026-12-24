@@ -118,7 +118,7 @@ export function loadEnv(
     enableLiveSync: source.ENABLE_LIVE_SYNC?.trim().toLowerCase() === 'true',
     rateLimitMax: parsePositiveInt(
       source.RATE_LIMIT_MAX,
-      120,
+      nodeEnv === 'production' ? 120 : 1000,
       'RATE_LIMIT_MAX',
     ),
     rateLimitWindowMs: parsePositiveInt(
