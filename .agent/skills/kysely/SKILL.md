@@ -5,7 +5,7 @@ description: Reglas y buenas prácticas obligatorias de Kysely (CamelCasePlugin,
 
 # 🗄️ Promiedos-NBA BackEnd — Kysely & PostgreSQL
 
-Directrices obligatorias para la capa de persistencia en `src/db/` y las consultas en `src/services/` usando **Kysely**.
+Directrices obligatorias para la capa de persistencia en `src/db/` y las consultas en `src/repositories/` usando **Kysely**.
 
 ## 📏 Reglas Obligatorias
 
@@ -19,11 +19,11 @@ Directrices obligatorias para la capa de persistencia en `src/db/` y las consult
 6. **Migraciones Versionadas (`kysely/migration`):**
    - Cada cambio de esquema se crea en `src/db/migrations/<NNN>_<nombre>.ts` (`up` y `down`) con DDL tipado (`db.schema`) y se aplica con `bun run db:migrate`.
    - En producción/cloud, ejecutar migraciones contra la conexión **directa** a PostgreSQL (no vía pooler transaccional PgBouncer) por el `pg_advisory_lock` de Kysely.
-7. **Queries Exclusivas en Servicios e Índices:** Prohibido ejecutar Kysely en `src/routes/`. Definir índices en FKs y columnas filtradas (`scheduled_at`, `status`, `team_id`, `(player_id, game_id)`).
+7. **Queries Exclusivas en Repositorios e Índices:** Prohibido ejecutar Kysely en `src/routes/` y `src/services/`. Definir índices en FKs y columnas filtradas (`scheduled_at`, `status`, `team_id`, `(player_id, game_id)`).
 8. **Sin SQL Inseguro:** Usar siempre el query builder o tagged templates `sql\`...\`` parametrizados; nunca interpolar variables en strings SQL.
 
 ## ✅ Checklist de Verificación
 
 - [ ] Migración `up`/`down` en `src/db/migrations/` y tipos en `src/db/schema.ts`.
-- [ ] Queries en `src/services/` sin `SELECT *`, sin N+1 y usando `trx` dentro de transacciones.
-- [ ] Cero queries Kysely dentro de `src/routes/`.
+- [ ] Queries en `src/repositories/` sin `SELECT *`, sin N+1 y usando `trx` dentro de transacciones.
+- [ ] Cero queries Kysely dentro de `src/routes/` ni `src/services/`.

@@ -12,16 +12,17 @@ Esta es la **regla maestra** del proyecto. Toda implementación en el backend de
 El BackEnd usa una arquitectura liviana, unidireccional y por capas:
 
 - **HTTP Layer (`src/routes/`):** Plugins y handlers Elysia con validación TypeBox (`t`). Sin lógica de negocio ni queries SQL.
-- **Service Layer (`src/services/`):** Lógica de dominio NBA, agregaciones estadísticas, caché y consultas Kysely.
-- **Data Layer (`src/db/`):** Tipos `Database` (`schema.ts`), migraciones (`migrations/`) y cliente Kysely (`index.ts`).
-- **Providers Layer (`src/providers/` — Fase 3):** Adaptadores resilientes hacia proveedores externos de datos NBA.
+- **Service Layer (`src/services/`):** Lógica de dominio NBA, agregaciones estadísticas y coordinación de caché.
+- **Repository Layer (`src/repositories/`):** Queries SQL type-safe con Kysely y mapeo hacia DTOs (`src/types/`).
+- **Data Layer (`src/db/`):** Tipos `Database` (`schema.ts`), migraciones (`migrations/`) y cliente lazy (`getDb()`).
+- **Providers Layer (`src/providers/`):** Adaptadores resilientes hacia fuentes externas (`EspnNbaDataProvider`, `RssNewsProvider`).
 
 ## ⚖️ Ley de Cumplimiento de Skills
 
 Es **OBLIGATORIO** respetar las skills aplicables del catálogo completo ([`global-skills`](../global-skills/SKILL.md)):
-1. **Arquitectura & Runtime:** `elysia`, `kysely`, `bun`, `nba-domain`.
-2. **Calidad & Convenciones:** `code-quality`, `naming-conventions`, `readme-auto-sync`, `skill-generator`.
-3. **Testing:** `test`, `test-enforcement`, `integration-testing`.
+1. **Arquitectura & Runtime:** `elysia`, `kysely`, `bun`, `nba-domain`, `api-providers`, `history-seeding`, `env-config`.
+2. **Calidad & Convenciones:** `code-quality`, `naming-conventions`, `file-size-and-modularization`, `readme-auto-sync`, `skill-generator`.
+3. **Testing:** `test`, `test-enforcement`, `test-structure`, `integration-testing`.
 4. **Producción & Operación:** `security`, `observability`, `production-deploy`.
 5. **Restricción Global:** `no-browser` (PROHIBICIÓN TOTAL del subagente del navegador).
 
@@ -29,6 +30,6 @@ Es **OBLIGATORIO** respetar las skills aplicables del catálogo completo ([`glob
 
 1. Verificar alcance y fase en `../Promiedos-NBA-FrontEnd/MANIFEST.md` y `../Promiedos-NBA-FrontEnd/ROADMAP.md`.
 2. Definir/actualizar tipos en `src/db/schema.ts`, crear migración en `src/db/migrations/` y ejecutar `bun run db:migrate`.
-3. Implementar lógica en `src/services/` junto con su test unitario 1:1 (`.spec.ts`).
-4. Exponer el endpoint en `src/routes/<dominio>/` con TypeBox (`t`) y cubrirlo con test de integración.
+3. Implementar queries Kysely en `src/repositories/` y lógica de dominio en `src/services/` junto con su test unitario en `tests/<nombre>.spec.ts`.
+4. Exponer el endpoint en `src/routes/<dominio>/` con TypeBox (`t`) y cubrirlo con test de integración en `tests/integration/`.
 5. Sincronizar documentación según `readme-auto-sync`.
