@@ -2,7 +2,12 @@ import { describe, expect, it, mock } from 'bun:test';
 import type { PlayerRepository } from '../../repositories/player-repository';
 import type { PlayerDto } from '../../types/player';
 import { NotFoundError } from '../../utils/errors';
-import { getPlayerById, listPlayers } from '../player-service';
+import {
+  getPlayerAwards,
+  getPlayerById,
+  getPlayerTrajectory,
+  listPlayers,
+} from '../player-service';
 
 const samplePlayer: PlayerDto = {
   id: 1,
@@ -92,5 +97,114 @@ describe('player-service', () => {
     };
 
     await expect(getPlayerById(999, repository)).rejects.toThrow(NotFoundError);
+  });
+
+  it('groups player awards by awardType in getPlayerAwards', async () => {
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async () => samplePlayer),
+    };
+    const historyRepo = {
+      findAwardsByPlayerId: mock(async () => [
+        {
+          id: 1,
+          playerId: 1,
+          firstName: 'LeBron',
+          lastName: 'James',
+          photoUrl: null,
+          awardType: 'MVP' as const,
+          awardYear: 2024,
+          inductionYear: null,
+          league: 'NBA' as const,
+          notes: null,
+          team: null,
+        },
+        {
+          id: 2,
+          playerId: 1,
+          firstName: 'LeBron',
+          lastName: 'James',
+          photoUrl: null,
+          awardType: 'MVP' as const,
+          awardYear: 2022,
+          inductionYear: null,
+          league: 'NBA' as const,
+          notes: null,
+          team: null,
+        },
+        {
+          id: 3,
+          playerId: 1,
+          firstName: 'LeBron',
+          lastName: 'James',
+          photoUrl: null,
+          awardType: 'ALL_STAR' as const,
+          awardYear: 2025,
+          inductionYear: null,
+          league: 'NBA' as const,
+          notes: null,
+          team: null,
+        },
+      ]),
+    };
+
+    const result = await getPlayerAwards(1, repository, historyRepo);
+
+    expect(result.totalAwards).toBe(3);
+    expect(result.summary[0]).toEqual({
+      awardType: 'MVP',
+      count: 2,
+      years: [2024, 2022],
+    });
+  });
+
+  it('combines tenures, season stats and historical stints in getPlayerTrajectory', async () => {
+    const repository: PlayerRepository = {
+      findPaginated: mock(async () => ({ items: [], total: 0 })),
+      findById: mock(async () => samplePlayer),
+      findTenuresByPlayerId: mock(async () => [
+        {
+          teamId: 1,
+          team: samplePlayer.team!,
+          jerseyNumber: 23,
+          joinedAt: '2020-01-01T00:00:00.000Z',
+          leftAt: null,
+          isCurrent: true,
+        },
+      ]),
+      findSeasonStatsByPlayerId: mock(async () => []),
+    };
+    const historyRepo = {
+      findAwardsByPlayerId: mock(async () => [
+        {
+          id: 1,
+          playerId: 1,
+          firstName: 'LeBron',
+          lastName: 'James',
+          photoUrl: null,
+          awardType: 'RING_NBA' as const,
+          awardYear: 2024,
+          inductionYear: null,
+          league: 'NBA' as const,
+          notes: null,
+          team: {
+            id: 1,
+            name: 'Celtics',
+            abbreviation: 'BOS',
+            city: 'Boston',
+            logoUrl: null,
+            primaryColor: null,
+          },
+        },
+      ]),
+      findRetiredJerseysByPlayerId: mock(async () => []),
+      findPlayerChampionshipAppearances: mock(async () => []),
+    };
+
+    const result = await getPlayerTrajectory(1, repository, historyRepo);
+
+    expect(result.tenures).toHaveLength(1);
+    expect(result.historicalStints).toHaveLength(1);
+    expect(result.historicalStints[0]?.championshipsCount).toBe(1);
   });
 });
