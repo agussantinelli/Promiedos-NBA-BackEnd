@@ -80,6 +80,10 @@ export interface AggregatedPlayerStatRow {
   totalAssists: number;
   totalSteals: number;
   totalBlocks: number;
+  totalFgMade?: number;
+  totalFgAttempted?: number;
+  totalFg3Made?: number;
+  totalFg3Attempted?: number;
 }
 
 export interface StatsRepository {
@@ -406,6 +410,10 @@ export function createStatsRepository(
           eb.fn.sum<string>('ps.assists').as('totalAssists'),
           eb.fn.sum<string>('ps.steals').as('totalSteals'),
           eb.fn.sum<string>('ps.blocks').as('totalBlocks'),
+          eb.fn.sum<string>('ps.fgMade').as('totalFgMade'),
+          eb.fn.sum<string>('ps.fgAttempted').as('totalFgAttempted'),
+          eb.fn.sum<string>('ps.fg3Made').as('totalFg3Made'),
+          eb.fn.sum<string>('ps.fg3Attempted').as('totalFg3Attempted'),
         ])
         .groupBy([
           'p.id',
@@ -445,6 +453,10 @@ export function createStatsRepository(
         totalAssists: Number(row.totalAssists ?? 0),
         totalSteals: Number(row.totalSteals ?? 0),
         totalBlocks: Number(row.totalBlocks ?? 0),
+        totalFgMade: Number(row.totalFgMade ?? 0),
+        totalFgAttempted: Number(row.totalFgAttempted ?? 0),
+        totalFg3Made: Number(row.totalFg3Made ?? 0),
+        totalFg3Attempted: Number(row.totalFg3Attempted ?? 0),
       }));
     },
 

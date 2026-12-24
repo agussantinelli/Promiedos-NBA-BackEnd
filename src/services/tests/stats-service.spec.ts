@@ -5,7 +5,9 @@ import type { StatsRepository } from '../../repositories/stats-repository';
 import type { TeamRepository } from '../../repositories/team-repository';
 import { NotFoundError } from '../../utils/errors';
 import {
+  formatMvpTrackerCsv,
   getGameBoxscore,
+  getMvpTracker,
   getPlayerStats,
   getStatsLeaders,
   getTeamStatsSummary,
@@ -213,5 +215,97 @@ describe('stats-service', () => {
     await expect(
       getTeamStatsSummary(999, createStatsRepoMock(), teamsRepo),
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('computes MVP tracker ranking with 65-game eligibility and CSV export', async () => {
+    const repository = createStatsRepoMock({
+      findAllPlayerStatRows: mock(async () => [
+        {
+          playerId: 1,
+          firstName: 'Nikola',
+          lastName: 'Jokic',
+          position: 'C',
+          photoUrl: null,
+          teamId: 1,
+          teamName: 'Nuggets',
+          teamAbbreviation: 'DEN',
+          teamCity: 'Denver',
+          teamLogoUrl: null,
+          teamPrimaryColor: null,
+          gamesPlayed: 68,
+          totalMinutes: 2380,
+          totalPoints: 2040,
+          totalRebounds: 884,
+          totalAssists: 680,
+          totalSteals: 102,
+          totalBlocks: 68,
+          totalFgMade: 800,
+          totalFgAttempted: 1350,
+          totalFg3Made: 120,
+          totalFg3Attempted: 300,
+        },
+        {
+          playerId: 2,
+          firstName: 'Joel',
+          lastName: 'Embiid',
+          position: 'C',
+          photoUrl: null,
+          teamId: 2,
+          teamName: '76ers',
+          teamAbbreviation: 'PHI',
+          teamCity: 'Philadelphia',
+          teamLogoUrl: null,
+          teamPrimaryColor: null,
+          gamesPlayed: 40,
+          totalMinutes: 1360,
+          totalPoints: 1360,
+          totalRebounds: 440,
+          totalAssists: 200,
+          totalSteals: 40,
+          totalBlocks: 80,
+          totalFgMade: 460,
+          totalFgAttempted: 880,
+          totalFg3Made: 60,
+          totalFg3Attempted: 160,
+        },
+      ]),
+    });
+
+    const standingsRepo = {
+      findTeams: mock(async () => [
+        {
+          id: 1,
+          name: 'Nuggets',
+          abbreviation: 'DEN',
+          city: 'Denver',
+          conference: 'West' as const,
+          division: 'Northwest',
+          logoUrl: null,
+          isNbaCupWinner: false,
+        },
+        {
+          id: 2,
+          name: '76ers',
+          abbreviation: 'PHI',
+          city: 'Philadelphia',
+          conference: 'East' as const,
+          division: 'Atlantic',
+          logoUrl: null,
+          isNbaCupWinner: false,
+        },
+      ]),
+      findFinalGames: mock(async () => []),
+    };
+
+    const tracker = await getMvpTracker(10, repository, {
+      standingsRepo,
+      requiredGames: 65,
+    });
+
+    expect(tracker.candidates).toHaveLength(2);
+    expect(tracker.candidates[0]?.firstName).toBe('Nikola');
+    expect(tracker.candidates[0]?.isEligible).toBe(true);
+    expect(tracker.candidates[1]?.isEligible).toBe(false);
+    expect(formatMvpTrackerCsv(tracker)).toContain('Nikola Jokic');
   });
 });

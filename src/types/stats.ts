@@ -131,3 +131,38 @@ export interface TeamStatsSummaryDto {
     stocks: TeamInternalLeaderDto[];
   };
 }
+
+export interface MvpTrackerCandidateDto {
+  rank: number;
+  playerId: number;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  photoUrl: string | null;
+  team: GameTeamDto | null;
+  gamesPlayed: number;
+  requiredGames: number;
+  isEligible: boolean;
+  eligibilityProgressPct: number;
+  ppg: number;
+  rpg: number;
+  apg: number;
+  spg: number;
+  bpg: number;
+  stocks: number;
+  fgPct: number;
+  fg3Pct: number;
+  teamWins: number;
+  teamLosses: number;
+  teamWinPct: number;
+  conferenceRank: number | null;
+  mvpScore: number;
+  sharePct: number;
+}
+
+export interface MvpTrackerDto {
+  seasonLabel: string;
+  requiredGames: number;
+  generatedAt: string;
+  candidates: MvpTrackerCandidateDto[];
+}
