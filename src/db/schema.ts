@@ -88,6 +88,17 @@ export interface PlayersTable {
   jerseyNumber: number | null;
   birthDate: string | null;
   height: string | null;
+  birthPlace: string | null;
+  nationality: string | null;
+  weight: string | null;
+  wingspan: string | null;
+  draftYear: number | null;
+  draftRound: number | null;
+  draftPick: number | null;
+  draftTeam: string | null;
+  college: string | null;
+  experienceYears: number | null;
+  shoots: string | null;
   photoUrl: string | null;
   isActive: Generated<boolean>;
   era: Generated<PlayerEra>;
@@ -188,6 +199,11 @@ export interface HistoricalRecordsTable {
   createdAt: Generated<Date>;
 }
 
+export interface ChampionshipRosterJson {
+  starters: string[];
+  bench: string[];
+}
+
 export interface ChampionshipsTable {
   id: Generated<number>;
   league: ChampionshipLeague;
@@ -203,6 +219,7 @@ export interface ChampionshipsTable {
   sixthManPlayerId: number | null;
   sixthManNotes: string | null;
   finalsMvpStats: string | null;
+  roster: Generated<ChampionshipRosterJson>;
   createdAt: Generated<Date>;
 }
 
