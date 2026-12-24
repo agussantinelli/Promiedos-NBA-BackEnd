@@ -55,17 +55,18 @@ src/
 ├── db/
 │   ├── index.ts              # Pool postgres-js + Kysely client lazy + CamelCasePlugin
 │   ├── migrate.ts            # Runner Kysely Migrator
-│   ├── migrations/           # 001..011 (schema, ligas/temporadas, arenas, external_id, broadcasters, tenures, boxscores, historia `009`, perfiles `010`, crónicas/relocalizaciones/logos/dorsales/rivalidades `011`)
-│   ├── history/              # Catálogo histórico modular por categoría (players, awards, championships, championship-rotations, hall-of-fame, records, daily-facts, team-profiles, stories, relocations-and-logos, retired-jerseys-and-rivalries)
+│   ├── migrations/           # 001..014 (schema, ligas, arenas, broadcasters, tenures, boxscores, historia `009`–`012`, player_bio `013`, planteles campeones `014`)
+│   ├── history/              # Catálogo histórico modular (players, player-bios*, awards, championships, championship-rosters, franchise-legends, iconic-squads, hall-of-fame, records, daily-facts, team-profiles, stories, relocations-and-logos, retired-jerseys-and-rivalries)
+│   ├── seeders/              # Runners modulares de seeding (seed-history-types, seed-players-and-bios, seed-awards-and-championships, seed-franchises-and-stories)
 │   ├── schema.ts             # Tipos Database, *Table, *Row, New*, *Update
 │   ├── seed.ts               # Seed idempotente (liga NBA, temporada activa y 30 franquicias)
-│   ├── seed-history.ts       # Seed histórico idempotente (`bun run db:seed-history`)
+│   ├── seed-history.ts       # Orquestador del seed histórico idempotente (`bun run db:seed-history`)
 │   ├── teams-data.ts         # Catálogo base de las 30 franquicias
 │   └── team-details-data.ts  # Nicknames, head coaches y coordenadas/datos de arenas
-├── providers/                # Proveedores externos NBA, RSS, http-client y MemoryCacheStore (+ tests/)
-├── repositories/             # Queries Kysely y mapeo a DTO (+ tests/)
+├── providers/                # espn-nba-provider, espn-schemas, espn-mappers, rss-news-provider, http-client y MemoryCacheStore (+ tests/)
+├── repositories/             # Queries Kysely modulares (history-*, stats-repository-types, team/player/game/standing) (+ tests/)
 ├── routes/                   # Plugins Elysia: games, standings, teams, players, stats, news, history
-├── services/                 # Lógica de dominio desacoplada (+ tests/)
+├── services/                 # Lógica de dominio desacoplada (incl. mvp-tracker-service, player-stats-service) (+ tests/)
 ├── types/                    # DTOs y contratos por dominio
 └── utils/                    # Env (loadEnv), errores (AppError), logger y fechas NBA (+ tests/)
 ```
