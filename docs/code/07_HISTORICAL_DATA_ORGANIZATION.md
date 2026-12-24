@@ -83,5 +83,7 @@ Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción 
 | `GET /api/history/fact-of-the-day` | `getFactOfTheDay()` | Efeméride del día o fallback determinístico por `dayOfYear`. |
 | `GET /api/teams/:id/hall-of-fame` | `getTeamHallOfFame()` | Salón de la Fama específico de una franquicia. |
 | `GET /api/teams/:id/history` | `getTeamHistory()` | Respuesta consolidada para `/teams/[id]`: `profile`, `championships`, `finalsAppearances` y `hallOfFame`. |
+| `GET /api/teams/:id/legends` | `getTeamLegends()` | Podio histórico de la franquicia (`bestPlayer` y `topThree` con logros y reseña). |
+| `GET /api/history/iconic-squads` | `getIconicSquads()` | Equipos históricos icónicos NBA/ABA filtrables por `era`, `league` y `teamId`. |
 | `GET /api/players/:id/awards` | `getPlayerAwards()` | Premios individuales agrupados por categoría y detalle cronológico. |
 | `GET /api/players/:id/trajectory` | `getPlayerTrajectory()` | Trayectoria por franquicia (`tenures`), stats por etapa y tramos históricos agrupados. |
