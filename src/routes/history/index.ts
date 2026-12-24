@@ -6,6 +6,7 @@ import {
   getChampions,
   getFactOfTheDay,
   getHallOfFame,
+  getIconicSquads,
   getMvps,
   getPalmares,
   getStories,
@@ -26,6 +27,12 @@ const storiesQuerySchema = t.Object({
 
 const storyParamsSchema = t.Object({
   slug: t.String({ minLength: 1 }),
+});
+
+const iconicSquadsQuerySchema = t.Object({
+  era: t.Optional(t.String({ minLength: 1 })),
+  league: t.Optional(t.Union([t.Literal('NBA'), t.Literal('ABA')])),
+  teamId: t.Optional(t.Numeric({ minimum: 1 })),
 });
 
 export const historyRoutes = new Elysia({ prefix: '/api/history' })
@@ -53,4 +60,14 @@ export const historyRoutes = new Elysia({ prefix: '/api/history' })
   )
   .get('/stories/:slug', async ({ params }) => getStoryBySlug(params.slug), {
     params: storyParamsSchema,
-  });
+  })
+  .get(
+    '/iconic-squads',
+    async ({ query }) =>
+      getIconicSquads({
+        era: query.era,
+        league: query.league,
+        teamId: query.teamId,
+      }),
+    { query: iconicSquadsQuerySchema },
+  );

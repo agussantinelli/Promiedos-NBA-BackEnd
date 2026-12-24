@@ -10,6 +10,7 @@ import {
 import {
   getTeamHallOfFame,
   getTeamHistory,
+  getTeamLegends,
 } from '../../services/history-service';
 import {
   getGameBoxscore,
@@ -142,6 +143,13 @@ export const teamsRoutes = new Elysia({ prefix: '/api/teams' })
   .get(
     '/:id/history',
     async ({ params }) => getTeamHistory(Number(params.id)),
+    {
+      params: teamIdParamsSchema,
+    },
+  )
+  .get(
+    '/:id/legends',
+    async ({ params }) => getTeamLegends(Number(params.id)),
     {
       params: teamIdParamsSchema,
     },

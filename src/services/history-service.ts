@@ -16,11 +16,14 @@ import type {
   DailyFactDto,
   HistoricalStoryDto,
   HistoryLeagueFilter,
+  IconicSquadDto,
+  IconicSquadsFilter,
   PalmaresEntryDto,
   PlayerHistoryDto,
   StoriesFilter,
   TeamHallOfFameDto,
   TeamHistoryDto,
+  TeamLegendsResponseDto,
 } from '../types/history';
 import { NotFoundError } from '../utils/errors';
 import { getNbaTodayDateString } from '../utils/nba-date';
@@ -239,4 +242,34 @@ export async function getStoryBySlug(
     throw new NotFoundError(`Story with slug ${slug} not found`);
   }
   return story;
+}
+
+export async function getIconicSquads(
+  filters: IconicSquadsFilter = {},
+  repo: HistoryRepository = historyRepository,
+): Promise<IconicSquadDto[]> {
+  return repo.findIconicSquads(filters);
+}
+
+export async function getTeamLegends(
+  teamId: number,
+  repo: HistoryRepository = historyRepository,
+  teamRepo: TeamRepository = teamRepository,
+): Promise<TeamLegendsResponseDto> {
+  const team = await teamRepo.findById(teamId);
+  if (!team) {
+    throw new NotFoundError(`Team with id ${teamId} not found`);
+  }
+  const topThree = await repo.findFranchiseLegendsByTeamId(teamId);
+  return {
+    team: {
+      id: team.id,
+      name: team.name,
+      abbreviation: team.abbreviation,
+      city: team.city,
+      logoUrl: team.logoUrl ?? null,
+    },
+    bestPlayer: topThree[0] ?? null,
+    topThree,
+  };
 }

@@ -1,11 +1,12 @@
 import { type Kysely } from 'kysely';
 import { getDb } from '../db';
-import type { Database } from '../db/schema';
+import type { Database, IconicSquadStarter } from '../db/schema';
 import type {
   AwardEntryDto,
   ChampionshipDto,
   ChampionshipLineupPlayerDto,
   DailyFactDto,
+  FranchiseLegendDto,
   FranchiseLogoEraDto,
   FranchiseRelocationDto,
   FranchiseRivalryDto,
@@ -15,6 +16,8 @@ import type {
   HistoryChampionshipLeague,
   HistoryLeagueFilter,
   HistoryPlayerEra,
+  IconicSquadDto,
+  IconicSquadsFilter,
   PlayerChampionshipAppearanceDto,
   RetiredJerseyDto,
   StoriesFilter,
@@ -53,6 +56,8 @@ export interface HistoryRepository {
   ): Promise<DailyFactDto | null>;
   findStories(filters?: StoriesFilter): Promise<HistoricalStoryDto[]>;
   findStoryBySlug(slug: string): Promise<HistoricalStoryDto | null>;
+  findIconicSquads(filters?: IconicSquadsFilter): Promise<IconicSquadDto[]>;
+  findFranchiseLegendsByTeamId(teamId: number): Promise<FranchiseLegendDto[]>;
 }
 
 const POSITION_ORDER: Record<string, number> = {
@@ -903,6 +908,171 @@ export function createHistoryRepository(
         relatedTeams,
         featured: row.featured,
       };
+    },
+    async findIconicSquads(
+      filters: IconicSquadsFilter = {},
+    ): Promise<IconicSquadDto[]> {
+      let query = resolveDb()
+        .selectFrom('iconicSquads as s')
+        .leftJoin('teams as t', 't.id', 's.teamId')
+        .select([
+          's.id',
+          's.slug',
+          's.teamId',
+          's.league',
+          's.seasonLabel',
+          's.year',
+          's.era',
+          's.nickname',
+          's.teamNameAtTime',
+          's.regularSeasonRecord',
+          's.playoffResult',
+          's.wonChampionship',
+          's.coachName',
+          's.startingLineup',
+          's.sixthMan',
+          's.legacySummary',
+          's.signatureMoment',
+          's.featured',
+          't.name as teamName',
+          't.abbreviation as teamAbbreviation',
+          't.city as teamCity',
+          't.logoUrl as teamLogoUrl',
+        ])
+        .orderBy('s.featured', 'desc')
+        .orderBy('s.year', 'desc');
+
+      if (filters.era) {
+        query = query.where('s.era', '=', filters.era);
+      }
+      if (filters.league) {
+        query = query.where('s.league', '=', filters.league);
+      }
+      if (filters.teamId) {
+        query = query.where('s.teamId', '=', filters.teamId);
+      }
+
+      const rows = await query.execute();
+      const playerRows = await resolveDb()
+        .selectFrom('players')
+        .select(['id', 'firstName', 'lastName'])
+        .execute();
+
+      const normalize = (value: string) =>
+        value
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .toLowerCase();
+
+      const playerIdByName = new Map(
+        playerRows.map((p) => [
+          normalize(`${p.firstName} ${p.lastName}`),
+          p.id,
+        ]),
+      );
+
+      const parseLineup = (raw: unknown): IconicSquadStarter[] => {
+        if (Array.isArray(raw)) return raw as IconicSquadStarter[];
+        if (typeof raw === 'string') {
+          try {
+            const parsed: unknown = JSON.parse(raw);
+            return Array.isArray(parsed)
+              ? (parsed as IconicSquadStarter[])
+              : [];
+          } catch {
+            return [];
+          }
+        }
+        return [];
+      };
+
+      return rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        team:
+          row.teamId && row.teamName && row.teamAbbreviation && row.teamCity
+            ? {
+                id: row.teamId,
+                name: row.teamName,
+                abbreviation: row.teamAbbreviation,
+                city: row.teamCity,
+                logoUrl: row.teamLogoUrl ?? null,
+              }
+            : null,
+        league: row.league,
+        seasonLabel: row.seasonLabel,
+        year: row.year,
+        era: row.era,
+        nickname: row.nickname,
+        teamNameAtTime: row.teamNameAtTime,
+        regularSeasonRecord: row.regularSeasonRecord,
+        playoffResult: row.playoffResult,
+        wonChampionship: row.wonChampionship,
+        coachName: row.coachName,
+        startingLineup: parseLineup(row.startingLineup).map((starter) => ({
+          position: starter.position,
+          playerName: starter.playerName,
+          playerKey: starter.playerKey ?? null,
+          playerId: playerIdByName.get(normalize(starter.playerName)) ?? null,
+        })),
+        sixthMan: row.sixthMan ?? null,
+        legacySummary: row.legacySummary,
+        signatureMoment: row.signatureMoment,
+        featured: row.featured,
+      }));
+    },
+    async findFranchiseLegendsByTeamId(
+      teamId: number,
+    ): Promise<FranchiseLegendDto[]> {
+      const rows = await resolveDb()
+        .selectFrom('franchiseLegends as fl')
+        .innerJoin('players as p', 'p.id', 'fl.playerId')
+        .select([
+          'fl.id',
+          'fl.rank',
+          'fl.playerId',
+          'p.firstName',
+          'p.lastName',
+          'p.photoUrl',
+          'p.position',
+          'p.jerseyNumber',
+          'fl.yearsWithTeam',
+          'fl.statsSummary',
+          'fl.achievements',
+          'fl.bioSummary',
+        ])
+        .where('fl.teamId', '=', teamId)
+        .orderBy('fl.rank', 'asc')
+        .execute();
+
+      const parseStringArray = (raw: unknown): string[] => {
+        if (Array.isArray(raw)) return raw.map(String);
+        if (typeof raw === 'string') {
+          try {
+            const parsed: unknown = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed.map(String) : [];
+          } catch {
+            return [];
+          }
+        }
+        return [];
+      };
+
+      return rows.map((row) => ({
+        id: row.id,
+        rank: row.rank,
+        playerId: row.playerId,
+        firstName: row.firstName,
+        lastName: row.lastName,
+        photoUrl: row.photoUrl ?? null,
+        position: row.position ?? null,
+        jerseyNumber: row.jerseyNumber ?? null,
+        yearsWithTeam: row.yearsWithTeam,
+        statsSummary: row.statsSummary,
+        achievements: parseStringArray(row.achievements),
+        bioSummary: row.bioSummary,
+      }));
     },
   };
 }

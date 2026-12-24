@@ -9,6 +9,7 @@ import {
   getChampions,
   getFactOfTheDay,
   getHallOfFame,
+  getIconicSquads,
   getMvps,
   getPalmares,
   getPlayerHistory,
@@ -16,6 +17,7 @@ import {
   getStoryBySlug,
   getTeamHallOfFame,
   getTeamHistory,
+  getTeamLegends,
 } from '../history-service';
 
 function createMockHistoryRepo(): HistoryRepository {
@@ -145,6 +147,50 @@ function createMockHistoryRepo(): HistoryRepository {
           }
         : null,
     ),
+    findIconicSquads: mock(async () => [
+      {
+        id: 1,
+        slug: 'chicago-bulls-1996',
+        team: {
+          id: 5,
+          name: 'Bulls',
+          abbreviation: 'CHI',
+          city: 'Chicago',
+          logoUrl: null,
+        },
+        league: 'NBA' as const,
+        seasonLabel: '1995-96',
+        year: 1996,
+        era: '1990s',
+        nickname: '72-10 Dinastía',
+        teamNameAtTime: 'Chicago Bulls',
+        regularSeasonRecord: '72-10',
+        playoffResult: 'Campeón NBA (4-2 vs SEA)',
+        wonChampionship: true,
+        coachName: 'Phil Jackson',
+        startingLineup: [],
+        sixthMan: 'Toni Kukoc',
+        legacySummary: 'Mejor récord de su era.',
+        signatureMoment: '72 victorias',
+        featured: true,
+      },
+    ]),
+    findFranchiseLegendsByTeamId: mock(async () => [
+      {
+        id: 1,
+        rank: 1,
+        playerId: 10,
+        firstName: 'Michael',
+        lastName: 'Jordan',
+        photoUrl: null,
+        position: 'G',
+        jerseyNumber: 23,
+        yearsWithTeam: '1984-1993, 1995-1998',
+        statsSummary: '31.5 PPG',
+        achievements: ['6x Campeón NBA'],
+        bioSummary: 'GOAT',
+      },
+    ]),
   };
 }
 
@@ -330,5 +376,18 @@ describe('history-service', () => {
     await expect(getStoryBySlug('inexistente', repo)).rejects.toMatchObject({
       statusCode: 404,
     });
+  });
+
+  it('returns iconic squads with filters and team top 3 legends', async () => {
+    const repo = createMockHistoryRepo();
+    const teamRepo = createMockTeamRepo();
+
+    const squads = await getIconicSquads({ era: '1990s' }, repo);
+    expect(squads).toHaveLength(1);
+    expect(repo.findIconicSquads).toHaveBeenCalledWith({ era: '1990s' });
+
+    const legends = await getTeamLegends(20, repo, teamRepo);
+    expect(legends.bestPlayer?.lastName).toBe('Jordan');
+    expect(legends.topThree).toHaveLength(1);
   });
 });

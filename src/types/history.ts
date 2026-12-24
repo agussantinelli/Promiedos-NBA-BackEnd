@@ -252,3 +252,58 @@ export interface StoriesFilter {
   era?: string;
   teamId?: number;
 }
+
+export interface IconicSquadStarterDto {
+  position: HistoryLineupPosition;
+  playerName: string;
+  playerKey: string | null;
+  playerId: number | null;
+}
+
+export interface IconicSquadDto {
+  id: number;
+  slug: string;
+  team: HistoryTeamRefDto | null;
+  league: HistoryChampionshipLeague;
+  seasonLabel: string;
+  year: number;
+  era: string;
+  nickname: string;
+  teamNameAtTime: string;
+  regularSeasonRecord: string;
+  playoffResult: string;
+  wonChampionship: boolean;
+  coachName: string;
+  startingLineup: IconicSquadStarterDto[];
+  sixthMan: string | null;
+  legacySummary: string;
+  signatureMoment: string;
+  featured: boolean;
+}
+
+export interface IconicSquadsFilter {
+  era?: string;
+  league?: HistoryChampionshipLeague;
+  teamId?: number;
+}
+
+export interface FranchiseLegendDto {
+  id: number;
+  rank: number;
+  playerId: number;
+  firstName: string;
+  lastName: string;
+  photoUrl: string | null;
+  position: string | null;
+  jerseyNumber: number | null;
+  yearsWithTeam: string;
+  statsSummary: string;
+  achievements: string[];
+  bioSummary: string;
+}
+
+export interface TeamLegendsResponseDto {
+  team: HistoryTeamRefDto;
+  bestPlayer: FranchiseLegendDto | null;
+  topThree: FranchiseLegendDto[];
+}
