@@ -30,6 +30,7 @@ description: Catálogo central de skills para el BackEnd de Promiedos-NBA (Bun +
 19. **[env-config](../env-config/SKILL.md):** Prohibición de hardcodear variables/URLs/fallbacks de entorno en código y lectura centralizada desde `.env`.
 20. **[api-providers](../api-providers/SKILL.md):** Contrato `NbaDataProvider`, `http-client.ts` resiliente, validación TypeBox y caché TTL en `src/providers/`.
 21. **[history-seeding](../history-seeding/SKILL.md):** Modularización de `src/db/history/`, resolución de FKs e idempotencia en `db:seed-history`.
+22. **[file-size-and-modularization](../file-size-and-modularization/SKILL.md):** Límite blando de `500` líneas, límite duro de `700` líneas y división modular de archivos extensos.
 
 ## 🛠️ Uso
 
