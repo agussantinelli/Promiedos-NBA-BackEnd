@@ -112,27 +112,27 @@
     </tr>
     <tr>
       <td><strong>Fase 11</strong></td>
-      <td>Trayectoria de jugadores, <strong>MVP Tracker</strong> y mapa de estadios</td>
-      <td>⬜ Pendiente</td>
+      <td>Trayectoria de jugadores (<code>/api/players/:id/awards</code>, <code>/trajectory</code>), bio extendida (<code>013</code>), <strong>MVP Tracker</strong> (<code>/api/stats/mvp-tracker</code>) y coordenadas en <code>/api/teams</code></td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Equipos Históricos icónicos y Mejor Jugador + Top 3 leyendas por franquicia (<code>/api/history/iconic-squads</code>, <code>/legends</code>)</td>
+      <td>Equipos Históricos icónicos, Mejor Jugador + Top 3 leyendas (<code>012</code>), <code>89</code> planteles campeones (<code>014</code>), cuadro temporal Playoff y cards por fase</td>
+      <td>🟡 Seed BE ✅ / API+FE ⬜</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 13–15</strong></td>
+      <td>Suite E2E Playwright, Hardening OWASP/rate limit/Sentry y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 13</strong></td>
+      <td><strong>Fase 16</strong></td>
       <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/api/tournaments/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 14</strong></td>
-      <td>Hardening, observabilidad, PostgreSQL TLS y deploy productivo</td>
-      <td>⬜ Pendiente</td>
-    </tr>
-    <tr>
-      <td><strong>Fase 15</strong></td>
-      <td>Expansión multi-liga y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA (EuroLeague, ACB, LNB, G League)</td>
+      <td><strong>Fase 17</strong></td>
+      <td>Expansión multi-liga (solo partidos): <strong>Liga Nacional (LNB)</strong> y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA</td>
       <td>⬜ Pendiente</td>
     </tr>
   </tbody>
@@ -307,10 +307,10 @@
   Toda la persistencia opera sobre PostgreSQL usando <strong>postgres-js</strong> y <strong>Kysely</strong> con <code>CamelCasePlugin</code>, manteniendo integridad referencial estricta entre entidades vivas y archivo histórico.
 </p>
 <ul>
-  <li><strong>Migraciones versionadas (<code>001</code>–<code>011</code>):</strong> Cubren ligas, temporadas, franquicias con coordenadas y datos de arenas, <code>player_team_tenures</code> (historial de traspasos), boxscores completos, broadcasters, premios, campeonatos NBA/ABA, HOF, efemérides, crónicas, relocalizaciones, escudos históricos, dorsales retirados y rivalidades.</li>
+  <li><strong>Migraciones versionadas (<code>001</code>–<code>014</code>):</strong> Cubren ligas, temporadas, franquicias con coordenadas y datos de arenas, <code>player_team_tenures</code> (historial de traspasos), boxscores completos, broadcasters, premios, campeonatos NBA/ABA con planteles completos, HOF, efemérides, crónicas, relocalizaciones, escudos históricos, dorsales retirados, rivalidades, biografías completas de jugadores, <code>franchise_legends</code> e <code>iconic_squads</code>.</li>
   <li><strong>Repositorios tipados (<code>src/repositories/</code>):</strong> Centralizan queries SQL explícitas sin <code>SELECT *</code>, usando índices compuestos, agregaciones <code>jsonArrayFrom</code> y transacciones explícitas (<code>trx</code>) para operaciones multi-tabla.</li>
   <li><strong>Seeding base idempotente (<code>db:seed</code>):</strong> Inicializa la liga NBA, la temporada activa y las 30 franquicias con sus fichas técnicas y detalles de estadio mediante <code>onConflict</code>.</li>
-  <li><strong>Seeding histórico modular (<code>db:seed-history</code>):</strong> Unifica en <code>src/db/history/</code> los catálogos de jugadores/leyendas, premios (<code>MVP</code>, <code>FMVP</code>, <code>DPOY</code>, <code>ROY</code>, <code>6MOY</code>, <code>MIP</code>, <code>ALL_STAR</code>, <code>HOF</code>, anillos), campeonatos y rotaciones, récords, efemérides, perfiles, crónicas, relocalizaciones, escudos, dorsales retirados y rivalidades en una única transacción idempotente.</li>
+  <li><strong>Seeding histórico modular (<code>db:seed-history</code>):</strong> Unifica en <code>src/db/history/</code> los catálogos de jugadores/leyendas, <code>632</code> biografías completas (<code>player-bios.ts</code> + <code>player-bios-extra.ts</code>), premios (<code>MVP</code>, <code>FMVP</code>, <code>DPOY</code>, <code>ROY</code>, <code>6MOY</code>, <code>MIP</code>, <code>ALL_STAR</code>, <code>HOF</code>, anillos), campeonatos, rotaciones y planteles completos, récords, efemérides, perfiles, crónicas, relocalizaciones, escudos, dorsales retirados, rivalidades, Top 3 leyendas y equipos icónicos en una única transacción idempotente.</li>
   <li><strong>Integridad de esquema:</strong> Todos los tipos <code>Database</code>, <code>*Table</code> y <code>*Row</code> conviven en <code>src/db/schema.ts</code> sincronizados con cada migración.</li>
 </ul>
 
@@ -394,7 +394,7 @@ bun run db:sync-photos
 │   ├── tech/                               # Stack, Bun, Elysia, Kysely, ingesta/caché y cloud
 │   └── guides/                             # Setup, testing, convenciones, deploy y runbook
 ├── src/
-│   ├── db/                                 # Conexión Kysely, migraciones (001–011), history/, seed y seed-history
+│   ├── db/                                 # Conexión Kysely, migraciones (001–014), history/, seed y seed-history
 │   ├── providers/                          # Proveedores externos NBA, RSS, HTTP client y caché
 │   ├── repositories/                       # Queries Kysely y mapeo a DTO (+ tests/)
 │   ├── routes/                             # Plugins Elysia por dominio (/api/*)
