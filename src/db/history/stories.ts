@@ -359,4 +359,22 @@ Un año después, en junio de 2026, **New York Knicks** rompió **53 años de es
     relatedTeamAbbrs: ['OKC', 'IND', 'NYK'],
     featured: true,
   },
+  {
+    slug: 'stephen-curry-y-davidson-2008-cenicienta-ncaa',
+    title:
+      'Stephen Curry y los Davidson Wildcats (2008): la Cenicienta que cambió el básquet',
+    category: 'HAZANAS_Y_CURIOSIDADES',
+    era: '2000s',
+    league: 'NBA',
+    year: 2008,
+    summary:
+      'Sin ofertas de becas de las potencias NCAA, Stephen Curry transformó a una pequeña universidad de 1.800 alumnos en la sensación de March Madness 2008.',
+    bodyMarkdown: `Al salir de secundaria, **Stephen Curry** no recibió ofertas de beca de ninguna potencia —ni siquiera de **Virginia Tech**, donde brilló su padre Dell—. Solo **Bob McKillop** confió en él para jugar en **Davidson College**, una universidad de 1.800 alumnos que no ganaba en el Torneo NCAA desde 1969.
+
+En **March Madness 2008**, el sembrado **#10** dio el golpe: Curry anotó **40 puntos** ante Gonzaga (#7), **30** en la remontada ante Georgetown (#2) y **33** frente a Wisconsin (#3) bajo la mirada de LeBron James.
+
+Cayeron **59-57** ante Kansas (#1) en el *Elite Eight* con 25 puntos suyos, y tras liderar la NCAA en 2008-09 (28.6 pts), fue elegido #7 del Draft 2009 por **Golden State Warriors**.`,
+    relatedTeamAbbrs: ['GSW'],
+    featured: true,
+  },
 ];
