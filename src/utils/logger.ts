@@ -19,6 +19,8 @@ const REDACTED_KEYS = new Set([
   'databaseurl',
   'token',
   'secret',
+  'sentrydsn',
+  'dsn',
 ]);
 
 function sanitizeValue(value: unknown, depth = 0): unknown {
