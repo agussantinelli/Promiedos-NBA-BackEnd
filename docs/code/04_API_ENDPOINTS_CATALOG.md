@@ -12,36 +12,33 @@
   - `200 OK` — Consulta exitosa.
   - `400 Bad Request` / `422 Unprocessable Entity` — Parámetros o query inválidos (validado por TypeBox `t` en Elysia).
   - `404 Not Found` — Recurso inexistente (`team`, `player`, `game`).
-  - `429 Too Many Requests` — Límite de tasa excedido (Fase 4).
+  - `429 Too Many Requests` — Límite de tasa excedido (`Retry-After` en segundos, Fase 14 ✅).
   - `500 Internal Server Error` — Error inesperado en servidor.
+  - `503 Service Unavailable` — Base de datos no lista en `/health/ready`.
 - **Formato estándar de error:**
   ```json
   {
     "statusCode": 404,
-    "error": "Not Found",
-    "message": "Game not found"
+    "error": "NOT_FOUND",
+    "message": "Route not found",
+    "requestId": "uuid"
   }
   ```
 
 ---
 
-## 2. Endpoints Implementados (Fase 0)
+## 2. Endpoints de Sistema y Salud (`src/app.ts`)
 
-### Sistema / Salud
 | Método | Ruta | Estado | Descripción | Respuesta Ejemplo |
 |---|---|---|---|---|
-| `GET` | `/health` | ✅ Implementado (`src/index.ts`) | Verifica que el proceso Bun + Elysia está activo (liveness). | `{ "status": "ok" }` |
+| `GET` | `/health` | ✅ Fase 0 | Verifica que el proceso Bun + Elysia está activo (liveness). | `{ "status": "ok" }` |
+| `GET` | `/health/ready` | ✅ Fase 14 | Readiness probe: ejecuta `SELECT 1` contra PostgreSQL y devuelve `200` (`ready`) o `503` (`not_ready`). | `{ "status": "ready", "database": "up" }` |
 
 ---
 
-## 3. Endpoints Planificados por Dominio (Fases 1–4)
+## 3. Endpoints por Dominio (`/api/*`)
 
-### 3.1 Salud Extendida (Fase 4)
-| Método | Ruta | Estado | Descripción |
-|---|---|---|---|
-| `GET` | `/health/ready` | ⬜ Fase 4 | Readiness probe: ejecuta `SELECT 1` contra PostgreSQL y devuelve `200` o `503`. |
-
-### 3.2 Partidos y Resultados (`src/routes/games/`)
+### 3.1 Partidos y Resultados (`src/routes/games/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/games/today` | — | ✅ Fase 2 / 12 | Partidos programados, en juego o finalizados de la jornada NBA actual (`{ date, games }`) con metadata de fase (`phase`, `roundLabel`, `isElimination`). |
@@ -49,22 +46,25 @@
 | `GET` | `/api/games/:id` | `:id` (`integer > 0`) | ✅ Fase 6 | Detalle del partido, `homeRecord`/`awayRecord` (histórico al momento del partido si es `final`, actual si es `live`/`scheduled`), parciales por cuarto, `broadcasters` y `boxscore` completo (`titulares`, `suplentes`, `No jugaron`). |
 | `GET` | `/api/games/live` | — | ✅ Fase 5 | Partidos con `status = 'live'` con marcador y reloj actualizados. |
 
-### 3.3 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
+### 3.2 Equipos, Posiciones y Franquicias (`src/routes/teams/` y `src/routes/standings/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/standings` | — | ✅ Fase 3 | Tabla de posiciones por conferencia (`east`, `west`) con `rank`, `played`, `wins`, `losses`, `winPct`, `gamesBehind` (`DJ`), `homeRecord`, `awayRecord` e `isNbaCupWinner`. |
 | `GET` | `/api/standings/playoffs` | — | ✅ Fase 12 | Cuadro temporal de **Play-In y Playoffs** (`PROJECTED` / `ACTIVE`), `isPlayoffsDefault` automático al completarse `82` PJ o el `11` de abril, Play-In 1/2 y cruces de ambas conferencias + Finales NBA. |
 | `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 / 11 | Listado de las 30 franquicias NBA con coordenadas geográficas (`latitude`, `longitude`), `arena` y `arenaAddress`. |
-| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), DT, logo y campeonatos. |
+| `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / 8 | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), DT, logo y campeonatos. |
 | `GET` | `/api/teams/:id/recent-games` | `:id`, `?limit=10` | ✅ Fase 5 / 11 | Últimos partidos finalizados de la franquicia (con auto-sync en paralelo de boxscores faltantes para poblar `topScorer`). |
 | `GET` | `/api/teams/:id/roster` | `:id` (`integer > 0`) | ✅ Fase 5 | `headCoach` y plantel activo sincronizado desde ESPN (`player_team_tenures` con historial de traspasos). |
-| `GET` | `/api/news` | `?team=...&limit=20` | ✅ Fase 5 | Noticias NBA desde feeds RSS filtrables por franquicia. |
-| `POST` | `/api/sync/today` | — | ✅ Fase 5 | Sincronización manual de partidos del día, standings y campeón NBA Cup. |
 | `GET` | `/api/teams/:id/games` | `:id`, `?limit=82` | ✅ Fase 6 | Calendario y resultados completos de la franquicia en la temporada. |
 | `GET` | `/api/teams/:id/stats` | `:id` | ✅ Fase 6 | Métricas de equipo en vivo (`ORtg`, `DRtg`, `Net Rtg`, `Pace`, `PPG`, `OPPG`, `TC%`, `3P%`, `TL%`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`) y líderes internos. |
 | `GET` | `/api/teams/:id/hall-of-fame` | `:id` (`integer > 0`) | ✅ Fase 8.1 | Miembros del Hall of Fame vinculados a la franquicia (año de inducción y etapa). |
 | `GET` | `/api/teams/:id/history` | `:id` (`integer > 0`) | ✅ Fase 8 / 9 | Respuesta consolidada para pestaña `Historia`: `profile`, `championships` (con `sixthManName`, `finalsMvpStats`, `lineup`), `finalsAppearances`, `hallOfFame`, `relocations`, `historicalLogos`, `retiredJerseys` y `rivalries`. |
 | `GET` | `/api/teams/:id/legends` | `:id` (`integer > 0`) | ✅ Fase 12 | Podio histórico del club: `bestPlayer` (`#1`) y `topThree` leyendas con años en el club, promedios, logros y reseña en español. |
+
+### 3.3 Noticias (`src/routes/news/`)
+| Método | Ruta | Query / Params | Estado | Descripción |
+|---|---|---|---|---|
+| `GET` | `/api/news` | `?team=...&limit=20` | ✅ Fase 5 | Noticias NBA desde feeds RSS filtrables por franquicia. |
 
 ### 3.4 Jugadores y Estadísticas (`src/routes/players/` y `src/routes/stats/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
@@ -89,7 +89,7 @@
 | `GET` | `/api/history/all-nba` | — | ✅ Fase 8.1 | Selecciones `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3` y All-ABA (`1949–2026`). |
 | `GET` | `/api/history/all-defensive` | — | ✅ Fase 9 | Selecciones `ALL_DEF_1`, `ALL_DEF_2` y ABA All-Defensive (`1969–2026`). |
 | `GET` | `/api/history/fact-of-the-day` | — | ✅ Fase 8.1 | **Dato del día**: efeméride NBA/ABA por fecha exacta con fallback determinístico `dayOfYear % count`. |
-| `GET` | `/api/history/stories` | `?category=...&era=...&teamId=...` | ✅ Fase 10 | Listado filtrable de las `22` crónicas curadas NBA/ABA en español con franquicias protagonistas. |
+| `GET` | `/api/history/stories` | `?category=...&era=...&teamId=...` | ✅ Fase 10 | Listado filtrable de las `23` crónicas curadas NBA/ABA en español con franquicias protagonistas. |
 | `GET` | `/api/history/stories/:slug` | `:slug` (`string`) | ✅ Fase 10 | Detalle completo en markdown de una crónica histórica con equipos vinculados. |
 | `GET` | `/api/history/iconic-squads` | `?era=...&league=NBA\|ABA&teamId=...` | ✅ Fase 12 | Listado filtrable de los `25` equipos históricos icónicos NBA/ABA con récord, DT, resultado en Playoffs, quinteto titular, sexto hombre, legado y momento clave. |
 
