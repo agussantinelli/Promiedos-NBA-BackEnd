@@ -11,7 +11,7 @@ Directriz obligatoria para evitar archivos monolíticos difíciles de mantener, 
 
 1. **Límite Blando (`500` líneas):** Al superar las `500` líneas en cualquier archivo de lógica (`src/routes/`, `src/services/`, `src/repositories/`, `src/providers/`, `src/utils/`), se debe planificar su división por sub-responsabilidad antes de seguir agregando features.
 2. **Límite Duro (`700` líneas):** **Prohibido** superar las `700` líneas en archivos de lógica de negocio, HTTP, repositorios o proveedores. Todo archivo que exceda `700` líneas debe refactorizarse en módulos cohesivos.
-3. **Excepción Acotada (Catálogos de Datos Puros):** Los datasets estáticos en `src/db/history/*.ts` pueden superar el límite solo si contienen arreglos declarativos puros sin lógica de negocio ni queries; aun así, deben mantenerse divididos por subdominio (`all-stars.ts`, `all-nba.ts`, `player-bios.ts`, etc.).
+3. **Excepción Acotada (Catálogos de Datos Puros):** Los datasets estáticos en `src/db/history/*.ts` (`daily-facts.ts`, `all-stars.ts`, `all-nba.ts`, `player-bios.ts`, etc.) constituyen una excepción explícita al límite duro de `700` líneas siempre que contengan arreglos declarativos puros sin lógica de negocio ni queries.
 
 ## 🧱 Estrategia de División Recomendada
 
