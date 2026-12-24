@@ -15,7 +15,6 @@ function normalizeName(name: string): string {
   return name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\b(jr|sr|ii|iii|iv)\b\.?/gi, '')
     .replace(/[^a-z0-9 ]/gi, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -64,8 +63,13 @@ async function fetchNbaApiPlayerIds(): Promise<Map<string, number>> {
   for (const match of text.matchAll(rowRegex)) {
     const id = Number(match[1]);
     const fullName = match[2] ?? match[3];
+    const isActive = match[4] === 'True';
     if (id && fullName) {
-      byName.set(normalizeName(fullName), id);
+      const norm = normalizeName(fullName);
+      byName.set(`${norm}:${isActive}`, id);
+      if (!byName.has(norm)) {
+        byName.set(norm, id);
+      }
     }
   }
   return byName;
@@ -109,7 +113,12 @@ async function syncPlayerPhotos(): Promise<void> {
 
     if (!resolvedUrl) {
       const curated = curatedByName.get(norm);
-      const nbaId = nbaIdByName.get(norm) ?? curated?.nbaId ?? null;
+      const nbaId =
+        (!p.isActive ? curated?.nbaId : null) ??
+        nbaIdByName.get(`${norm}:${p.isActive}`) ??
+        nbaIdByName.get(norm) ??
+        curated?.nbaId ??
+        null;
       if (nbaId) {
         resolvedUrl = getNbaHeadshotUrl(nbaId, '260x190');
       } else if (curated?.bbrefId) {
