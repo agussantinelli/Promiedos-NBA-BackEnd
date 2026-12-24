@@ -117,21 +117,26 @@
     </tr>
     <tr>
       <td><strong>Fase 12</strong></td>
-      <td>Equipos Históricos icónicos, Mejor Jugador + Top 3 leyendas (<code>012</code>), <code>89</code> planteles campeones (<code>014</code>), cuadro temporal Playoff y cards por fase</td>
-      <td>🟡 Seed BE ✅ / API+FE ⬜</td>
+      <td>Equipos Históricos icónicos (<code>/api/history/iconic-squads</code>), Mejor Jugador + Top 3 leyendas (<code>/api/teams/:id/legends</code>), <code>89</code> planteles campeones (<code>014</code>), Playoff Bracket (<code>/api/standings/playoffs</code>) y metadata de fase en partidos</td>
+      <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 13–15</strong></td>
+      <td><strong>Fase 13</strong></td>
+      <td>Auditoría de tamaño (límite blando <code>500</code> / duro <code>700</code> líneas) y división modular de providers, repositorios y servicios</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 14–16</strong></td>
       <td>Suite E2E Playwright, Hardening OWASP/rate limit/Sentry y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 16</strong></td>
+      <td><strong>Fase 17</strong></td>
       <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/api/tournaments/world-cup</code>, <code>/olympics</code>)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
-      <td><strong>Fase 17</strong></td>
+      <td><strong>Fase 18</strong></td>
       <td>Expansión multi-liga (solo partidos): <strong>Liga Nacional (LNB)</strong> y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA</td>
       <td>⬜ Pendiente</td>
     </tr>
