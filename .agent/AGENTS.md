@@ -27,7 +27,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios (`013_player_bio`) | ✅ Completada |
 | **Fase 12** | Equipos Históricos Icónicos, Top 3 Leyendas, `89` Planteles Campeones (`012` + `014`), Playoff Bracket y `ScoreCard` por Fase | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas), Modularización y Granularización de Componentes | ⬜ Pendiente |
-| **Fase 14–16** | E2E Playwright, Hardening de Seguridad/Observabilidad y Producción | ⬜ Pendiente |
+| **Fase 14–16** | Hardening de Seguridad/Observabilidad, E2E Playwright y Producción | ⬜ Pendiente |
 | **Fase 17** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
 | **Fase 18** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
 
