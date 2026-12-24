@@ -1,6 +1,6 @@
 # 📚 Organización de Datos Históricos (NBA y ABA)
 
-> **Documento:** `docs/code/07_HISTORICAL_DATA_ORGANIZATION.md` · **Migraciones:** `009`–`012` · **Seed:** [`src/db/seed-history.ts`](../../src/db/seed-history.ts) (`bun run db:seed-history`)
+> **Documento:** `docs/code/07_HISTORICAL_DATA_ORGANIZATION.md` · **Migraciones:** `009`–`014` · **Seed:** [`src/db/seed-history.ts`](../../src/db/seed-history.ts) (`bun run db:seed-history`)
 
 ---
 
@@ -18,6 +18,7 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 | `awards.ts` | `HISTORY_AWARDS` | `3073` | `MVP` NBA (`1956–2026`) y ABA (`1968–1976`), `FMVP` (`1969–2026`), `DPOY` (`1983–2026`), `ROY` (`1953–2026`), `6MOY` (`1983–2026`), `MIP` (`1986–2026`), `HOF`, anillos autoderivados y la integración de `ALL_STAR_AWARDS` + `ALL_NBA_AWARDS` + `ALL_DEFENSIVE_AWARDS`. |
 | `championships.ts` | `HISTORY_CHAMPIONSHIPS` | `89` | `80` ediciones NBA (`1947–2026`) y `9` ediciones ABA (`1968–1976`), con **100% de quintetos titulares completos (`PG`–`C`)**. |
 | `championship-rotations.ts` | `CHAMPIONSHIP_ROTATIONS` | `43` | Sexto hombre, notas de rotación, stats de Finals MVP (`1990–2026`) y quintetos icónicos pre-1990/ABA. |
+| `championship-rosters.ts` | `ALL_CHAMPIONSHIP_ROSTERS` | `89` | Planteles completos (`starters` + `bench`) de los `80` campeones NBA (`1947–2026`) y `9` ABA (`1968–1976`), fuente única de verdad para `RING_NBA`/`RING_ABA` y `championships.roster`. |
 | `hall-of-fame.ts` | `TEAM_HOF_ENTRIES` | `81` | Miembros del Hall of Fame vinculados a cada franquicia (`team_id`, `induction_year`, `role_summary`). |
 | `records.ts` | `HISTORICAL_RECORDS` | `36` | Récords históricos individuales y de franquicia (`100` pts de Wilt, `81` pts de Kobe, `30` AST de Skiles, `17` BLK de Elmore Smith, etc.). |
 | `daily-facts.ts` | `DAILY_FACTS` | `38` | Efemérides NBA/ABA en español cubriendo los 12 meses del año sin fechas duplicadas. |
@@ -27,6 +28,8 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 | `retired-jerseys-and-rivalries.ts` | `RETIRED_JERSEYS`, `FRANCHISE_RIVALRIES` | `74` / `8` | Dorsales retirados por club (`#6` liga incluida) y rivalidades históricas de Playoffs. |
 | `franchise-legends.ts` | `FRANCHISE_LEGENDS`, `LEGENDS_EXTRA_PLAYERS` | `90` / `6` | Top 3 histórico de las 30 franquicias (`rank 1–3`) con etapa, promedios, logros y reseña en español. |
 | `iconic-squads.ts` | `ICONIC_SQUADS` | `25` | Equipos históricos icónicos NBA/ABA por era con récord, coach, resultado en Playoffs, quinteto titular, sexto hombre y legado. |
+| `player-bios.ts` | `PLAYER_BIOS` | `312` | Biografías base (nacimiento, nacionalidad, peso, envergadura, Draft, universidad, experiencia y mano hábil) para activos 2026-27, camadas Draft 2024–2026 y leyendas NBA/ABA. |
+| `player-bios-extra.ts` | `EXTRA_PLAYER_BIOS` | `320` | Biografías complementarias (`632` totales): históricos faltantes del seed, rotación activa 2026-27 y referentes argentinos / internacionales. |
 | `player-photos.ts` | `HISTORICAL_PLAYER_PHOTOS` | `93` | Mapeo curado (`nbaId` + `bbrefId`) de leyendas NBA/ABA usado por [`sync-player-photos.ts`](../../src/db/sync-player-photos.ts) (`bun run db:sync-photos`) para poblar `players.photo_url` junto con ESPN y `nba_api`. |
 | `index.ts` | Barrel export | — | Punto único de importación usado por `seed-history.ts`. |
 
@@ -60,7 +63,7 @@ Para evitar archivos monolíticos difíciles de mantener, el catálogo históric
 
 Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción Kysely (`db.transaction().execute(async (trx) => ...)`):
 
-1. **Resolución de `players` sin pisar datos vivos:** normaliza `firstName + lastName` sin tildes ni mayúsculas (`normalizeName`). Si el jugador ya existe por sync de ESPN, reutiliza su `id`; solo inserta si no existe (o marca `is_active = false` en retirados).
+1. **Resolución de `players` sin pisar datos vivos:** normaliza `firstName + lastName` sin tildes ni mayúsculas (`normalizeName`). Si el jugador ya existe por sync de ESPN, reutiliza su `id`; solo inserta si no existe (o marca `is_active = false` en retirados). Además, actualiza de forma idempotente las 11 columnas biográficas de `013_player_bio.ts` desde `PLAYER_BIOS` + `EXTRA_PLAYER_BIOS` (`632` jugadores).
 2. **Autoderivación de anillos:** al insertar cada campeonato de `championships` (`onConflict(['league', 'year'])`) y su quinteto en `championship_lineups` (`onConflict(['championshipId', 'playerId'])`), genera automáticamente la fila `RING_NBA` o `RING_ABA` en `awards` para cada titular.
 3. **Upsert de HOF, Perfiles y Catálogo `011`:** `team_hall_of_fame` hace `onConflict(['teamId', 'playerId'])`, `team_history_profiles` hace `onConflict('teamId')` serializando `previous_names` y `rivals` como `jsonb`, y `historical_stories`, `franchise_relocations`, `franchise_logos`, `retired_jerseys` y `franchise_rivalries` aplican upsert sobre sus claves únicas naturales, además de enriquecer `championships` con `CHAMPIONSHIP_ROTATIONS`.
 4. **Deduplicación en memoria y reemplazo limpio:** `seed-history.ts` limpia y re-siembra `ALL_STAR`, `ALL_NBA_1`, `ALL_NBA_2`, `ALL_NBA_3`, `ALL_DEF_1` y `ALL_DEF_2` en cada corrida, mientras `awards`, `historical_records` y `daily_facts` verifican claves compuestas existentes antes de insertar, garantizando que correr `bun run db:seed-history` múltiples veces no genere duplicados.
@@ -80,3 +83,5 @@ Ejecutar `bun run db:seed-history` corre todo dentro de una única transacción 
 | `GET /api/history/fact-of-the-day` | `getFactOfTheDay()` | Efeméride del día o fallback determinístico por `dayOfYear`. |
 | `GET /api/teams/:id/hall-of-fame` | `getTeamHallOfFame()` | Salón de la Fama específico de una franquicia. |
 | `GET /api/teams/:id/history` | `getTeamHistory()` | Respuesta consolidada para `/teams/[id]`: `profile`, `championships`, `finalsAppearances` y `hallOfFame`. |
+| `GET /api/players/:id/awards` | `getPlayerAwards()` | Premios individuales agrupados por categoría y detalle cronológico. |
+| `GET /api/players/:id/trajectory` | `getPlayerTrajectory()` | Trayectoria por franquicia (`tenures`), stats por etapa y tramos históricos agrupados. |
