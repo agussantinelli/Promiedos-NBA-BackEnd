@@ -25,10 +25,11 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 9** | Seeding Histórico Masivo (`011` + `db:seed-history`), `/api/players/:id/history`, `/api/teams/:id/history` y mejora sideral `/players/[id]` & `/teams/[id]` | ✅ Completada |
 | **Fase 10** | Crónicas, Mejores Historias y Datos Curiosos NBA/ABA (`011` + `db:seed-history`) | 🟡 Seed BE ✅ / API+FE ⬜ |
 | **Fase 11** | Trayectoria, MVP Tracker y Mapa de Estadios (`013_player_bio`) | ✅ Completada |
-| **Fase 12** | Equipos Históricos Icónicos, Top 3 Leyendas, `89` Planteles Campeones (`012` + `014` + `db:seed-history`), Cuadro Playoff y Cards por Fase | 🟡 Seed BE ✅ / API+FE ⬜ |
-| **Fase 13–15** | E2E Playwright, Hardening de Seguridad/Observabilidad y Producción | ⬜ Pendiente |
-| **Fase 16** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
-| **Fase 17** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
+| **Fase 12** | Equipos Históricos Icónicos, Top 3 Leyendas, `89` Planteles Campeones (`012` + `014`), Playoff Bracket y `ScoreCard` por Fase | ✅ Completada |
+| **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas), Modularización y Granularización de Componentes | ⬜ Pendiente |
+| **Fase 14–16** | E2E Playwright, Hardening de Seguridad/Observabilidad y Producción | ⬜ Pendiente |
+| **Fase 17** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
+| **Fase 18** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
 
 ---
 
@@ -146,3 +147,4 @@ Promiedos-NBA-BackEnd/
 | 19 | `env-config` | Prohibición de hardcodear variables/URLs/fallbacks de entorno en código | [SKILL.md](./skills/env-config/SKILL.md) |
 | 20 | `api-providers` | Contrato `NbaDataProvider`, `http-client.ts` resiliente, TypeBox y caché TTL | [SKILL.md](./skills/api-providers/SKILL.md) |
 | 21 | `history-seeding` | Modularización de `src/db/history/`, resolución de FKs e idempotencia en `db:seed-history` | [SKILL.md](./skills/history-seeding/SKILL.md) |
+| 22 | `file-size-and-modularization` | Límite blando `500` / duro `700` líneas y división modular de archivos extensos | [SKILL.md](./skills/file-size-and-modularization/SKILL.md) |
