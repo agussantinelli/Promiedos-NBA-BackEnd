@@ -1,60 +1,61 @@
 # 🧪 Estrategia de Testing y Auditoría — BackEnd
 
-> **Documento:** `docs/guides/02_TESTING.md` · **Skills:** [`test`](../../.agent/skills/test/SKILL.md), [`test-enforcement`](../../.agent/skills/test-enforcement/SKILL.md), [`integration-testing`](../../.agent/skills/integration-testing/SKILL.md)
+> **Documento:** `docs/guides/02_TESTING.md` · **Skills:** [`test`](../../.agent/skills/test/SKILL.md), [`test-enforcement`](../../.agent/skills/test-enforcement/SKILL.md), [`test-structure`](../../.agent/skills/test-structure/SKILL.md), [`integration-testing`](../../.agent/skills/integration-testing/SKILL.md)
 
 ---
 
-## 1. Estado Real Actual (Fase 3 completada)
+## 1. Estado Real Actual (Fases 0–15 completadas)
 
 | Tipo de Prueba | Archivos Actuales | Casos Actuales | Estado |
 |---|---|---|---|
-| **Unit Tests** | `11` | `50` | `bun test src/` en verde (`repositories`, `services`, `utils` en subcarpetas `tests/`) |
-| **Integration Tests** | `4` | `16` | `bun test tests/integration/` en verde (`health`, `teams`, `games`, `players`) |
-| **E2E Tests** | `0` | `0` | Residen en `Promiedos-NBA-FrontEnd` (Playwright en **Fase 14**) |
+| **Unit Tests** | `26` | `114` | `bun test src/` en verde (`providers`, `repositories`, `services`, `utils` en subcarpetas `tests/`) |
+| **Integration Tests** | `5` | `22` | `bun test tests/integration/` en verde (`health`, `teams`, `games`, `players`, `stats`) |
+| **E2E Tests** | `0` (residen en FE) | `22` (`11` flujos) | Activo en `Promiedos-NBA-FrontEnd` (`pnpm test:e2e`, Fase 15 ✅) |
 
-> **Verificación disponible hoy:** `bun run typecheck` (`tsc --noEmit`), `bun run lint`, `bun run build` y `bun run format`.
+> **Verificación disponible:** `bun run typecheck` (`tsc --noEmit`), `bun run lint`, `bun run build`, `bun run format`, `bun test` (`136 pass, 0 fail`) y `bun audit` (`0` vulnerabilidades).
 
 ---
 
-## 2. Pirámide de Pruebas Objetivo
+## 2. Pirámide de Pruebas Activa
 
 ```mermaid
 flowchart TB
-    E2E["E2E (Playwright en FrontEnd — Fase 14)\nFlujos críticos usuario → UI → API → DB"]
-    INT["Integration (bun test + app.handle(Request) + PostgreSQL Test)\nRutas reales, TypeBox, Kysely queries, códigos HTTP"]
-    UNIT["Unit (bun test — Cobertura 1:1 en subcarpetas tests/)\nsrc/repositories/tests/*.spec.ts · src/services/tests/*.spec.ts · src/utils/tests/*.spec.ts"]
+    E2E["E2E (Playwright CLI en FrontEnd — Fase 15 ✅)\n11 flujos críticos usuario → UI → API → DB (desktop + móvil)"]
+    INT["Integration (bun test + app.handle(Request) + PostgreSQL)\nRutas reales, TypeBox, OWASP, rate limit 429, /health/ready, Kysely"]
+    UNIT["Unit (bun test — Subcarpetas tests/)\nsrc/providers/tests/*.spec.ts · src/repositories/tests/*.spec.ts · src/services/tests/*.spec.ts · src/utils/tests/*.spec.ts"]
 
     E2E --- INT --- UNIT
 ```
 
 ### Reglas de Cobertura
-- **Unit (1:1 obligatorio):** Cada archivo en `src/services/` y `src/utils/` exige su test dentro de `tests/<nombre>.spec.ts` en el mismo directorio (`src/services/tests/`, `src/utils/tests/`). Sin acceso a red ni DB real.
-- **Integration:** Cada dominio en `src/routes/` tiene su suite en `tests/integration/<dominio>.integration.spec.ts` ejecutando `app.handle(new Request(...))` contra una base PostgreSQL aislada (`DATABASE_URL_TEST`).
+- **Unit (1:1 obligatorio en `services/` y `utils/`):** Cada archivo en `src/services/` y `src/utils/` exige su test dentro de `tests/<nombre>.spec.ts` en el mismo directorio (`src/services/tests/`, `src/utils/tests/`), más suites en `src/providers/tests/` y `src/repositories/tests/`. Sin acceso a red ni DB real.
+- **Integration:** Suites en `tests/integration/<dominio>.integration.spec.ts` ejecutando `app.handle(new Request(...))` contra `createApp()`.
 
 ---
 
-## 3. Catálogo de Suites (Planificadas desde Fase 1)
+## 3. Catálogo de Suites
 
 | Suite | Ubicación | Tipo | Qué valida | Estado |
 |---|---|---|---|---|
-| `health.integration.spec.ts` | `tests/integration/` | Integration | `GET /health` (`200 OK`), `404` y headers CORS | ✅ Fase 2 |
-| `teams.integration.spec.ts` | `tests/integration/` | Integration | `GET /api/teams`, `/api/teams/:id`, `400`/`404` | ✅ Fase 2 |
-| `games.integration.spec.ts` | `tests/integration/` | Integration | `/today`, `/by-date`, `/:id`, validación de fechas | ✅ Fase 2 |
-| `players.integration.spec.ts` | `tests/integration/` | Integration | Paginación, filtros y detalle de jugador | ✅ Fase 2 |
-| `stats.integration.spec.ts` | `tests/integration/` | Integration | Líderes por métrica (`PPG`, `Stocks`, etc.) y stats | ⬜ Fase 2 |
-| `history.integration.spec.ts` | `tests/integration/` | Integration | MVPs, campeones, Hall of Fame y All-Star | ⬜ Fase 8 |
-| `*.spec.ts` (colocated) | `src/services/`, `src/utils/` | Unit | Fórmulas NBA, bordes `0` partidos, transformaciones | ⬜ Fase 1–3 |
+| `health.integration.spec.ts` | `tests/integration/` | Integration | `GET /health`, `GET /health/ready` (`200`/`503`), `404`, CORS, OWASP headers y rate limit `429` | ✅ Activa (`5` tests) |
+| `teams.integration.spec.ts` | `tests/integration/` | Integration | `GET /api/teams`, `/api/teams/:id`, `400`/`404` | ✅ Activa (`5` tests) |
+| `games.integration.spec.ts` | `tests/integration/` | Integration | `/today`, `/by-date`, `/:id`, validación de fechas | ✅ Activa (`5` tests) |
+| `players.integration.spec.ts` | `tests/integration/` | Integration | Paginación, filtros y detalle de jugador | ✅ Activa (`4` tests) |
+| `stats.integration.spec.ts` | `tests/integration/` | Integration | Líderes por métrica (`PPG`, `Stocks`, etc.) y stats | ✅ Activa (`3` tests) |
+| `src/*/tests/*.spec.ts` | `providers/`, `repositories/`, `services/`, `utils/` | Unit | Fórmulas NBA (`Stocks`), fechas AR, env, logger, rate limiter, Sentry, mappers, repos y servicios | ✅ Activa (`26` archivos / `114` tests) |
 
 ---
 
 ## 4. Comandos de Ejecución
 
 ```bash
-# Chequeo de tipos y build
+# Chequeo de tipos, lint y auditoría
 bun run typecheck
+bun run lint
+bun audit
 bun run build
 
-# Ejecutar toda la suite de tests con Bun
+# Ejecutar toda la suite de tests con Bun (136 tests en 31 archivos)
 bun test
 
 # Ejecutar solo unitarios o solo integración
