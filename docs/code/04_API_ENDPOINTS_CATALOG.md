@@ -53,9 +53,9 @@
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/standings` | — | ✅ Fase 3 | Tabla de posiciones por conferencia (`east`, `west`) con `rank`, `played`, `wins`, `losses`, `winPct`, `gamesBehind` (`DJ`), `homeRecord`, `awayRecord` e `isNbaCupWinner`. |
-| `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 | Listado de las 30 franquicias NBA. |
+| `GET` | `/api/teams` | `?conference=East\|West&division=...` | ✅ Fase 2 / 11 | Listado de las 30 franquicias NBA con coordenadas geográficas (`latitude`, `longitude`), `arena` y `arenaAddress`. |
 | `GET` | `/api/teams/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / ⬜ Fase 5 (HoF/títulos) | Ficha de franquicia: ciudad, conferencia, división, estadio (`arenaImageUrl`), DT, logo y campeonatos. |
-| `GET` | `/api/teams/:id/recent-games` | `:id`, `?limit=10` | ✅ Fase 5 | Últimos partidos finalizados de la franquicia (sincronizados en vivo desde ESPN schedule con caché TTL). |
+| `GET` | `/api/teams/:id/recent-games` | `:id`, `?limit=10` | ✅ Fase 5 / 11 | Últimos partidos finalizados de la franquicia (con auto-sync en paralelo de boxscores faltantes para poblar `topScorer`). |
 | `GET` | `/api/teams/:id/roster` | `:id` (`integer > 0`) | ✅ Fase 5 | `headCoach` y plantel activo sincronizado desde ESPN (`player_team_tenures` con historial de traspasos). |
 | `GET` | `/api/news` | `?team=...&limit=20` | ✅ Fase 5 | Noticias NBA desde feeds RSS filtrables por franquicia. |
 | `POST` | `/api/sync/today` | — | ✅ Fase 5 | Sincronización manual de partidos del día, standings y campeón NBA Cup. |
@@ -68,10 +68,13 @@
 | Método | Ruta | Query / Params | Estado | Descripción |
 |---|---|---|---|---|
 | `GET` | `/api/players` | `?teamId=...&search=...&page=1&limit=25` | ✅ Fase 2 / 6 | Listado paginado y filtrable de jugadores ordenado por puntos totales acumulados (`team.logoUrl` incluido). |
-| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 | Ficha biográfica (`photoUrl`, dorsal, posición) y equipo actual (`logoUrl`). |
+| `GET` | `/api/players/:id` | `:id` (`integer > 0`) | ✅ Fase 2 / 11 | Ficha biográfica completa (`photoUrl`, dorsal, posición, `birthPlace`, `nationality`, `weight`, `wingspan`, `draft*`, `college`, `experienceYears`, `shoots`) y equipo actual. |
 | `GET` | `/api/players/:id/stats` | `:id` | ✅ Fase 6 | Promedios de temporada (`MPG`, `PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, `TC%`, `3P%`, `TL%`) y últimos 5–10 partidos (DB + `gameLog` de ESPN). |
 | `GET` | `/api/players/:id/history` | `:id` (`integer > 0`) | ✅ Fase 9 | Vitrina histórica consolidada: premios (`awards`), totales (`All-Star`, `All-NBA`, `All-Defensive`, `HOF`), apariciones en Finales, récords y dorsales retirados. |
+| `GET` | `/api/players/:id/awards` | `:id` (`integer > 0`) | ✅ Fase 11 | Palmarés y premios individuales agrupados por tipo (`summary`) y detalle cronológico (`awards`). |
+| `GET` | `/api/players/:id/trajectory` | `:id` (`integer > 0`) | ✅ Fase 11 | Trayectoria completa por franquicia (`tenures`), estadísticas por etapa (`seasonStats`) y etapas históricas agrupadas (`historicalStints`). |
 | `GET` | `/api/stats/leaders` | `?metric=ppg\|apg\|rpg\|bpg\|spg\|stocks\|fgPct\|fg3Pct&limit=20` | ✅ Fase 6 | Ranking en vivo de líderes NBA (`PJ`, `PPG`, `RPG`, `APG`, `SPG`, `BPG`, `Stocks`, `TC%`, `3P%`) desde ESPN `byathlete`. |
+| `GET` | `/api/stats/mvp-tracker` | `?limit=10&format=json\|csv` | ✅ Fase 11 | **MVP Tracker propio de Promiedos NBA**: combina `PPG`, `APG`, `RPG`, `Stocks`, `TC%`, `3P%`, récord del equipo, puesto de conferencia y regla de 65 partidos. |
 
 ### 3.5 Historia y Logros (`src/routes/history/`)
 | Método | Ruta | Query / Params | Estado | Descripción |
