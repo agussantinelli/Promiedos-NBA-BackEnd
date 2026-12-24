@@ -1,4 +1,4 @@
-import { CamelCasePlugin, Kysely } from 'kysely';
+import { CamelCasePlugin, Kysely, sql } from 'kysely';
 import { PostgresJSDialect } from 'kysely-postgres-js';
 import postgres from 'postgres';
 import { loadEnv } from '../utils/env';
@@ -25,4 +25,13 @@ export function getDb(): Kysely<Database> {
     });
   }
   return cachedDb;
+}
+
+export async function checkDatabaseReady(): Promise<boolean> {
+  try {
+    await sql`SELECT 1`.execute(getDb());
+    return true;
+  } catch {
+    return false;
+  }
 }
