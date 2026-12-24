@@ -858,7 +858,7 @@ export const ICONIC_SQUADS: IconicSquadSeed[] = [
     era: '2020s',
     nickname: 'New York Knicks 2026 (Fin de 53 Años de Sequía)',
     teamNameAtTime: 'New York Knicks',
-    regularSeasonRecord: '59-23',
+    regularSeasonRecord: '53-29',
     playoffResult: 'Campeón NBA (4-1 vs. Spurs)',
     wonChampionship: true,
     coachName: 'Mike Brown',

@@ -1,9 +1,11 @@
 import { sql } from 'kysely';
 import { getDb } from './index';
-import type { IconicSquadStarter } from './schema';
+import type { ChampionshipRosterJson, IconicSquadStarter } from './schema';
 import {
+  ALL_CHAMPIONSHIP_ROSTERS,
   CHAMPIONSHIP_ROTATIONS,
   DAILY_FACTS,
+  EXTRA_PLAYER_BIOS,
   FRANCHISE_HISTORICAL_LOGOS,
   FRANCHISE_LEGENDS,
   FRANCHISE_RELOCATIONS,
@@ -15,10 +17,44 @@ import {
   HISTORY_PLAYERS,
   ICONIC_SQUADS,
   LEGENDS_EXTRA_PLAYERS,
+  PLAYER_BIOS,
   RETIRED_JERSEYS,
   TEAM_HISTORY_PROFILES,
   TEAM_HOF_ENTRIES,
 } from './history';
+
+const ALL_PLAYER_BIOS = [...PLAYER_BIOS, ...EXTRA_PLAYER_BIOS];
+
+const PLAYER_NAME_ALIASES: Record<string, string> = {
+  'ron artest': 'metta world peace',
+  'lew alcindor': 'kareem abdul-jabbar',
+  'frank saul': 'pep saul',
+  'metta world peace': 'ron artest',
+  'anfernee hardaway': 'penny hardaway',
+  'vj edgecombe': 'v j edgecombe',
+  'alex sarr': 'alexandre sarr',
+};
+
+function normalizeBioKey(fullName: string): string {
+  return fullName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function resolveRosterPlayerId(
+  rawName: string,
+  playerIdByName: Map<string, number>,
+): number | undefined {
+  const normalized = normalizeName(rawName);
+  return (
+    playerIdByName.get(normalized) ??
+    playerIdByName.get(PLAYER_NAME_ALIASES[normalized] ?? '')
+  );
+}
 
 function normalizeName(fullName: string): string {
   return fullName
@@ -45,17 +81,18 @@ async function seedHistory(): Promise<void> {
       .execute();
 
     const playerIdByName = new Map<string, number>();
+    const playerIdByBioKey = new Map<string, number>();
     for (const row of existingPlayers) {
-      playerIdByName.set(
-        normalizeName(`${row.firstName} ${row.lastName}`),
-        row.id,
-      );
+      const full = `${row.firstName} ${row.lastName}`;
+      playerIdByName.set(normalizeName(full), row.id);
+      playerIdByBioKey.set(normalizeBioKey(full), row.id);
     }
 
     const playerIdByKey = new Map<string, number>();
 
     for (const entry of [...HISTORY_PLAYERS, ...LEGENDS_EXTRA_PLAYERS]) {
-      const normalized = normalizeName(`${entry.firstName} ${entry.lastName}`);
+      const full = `${entry.firstName} ${entry.lastName}`;
+      const normalized = normalizeName(full);
       const existingId = playerIdByName.get(normalized);
       const teamId = entry.teamAbbr
         ? (teamIdByAbbr.get(entry.teamAbbr) ?? null)
@@ -88,7 +125,38 @@ async function seedHistory(): Promise<void> {
         .executeTakeFirstOrThrow();
 
       playerIdByName.set(normalized, inserted.id);
+      playerIdByBioKey.set(normalizeBioKey(full), inserted.id);
       playerIdByKey.set(entry.key, inserted.id);
+    }
+
+    for (const bio of ALL_PLAYER_BIOS) {
+      const bioKey = normalizeBioKey(bio.fullName);
+      const aliasKey = PLAYER_NAME_ALIASES[bioKey];
+      const playerId =
+        playerIdByBioKey.get(bioKey) ??
+        (aliasKey
+          ? playerIdByBioKey.get(normalizeBioKey(aliasKey))
+          : undefined);
+
+      if (playerId === undefined) continue;
+
+      await trx
+        .updateTable('players')
+        .set({
+          birthPlace: bio.birthPlace,
+          nationality: bio.nationality,
+          weight: bio.weight,
+          wingspan: bio.wingspan,
+          draftYear: bio.draftYear,
+          draftRound: bio.draftRound,
+          draftPick: bio.draftPick,
+          draftTeam: bio.draftTeam,
+          college: bio.college,
+          experienceYears: bio.experienceYears,
+          shoots: bio.shoots,
+        })
+        .where('id', '=', playerId)
+        .execute();
     }
 
     await trx
@@ -246,24 +314,55 @@ async function seedHistory(): Promise<void> {
             }),
           )
           .execute();
+      }
+    }
 
-        const ringType = champ.league === 'NBA' ? 'RING_NBA' : 'RING_ABA';
-        const ringDedupeKey = `${playerId}:${ringType}:${champ.year}:${franchiseId ?? 'null'}`;
-        if (!awardKeys.has(ringDedupeKey)) {
-          await trx
-            .insertInto('awards')
-            .values({
-              playerId,
-              teamId: franchiseId,
-              seasonId: null,
-              awardType: ringType,
-              awardYear: champ.year,
-              inductionYear: null,
-              notes: champ.teamNameAtTime,
-            })
-            .execute();
-          awardKeys.add(ringDedupeKey);
-        }
+    const ringKeys = new Set(
+      existingAwards
+        .filter((a) => a.awardType === 'RING_NBA' || a.awardType === 'RING_ABA')
+        .map((a) => `${a.playerId}:${a.awardType}:${a.awardYear}`),
+    );
+
+    for (const roster of ALL_CHAMPIONSHIP_ROSTERS) {
+      const franchiseId = roster.teamAbbr
+        ? (teamIdByAbbr.get(roster.teamAbbr) ?? null)
+        : null;
+      const ringType = roster.league === 'NBA' ? 'RING_NBA' : 'RING_ABA';
+
+      await trx
+        .updateTable('championships')
+        .set({
+          roster: sql<ChampionshipRosterJson>`${JSON.stringify({
+            starters: roster.starters,
+            bench: roster.bench,
+          })}::jsonb`,
+        })
+        .where('league', '=', roster.league)
+        .where('year', '=', roster.year)
+        .execute();
+
+      const fullSquad = [...roster.starters, ...roster.bench];
+      for (const playerName of fullSquad) {
+        const playerId = resolveRosterPlayerId(playerName, playerIdByName);
+        if (playerId === undefined) continue;
+
+        const ringKey = `${playerId}:${ringType}:${roster.year}`;
+        if (ringKeys.has(ringKey)) continue;
+
+        await trx
+          .insertInto('awards')
+          .values({
+            playerId,
+            teamId: franchiseId,
+            seasonId: null,
+            awardType: ringType,
+            awardYear: roster.year,
+            inductionYear: null,
+            notes: roster.teamNameAtTime,
+          })
+          .execute();
+
+        ringKeys.add(ringKey);
       }
     }
 

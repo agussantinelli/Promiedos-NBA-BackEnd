@@ -50,9 +50,12 @@ export type { FranchiseLegendSeed } from './franchise-legends';
 export { ICONIC_SQUADS } from './iconic-squads';
 export type { IconicSquadSeed } from './iconic-squads';
 export {
-  FRANCHISE_LEGENDS,
-  LEGENDS_EXTRA_PLAYERS,
-} from './franchise-legends';
-export type { FranchiseLegendSeed } from './franchise-legends';
-export { ICONIC_SQUADS } from './iconic-squads';
-export type { IconicSquadSeed } from './iconic-squads';
+  ALL_CHAMPIONSHIP_ROSTERS,
+  ABA_CHAMPIONSHIP_ROSTERS_1968_1976,
+  NBA_CHAMPIONSHIP_ROSTERS_1947_1974,
+  NBA_CHAMPIONSHIP_ROSTERS_1975_2026,
+} from './championship-rosters';
+export type { ChampionshipRosterFullSeed } from './championship-rosters';
+export { PLAYER_BIOS } from './player-bios';
+export type { PlayerBioSeed, ShootingHand } from './player-bios';
+export { EXTRA_PLAYER_BIOS } from './player-bios-extra';
