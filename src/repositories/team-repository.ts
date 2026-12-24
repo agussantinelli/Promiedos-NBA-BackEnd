@@ -339,6 +339,29 @@ export function createTeamRepository(
           const activePlayerIds: number[] = [];
           const now = new Date();
 
+          const unlinkedPlayers = await trx
+            .selectFrom('players')
+            .select(['id', 'firstName', 'lastName'])
+            .where('externalId', 'is', null)
+            .execute();
+
+          const normName = (value: string) =>
+            value
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/\b(iii|iv|v)\b/gi, '')
+              .replace(/[^a-z0-9 ]/gi, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase();
+
+          const unlinkedByName = new Map(
+            unlinkedPlayers.map((p) => [
+              normName(`${p.firstName} ${p.lastName}`),
+              p.id,
+            ]),
+          );
+
           for (const entry of roster.players) {
             const existingByExternal = await trx
               .selectFrom('players')
@@ -346,12 +369,24 @@ export function createTeamRepository(
               .where('externalId', '=', entry.externalId)
               .executeTakeFirst();
 
+            const matchedUnlinkedId = !existingByExternal
+              ? unlinkedByName.get(
+                  normName(`${entry.firstName} ${entry.lastName}`),
+                )
+              : undefined;
+
             let playerId: number;
-            if (existingByExternal) {
-              playerId = existingByExternal.id;
+            if (existingByExternal || matchedUnlinkedId !== undefined) {
+              playerId = existingByExternal?.id ?? matchedUnlinkedId!;
+              if (matchedUnlinkedId !== undefined) {
+                unlinkedByName.delete(
+                  normName(`${entry.firstName} ${entry.lastName}`),
+                );
+              }
               await trx
                 .updateTable('players')
                 .set({
+                  externalId: entry.externalId,
                   firstName: entry.firstName,
                   lastName: entry.lastName,
                   teamId,

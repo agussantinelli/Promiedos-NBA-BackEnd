@@ -240,9 +240,25 @@ export async function getPlayerTrajectory(
     historyRepo.findPlayerChampionshipAppearances(playerId),
   ]);
 
+  const hasCurrentTenure = tenures.some((t) => t.isCurrent);
+  const resolvedTenures =
+    !hasCurrentTenure && player.isActive !== false && player.team
+      ? [
+          {
+            teamId: player.team.id,
+            jerseyNumber: player.jerseyNumber,
+            isCurrent: true,
+            joinedAt: new Date().toISOString(),
+            leftAt: null,
+            team: player.team,
+          },
+          ...tenures,
+        ]
+      : tenures;
+
   return {
     playerId,
-    tenures,
+    tenures: resolvedTenures,
     seasonStats,
     historicalStints: buildHistoricalStints(awards),
     retiredJerseys,
