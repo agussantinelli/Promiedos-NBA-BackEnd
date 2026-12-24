@@ -1,109 +1,16 @@
 import type { Kysely } from 'kysely';
 import { getDb } from '../db';
-import type { Database, GameStatus } from '../db/schema';
-import type {
-  ExternalGameBoxscore,
-  ExternalLeagueLeader,
-} from '../providers/nba-provider';
-import type { GameTeamDto } from '../types/game';
+import type { Database } from '../db/schema';
 import type { GameBoxscoreDto, PlayerGameBoxscoreDto } from '../types/stats';
 import { computeStocks } from '../utils/stats-math';
+import type { StatsRepository } from './stats-repository-types';
 
-export interface GameBoxscoreMeta {
-  id: number;
-  externalId: string | null;
-  status: GameStatus;
-  homeTeam: GameTeamDto;
-  awayTeam: GameTeamDto;
-}
-
-export interface PlayerStatQueryRow {
-  playerId: number;
-  firstName: string;
-  lastName: string;
-  position: string | null;
-  jerseyNumber: number | null;
-  photoUrl: string | null;
-  teamId: number | null;
-  teamName: string | null;
-  teamAbbreviation: string | null;
-  teamCity: string | null;
-  teamLogoUrl: string | null;
-  teamPrimaryColor: string | null;
-  gameId: number;
-  scheduledAt: Date;
-  homeTeamId: number;
-  awayTeamId: number;
-  homeTeamName: string;
-  homeTeamAbbr: string;
-  homeTeamCity: string;
-  homeTeamLogo: string | null;
-  homeTeamColor: string | null;
-  awayTeamName: string;
-  awayTeamAbbr: string;
-  awayTeamCity: string;
-  awayTeamLogo: string | null;
-  awayTeamColor: string | null;
-  started: boolean;
-  minutes: number;
-  points: number;
-  rebounds: number;
-  assists: number;
-  steals: number;
-  blocks: number;
-  turnovers: number;
-  fgMade: number;
-  fgAttempted: number;
-  fg3Made: number;
-  fg3Attempted: number;
-  ftMade: number;
-  ftAttempted: number;
-  plusMinus: number;
-}
-
-export interface AggregatedPlayerStatRow {
-  playerId: number;
-  firstName: string;
-  lastName: string;
-  position: string | null;
-  photoUrl: string | null;
-  teamId: number | null;
-  teamName: string | null;
-  teamAbbreviation: string | null;
-  teamCity: string | null;
-  teamLogoUrl: string | null;
-  teamPrimaryColor: string | null;
-  gamesPlayed: number;
-  totalMinutes: number;
-  totalPoints: number;
-  totalRebounds: number;
-  totalAssists: number;
-  totalSteals: number;
-  totalBlocks: number;
-  totalFgMade?: number;
-  totalFgAttempted?: number;
-  totalFg3Made?: number;
-  totalFg3Attempted?: number;
-}
-
-export interface StatsRepository {
-  findGameBoxscoreMeta(gameId: number): Promise<GameBoxscoreMeta | null>;
-  findGameBoxscore(
-    gameId: number,
-    homeTeam: GameTeamDto,
-    awayTeam: GameTeamDto,
-  ): Promise<GameBoxscoreDto | null>;
-  upsertGameBoxscore(
-    gameId: number,
-    boxscore: ExternalGameBoxscore,
-  ): Promise<void>;
-  findPlayerStatRows(playerId: number): Promise<PlayerStatQueryRow[]>;
-  findAllPlayerStatRows(teamId?: number): Promise<AggregatedPlayerStatRow[]>;
-  findPlayerExternalId?(playerId: number): Promise<string | null>;
-  resolveLeaderPlayerIds?(
-    leaders: ExternalLeagueLeader[],
-  ): Promise<Map<string, number>>;
-}
+export type {
+  AggregatedPlayerStatRow,
+  GameBoxscoreMeta,
+  PlayerStatQueryRow,
+  StatsRepository,
+} from './stats-repository-types';
 
 export function createStatsRepository(
   resolveDb: () => Kysely<Database> = getDb,
@@ -161,7 +68,7 @@ export function createStatsRepository(
       };
     },
 
-    async findGameBoxscore(gameId, homeTeam, awayTeam) {
+    async findGameBoxscore(gameId, homeTeam, awayTeam): Promise<GameBoxscoreDto | null> {
       const rows = await resolveDb()
         .selectFrom('playerStats as ps')
         .innerJoin('players as p', 'p.id', 'ps.playerId')
@@ -224,16 +131,15 @@ export function createStatsRepository(
         plusMinus: row.plusMinus,
       });
 
-      const awayPlayers = rows
-        .filter((r) => r.teamId === awayTeam.id)
-        .map(toDto);
-      const homePlayers = rows
-        .filter((r) => r.teamId === homeTeam.id)
-        .map(toDto);
-
       return {
-        away: { team: awayTeam, players: awayPlayers },
-        home: { team: homeTeam, players: homePlayers },
+        away: {
+          team: awayTeam,
+          players: rows.filter((r) => r.teamId === awayTeam.id).map(toDto),
+        },
+        home: {
+          team: homeTeam,
+          players: rows.filter((r) => r.teamId === homeTeam.id).map(toDto),
+        },
       };
     },
 
