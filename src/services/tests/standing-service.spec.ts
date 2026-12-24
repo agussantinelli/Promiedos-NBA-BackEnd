@@ -3,7 +3,11 @@ import type {
   StandingRepository,
   StandingTeamRecord,
 } from '../../repositories/standing-repository';
-import { getStandings } from '../standing-service';
+import {
+  computePlayoffDefaultFlag,
+  getPlayoffBracket,
+  getStandings,
+} from '../standing-service';
 
 const teams: StandingTeamRecord[] = [
   {
@@ -104,5 +108,66 @@ describe('standing-service', () => {
       homeRecord: '0-0',
       awayRecord: '0-0',
     });
+  });
+
+  it('builds projected Play-In and Playoff bracket and flips isPlayoffsDefault on April 11 or 82 games', async () => {
+    const repository: StandingRepository = {
+      findTeams: mock(async () => teams),
+      findFinalGames: mock(async () => [
+        { homeTeamId: 1, awayTeamId: 2, homeScore: 110, awayScore: 100 },
+      ]),
+    };
+
+    const projected = await getPlayoffBracket(
+      repository,
+      undefined,
+      undefined,
+      new Date('2026-12-24T18:00:00Z'),
+    );
+    expect(projected.mode).toBe('PROJECTED');
+    expect(projected.isPlayoffsDefault).toBe(false);
+    expect(projected.east.firstRound).toHaveLength(4);
+    expect(projected.east.playInMatchups).toHaveLength(3);
+    expect(projected.finals.round).toBe('NBA_FINALS');
+
+    const activeByDate = await getPlayoffBracket(
+      repository,
+      undefined,
+      undefined,
+      new Date('2027-04-11T18:00:00Z'),
+    );
+    expect(activeByDate.mode).toBe('ACTIVE');
+    expect(activeByDate.isPlayoffsDefault).toBe(true);
+
+    expect(
+      computePlayoffDefaultFlag(
+        {
+          east: [
+            {
+              rank: 1,
+              teamId: 1,
+              name: 'Celtics',
+              abbreviation: 'BOS',
+              city: 'Boston',
+              conference: 'East',
+              division: 'Atlantic',
+              logoUrl: null,
+              played: 82,
+              wins: 60,
+              losses: 22,
+              winPct: 0.732,
+              gamesBehind: 0,
+              homeRecord: '35-6',
+              awayRecord: '25-16',
+              lastTen: '8-2',
+              streak: 'W3',
+              isNbaCupWinner: false,
+            },
+          ],
+          west: [],
+        },
+        '2027-04-05',
+      ),
+    ).toBe(true);
   });
 });

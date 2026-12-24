@@ -1,7 +1,10 @@
 import { Elysia } from 'elysia';
 import { EspnNbaDataProvider } from '../../providers/espn-nba-provider';
 import { standingRepository } from '../../repositories/standing-repository';
-import { getStandings } from '../../services/standing-service';
+import {
+  getPlayoffBracket,
+  getStandings,
+} from '../../services/standing-service';
 import { loadEnv } from '../../utils/env';
 
 function createStandingsProvider() {
@@ -15,7 +18,10 @@ function createStandingsProvider() {
   });
 }
 
-export const standingsRoutes = new Elysia({ prefix: '/api/standings' }).get(
-  '/',
-  async () => getStandings(standingRepository, createStandingsProvider()),
-);
+export const standingsRoutes = new Elysia({ prefix: '/api/standings' })
+  .get('/', async () =>
+    getStandings(standingRepository, createStandingsProvider()),
+  )
+  .get('/playoffs', async () =>
+    getPlayoffBracket(standingRepository, createStandingsProvider()),
+  );
