@@ -7,165 +7,85 @@
 ## 1. Rol en el BackEnd
 
 En `Promiedos-NBA-BackEnd`, **Kysely** cumple el rol de **capa de acceso a datos SQL type-safe y gestor de migraciones** sobre PostgreSQL:
-1. **Query Builder SQL explícito:** Expresa `JOIN`s, CTEs y agregaciones estadísticas NBA (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`) con control total del SQL generado y tipado estricto en compilación.
-2. **Mapeo automático `snake_case` ↔ `camelCase`:** Mediante `CamelCasePlugin`, mantiene PostgreSQL en `snake_case` y TypeScript en `camelCase` sin mapeos manuales.
-3. **Migraciones versionadas en TypeScript:** Reemplaza generadores externos con su `Migrator` + `FileMigrationProvider` integrado (`src/db/migrations/`).
-4. **Aislamiento exclusivo en servicios:** Solo `src/services/` y scripts de `src/db/` ejecutan queries Kysely; nunca se expone en `src/routes/`.
+
+1. **Query Builder SQL explícito:** Expresa `JOIN`s, `jsonArrayFrom`, CTEs y agregaciones estadísticas NBA (`PPG`, `APG`, `RPG`, `BPG`, `SPG`, `Stocks`, elegibilidad de MVP) con control total del SQL generado y tipado estricto en compilación.
+2. **Mapeo automático `snake_case` ↔ `camelCase`:** Mediante `CamelCasePlugin`, mantiene PostgreSQL en `snake_case` y TypeScript en `camelCase` sin mapeos manuales en cada query.
+3. **Migraciones versionadas en TypeScript:** Reemplaza generadores externos con su `Migrator` + `FileMigrationProvider` integrado (`001`–`014` en `src/db/migrations/`).
+4. **Aislamiento exclusivo en repositorios (`src/repositories/`):** Solo `src/repositories/` y los runners de `src/db/` ejecutan queries Kysely; está **prohibido** importar `kysely` en `src/routes/` o `src/services/`.
 
 ---
 
-## 2. Cuadro Comparativo: Kysely vs Drizzle ORM vs Prisma vs EF Core
+## 2. Ventajas Comparativas: Kysely vs Drizzle ORM vs Prisma
 
-| Criterio | Kysely (Elegido) | Drizzle ORM | Prisma | EF Core (.NET) |
-|---|---|---|---|---|
-| **Ecosistema / Lenguaje** | TypeScript / JS (Bun / Node) | TypeScript / JS (Bun / Node) | TypeScript / JS (Node / Edge) | C# / .NET |
-| **Paradigma** | Query builder **SQL-first** puro, type-safe | ORM / Query builder **SQL-like** con schema en TS | ORM completo con **schema DSL** (`schema.prisma`) | ORM completo **Data Mapper / Unit of Work** (`DbContext` + LINQ) |
-| **Control SQL y Agregaciones NBA** | **Máximo:** `JOIN`s, CTEs, `GROUP BY`, `NULLIF`, `Stocks` naturales y 100% tipados | **Alto:** Muy bueno en SQL explícito, algo más rígido en subqueries complejas | **Medio/Bajo:** Excelente en CRUD y relaciones; incómodo en agregaciones analíticas complejas | **Alto con LINQ:** Traduce LINQ a SQL (con `FromSql` para SQL crudo complejo) |
-| **Codegen en Build** | **Cero** (interfaces TS puras en `src/db/schema.ts`) | **Cero** en runtime (opcional para `drizzle-kit`) | **Sí** (`prisma generate` obligatorio tras cada cambio) | **Opcional** (Compiled Models / `dotnet ef` en migraciones) |
-| **Migraciones** | **`Migrator` integrado** en código TS (`up`/`down`) | CLI externo `drizzle-kit` (genera `.sql`) | `prisma migrate` muy maduro y automático | **`dotnet ef migrations`** (`Up`/`Down` en C#, muy maduro) |
-| **Peso y Afinidad con Bun** | **Mínimo / Nativa** (JS puro sin binarios nativos) | **Mínimo / Nativa** | **Mayor** (query engine / driver adapters) | **No aplica** (requiere runtime .NET) |
-| **Mapeo `snake_case` ↔ `camelCase`** | **Automático** con `CamelCasePlugin` | Manual en definición de cada columna (`pgTable`) | Automático vía `@map` en `schema.prisma` | Convención configurable (`UseSnakeCaseNamingConvention`) |
+| Criterio | **Kysely (Elegido)** | Drizzle ORM | Prisma |
+|---|---|---|---|
+| **Paradigma** | Query builder **SQL-first** puro, type-safe | ORM / Query builder **SQL-like** | ORM completo con **schema DSL** (`schema.prisma`) |
+| **Control SQL y Agregaciones NBA** | **Máximo:** `JOIN`s, `json_agg`, `NULLIF`, `Stocks` y rankings naturales 100% tipados | **Alto:** Muy bueno en SQL explícito, más rígido en agregaciones anidadas | **Medio/Bajo:** Incómodo en queries analíticas y `jsonb` complejo |
+| **Codegen en Build** | **Cero** (interfaces TS puras en `src/db/schema.ts`) | **Cero** en runtime (`drizzle-kit` opcional) | **Sí** (`prisma generate` obligatorio tras cada cambio) |
+| **Migraciones** | **`Migrator` integrado** en TS (`up`/`down`) | CLI externo `drizzle-kit` | `prisma migrate` |
+| **Peso y Afinidad con Bun** | **Mínimo / Nativa** (JS puro sobre `postgres-js`) | **Mínimo / Nativa** | **Mayor** (query engine / binarios) |
+| **Mapeo `snake_case` ↔ `camelCase`** | **Automático** con `CamelCasePlugin` | Manual en definición de cada columna | Automático vía `@map` |
 
 ---
 
-## 3. Configuración del Cliente (`src/db/index.ts`)
+## 3. Conexión Lazy y Readiness (`src/db/index.ts`)
+
+Para evitar fallos al importar módulos en tests unitarios o builds sin `.env`, el cliente se inicializa bajo demanda (*lazy singleton*) leyendo la configuración validada desde `loadEnv()`:
 
 ```typescript
-import { CamelCasePlugin, Kysely } from 'kysely';
+import { CamelCasePlugin, Kysely, sql } from 'kysely';
 import { PostgresJSDialect } from 'kysely-postgres-js';
 import postgres from 'postgres';
+import { loadEnv } from '../utils/env';
 import type { Database } from './schema';
 
-export const pgClient = postgres(process.env.DATABASE_URL!);
+let cachedPgClient: ReturnType<typeof postgres> | undefined;
+let cachedDb: Kysely<Database> | undefined;
 
-export const db = new Kysely<Database>({
-  dialect: new PostgresJSDialect({ postgres: pgClient }),
-  plugins: [new CamelCasePlugin()],
-});
-```
+export function getPgClient() {
+  if (!cachedPgClient) {
+    const env = loadEnv();
+    cachedPgClient = postgres(env.databaseUrl);
+  }
+  return cachedPgClient;
+}
 
-- **`PostgresJSDialect`:** Conecta Kysely sobre el driver rápido `postgres-js`.
-- **`CamelCasePlugin` (y detalle JSONB):** Traduce identificadores `camelCase` en TS a `snake_case` en PostgreSQL. Como transforma resultados de forma global, si una columna `jsonb` almacena claves literales que no deben mutar, hay que tenerlo en cuenta al diseñar ese payload.
+export function getDb(): Kysely<Database> {
+  if (!cachedDb) {
+    cachedDb = new Kysely<Database>({
+      dialect: new PostgresJSDialect({ postgres: getPgClient() }),
+      plugins: [new CamelCasePlugin()],
+    });
+  }
+  return cachedDb;
+}
 
----
-
-## 4. Modelado de Tipos (`src/db/schema.ts`)
-
-La interfaz `Database` declara cada tabla y expone tipos derivados con los helpers oficiales de Kysely:
-- `Generated<T>`: columnas autogeneradas o con valor `DEFAULT` (`id`, `createdAt`, `status`, stats en `0`).
-- `Selectable<T>` (`*Row`): fila devuelta por `selectFrom`.
-- `Insertable<T>` (`New*`): payload esperado en `insertInto`.
-- `Updateable<T>` (`*Update`): payload parcial permitido en `updateTable`.
-
----
-
-## 5. Buenas Prácticas y Ejemplos de Código en Promiedos NBA
-
-### Ejemplo 1 — Consulta Explícita (`executeTakeFirst` sin `SELECT *`)
-```typescript
-import { db } from '../db';
-import type { Conference, TeamRow } from '../db/schema';
-
-export async function getTeamsByConference(
-  conference: Conference,
-): Promise<Pick<TeamRow, 'id' | 'name' | 'abbreviation' | 'city'>[]> {
-  return db
-    .selectFrom('teams')
-    .select(['id', 'name', 'abbreviation', 'city'])
-    .where('conference', '=', conference)
-    .orderBy('name', 'asc')
-    .execute();
+export async function checkDatabaseReady(): Promise<boolean> {
+  try {
+    await sql`SELECT 1`.execute(getDb());
+    return true;
+  } catch {
+    return false;
+  }
 }
 ```
 
-### Ejemplo 2 — Anidación en 1 Round-Trip (`jsonArrayFrom` de `kysely/helpers/postgres`)
-Evita queries N+1 al traer un equipo con su plantel o un partido con su boxscore en una sola consulta PostgreSQL (`json_agg` + `coalesce`):
-```typescript
-import { jsonArrayFrom } from 'kysely/helpers/postgres';
-import { db } from '../db';
-
-export async function getTeamWithRoster(teamId: number) {
-  return db
-    .selectFrom('teams')
-    .select((eb) => [
-      'teams.id',
-      'teams.name',
-      'teams.abbreviation',
-      jsonArrayFrom(
-        eb
-          .selectFrom('players')
-          .select(['players.id', 'players.firstName', 'players.lastName', 'players.position'])
-          .whereRef('players.teamId', '=', 'teams.id')
-          .orderBy('players.lastName', 'asc'),
-      ).as('roster'),
-    ])
-    .where('teams.id', '=', teamId)
-    .executeTakeFirst();
-}
-```
-
-### Ejemplo 3 — `JOIN` y Agregación Estadística (`PPG` y `Stocks`)
-```typescript
-import { sql } from 'kysely';
-import { db } from '../db';
-
-export async function getStocksLeaders(limit: number) {
-  return db
-    .selectFrom('playerStats as ps')
-    .innerJoin('players as p', 'p.id', 'ps.playerId')
-    .select([
-      'p.id as playerId',
-      'p.firstName',
-      'p.lastName',
-      sql<number>`round(avg(ps.points)::numeric, 1)::float`.as('ppg'),
-      sql<number>`round(avg(ps.steals + ps.blocks)::numeric, 1)::float`.as('stocksPerGame'),
-    ])
-    .groupBy(['p.id', 'p.firstName', 'p.lastName'])
-    .orderBy('stocksPerGame', 'desc')
-    .limit(limit)
-    .execute();
-}
-```
-
-### Ejemplo 4 — Transacción (`trx`) e `INSERT ... ON CONFLICT` Idempotente
-Dentro de `db.transaction().execute(async (trx) => ...)`, usar **siempre `trx`** (nunca `db` global) para garantizar atomicidad y rollback automático ante excepciones:
-```typescript
-import { db } from '../db';
-import type { NewTeam } from '../db/schema';
-
-export async function upsertTeams(rows: NewTeam[]): Promise<void> {
-  await db.transaction().execute(async (trx) => {
-    for (const team of rows) {
-      await trx
-        .insertInto('teams')
-        .values(team)
-        .onConflict((oc) =>
-          oc.column('abbreviation').doUpdateSet({
-            name: team.name,
-            city: team.city,
-            conference: team.conference,
-            division: team.division,
-          }),
-        )
-        .execute();
-    }
-  });
-}
-```
+- **`checkDatabaseReady()`:** Alimenta el endpoint `GET /health/ready` incorporado en Fase 14 para verificar conectividad real con PostgreSQL.
+- **`CamelCasePlugin` y JSONB:** Traduce automáticamente nombres de columnas entre `snake_case` y `camelCase`; en columnas `jsonb` (`quarter_scores`, `broadcasters`, `roster`) hay que diseñar las claves sabiendo esta conversión global.
 
 ---
 
-## 6. Migraciones Versionadas (`Migrator` + `FileMigrationProvider`)
+## 4. Casos Reales en `src/repositories/` y `src/db/`
 
-Las migraciones residen en `src/db/migrations/<NNN>_<nombre>.ts` (actualmente [`001_initial_schema.ts`](../../src/db/migrations/001_initial_schema.ts)) y se ejecutan con `bun run db:migrate` ([`src/db/migrate.ts`](../../src/db/migrate.ts)):
-- Importar `Migrator` y `FileMigrationProvider` desde `'kysely/migration'`.
-- Cada migración exporta `up(db)` y `down(db)` usando `db.schema` (DDL transaccional en PostgreSQL).
-- Al cerrar la ejecución, `migrate.ts` cierra el pool con `await pgClient.end()`.
-- **Nota de producción (PgBouncer / Poolers):** Ejecutar `db:migrate` siempre contra la URL de conexión **directa** a PostgreSQL (puerto `5432`), no a través de un pooler en modo *transaction pooling*, para no interferir con el `pg_advisory_lock` de Kysely.
+1. **Lecturas sin N+1 (`jsonArrayFrom`):** En repositorios de partidos e historia (`game-repository.ts`, `history-franchises-repository.ts`), `jsonArrayFrom` agrupa parciales, boxscores o quintetos titulares en un único round-trip PostgreSQL.
+2. **Modularización por subdominio (Fase 13):** Los repositorios históricos se dividieron en `history-awards-repository.ts`, `history-franchises-repository.ts` y `history-stories-repository.ts`, y el seed masivo se organizó en `src/db/seeders/` (`seed-players-and-bios.ts`, `seed-awards-and-championships.ts`, `seed-franchises-and-stories.ts`) usando transacciones atómicas (`trx`) e `INSERT ... ON CONFLICT DO UPDATE` idempotente.
+3. **14 Migraciones Versionadas (`001`–`014`):** Cubren las 22 tablas del ecosistema (`leagues`, `seasons`, `teams`, `players`, `games`, `player_stats`, `team_season_stats`, `player_team_tenures`, `awards`, `championships` con `roster` JSONB, `championship_lineups`, `team_hall_of_fame`, `historical_records`, `daily_facts`, `team_history_profiles`, `historical_stories`, `franchise_relocations`, `franchise_logos`, `retired_jerseys`, `franchise_rivalries`, `iconic_squads`, `franchise_legends`).
+4. **Índices compuestos en producción:** `games(scheduled_at, status)`, `players(team_id)`, único `(player_id, game_id)` en `player_stats` y claves naturales en tablas históricas garantizan lecturas `< 200ms` y re-seeding seguro.
 
 ---
 
-## 7. Pool, SSL e Índices en Producción
+## 5. Buenas Prácticas Obligatorias
 
-- Configurar `ssl: 'require'` (o `?sslmode=require` en `DATABASE_URL`) y límites de pool (`max`, `idle_timeout`, `connect_timeout`) en Fase 8–9.
-- Agregar índices compuestos en Fase 1–4 sobre `games(scheduled_at, status)`, `players(team_id)` y único `(player_id, game_id)` en `player_stats`.
+- **Frontera estricta:** Toda query Kysely vive en `src/repositories/` (o `src/db/seeders/`), nunca en `src/routes/` ni `src/services/`.
+- **Transacciones (`trx`):** Dentro de `db.transaction().execute(async (trx) => ...)`, usar siempre `trx` y nunca `getDb()` global.
+- **Migraciones en producción:** Ejecutar `bun run db:migrate` contra conexión directa PostgreSQL (`5432`, sin transaction pooling) para no interferir con el `pg_advisory_lock` de Kysely; al finalizar `migrate.ts` cierra el pool con `await getPgClient().end()`.

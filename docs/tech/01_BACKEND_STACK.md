@@ -6,39 +6,30 @@
 
 ## 1. Dependencias de Producción (`dependencies`)
 
-| Librería | Versión Exacta (`package.json`) | Rol en el Sistema |
-|---|---|---|
-| `elysia` | `^1.4.33` | Framework HTTP sobre Bun con validación TypeBox (`t`) e inferencia automática de tipos. |
-| `@elysiajs/cors` | `^1.4.3` | Plugin oficial CORS para habilitar y restringir acceso desde `Promiedos-NBA-FrontEnd`. |
-| `kysely` | `^0.29.10` | Query builder SQL type-safe, migraciones (`Migrator`) y `CamelCasePlugin`. |
-| `kysely-postgres-js` | `^5.1.0` | Dialecto Kysely para `postgres-js`. |
-| `postgres` | `^3.4.11` | Driver `postgres-js` nativo y eficiente para conexiones PostgreSQL. |
+| Librería | Versión (`package.json`) | Rol en el Sistema | Ventaja Clave |
+|---|---|---|---|
+| `elysia` | `^1.4.33` | Framework HTTP sobre Bun con validación TypeBox (`t`) e inferencia automática de tipos. | Compilación AoT, `app.handle()` sin puertos y contrato tipado para Eden Treaty. |
+| `@elysiajs/cors` | `^1.4.3` | Política CORS hacia `Promiedos-NBA-FrontEnd`. | Lista blanca estricta validada al arranque en producción. |
+| `@sentry/bun` | `^11.29.0` | Captura de excepciones `5xx` en producción (`src/utils/sentry.ts`). | Telemetría nativa para Bun activada condicionalmente por `SENTRY_DSN`. |
+| `kysely` | `^0.29.10` | Query builder SQL type-safe, migraciones (`Migrator`) y `CamelCasePlugin`. | Control SQL total en agregaciones NBA (`Stocks`, `PPG`) sin codegen ni runtime pesado. |
+| `kysely-postgres-js` | `^5.1.0` | Dialecto Kysely para `postgres-js`. | Integración directa y liviana sobre `postgres`. |
+| `postgres` | `^3.4.11` | Driver `postgres-js` asíncrono para PostgreSQL. | Pipelining rápido y cero binarios nativos externos en Bun. |
 
 ---
 
 ## 2. Dependencias de Desarrollo (`devDependencies`)
 
-| Librería | Versión Exacta (`package.json`) | Rol en el Sistema |
+| Librería | Versión (`package.json`) | Rol en el Sistema |
 |---|---|---|
 | `typescript` | `^5.9.3` | Verificación estática de tipos (`tsc --noEmit`). |
 | `@types/bun` | `^1.5.0` | Definiciones TypeScript para las APIs nativas de Bun. |
-| `prettier` | `^3.10.3` | Formateo de código configurado vía `.prettierrc` (`singleQuote: true`, `trailingComma: "all"`). |
+| `eslint` | `^10.17.0` | Análisis estático de reglas y calidad (`bun run lint`). |
+| `typescript-eslint` | `^8.76.0` | Reglas TypeScript estrictas integradas en `eslint.config.mjs`. |
+| `prettier` | `^3.10.3` | Formateo uniforme vía `.prettierrc` (`singleQuote: true`, `trailingComma: "all"`). |
 
 ---
 
-## 3. Dependencias Planificadas por Fase
-
-| Librería | Fase | Propósito |
-|---|---|---|
-| `eslint` + `typescript-eslint` | Cierre Fase 0 | Habilitar el script `bun run lint` ya declarado en `package.json`. |
-| `@elysiajs/openapi` | Fase 1 / 2 | Documentación interactiva OpenAPI generada desde TypeBox (opcional). |
-| `pino` o `@bogeychan/elysia-logger` | Fase 1 / 4 | Logging JSON estructurado en producción. |
-| `elysia-rate-limit` | Fase 4 | Protección contra abuso y rate limiting por IP. |
-| `@sentry/bun` | Fase 4 | Captura y trazabilidad de excepciones en producción. |
-
----
-
-## 4. Configuración de Runtime y Compilación
+## 3. Configuración de Runtime y Compilación
 
 - **Runtime:** **Bun `>= 1.5.0`** con carga automática de `.env`, modo **ESM puro** (`"type": "module"`).
 - **Compilación y Typecheck (`tsconfig.json`):**
@@ -46,20 +37,24 @@
   - `moduleResolution`: `bundler`
   - `types`: `["bun"]`
   - `strict`: `true` · `noEmit`: `true` (el empaquetado a `dist/` lo realiza `bun build src/index.ts --outdir dist --target bun`).
-- **Gestor de paquetes:** `bun` (`bun.lock` versionado).
+- **Gestor de paquetes:** `bun` (`bun.lock` versionado) con auditoría de seguridad integrada (`bun audit`).
 
 ---
 
-## 5. Scripts `package.json`
+## 4. Scripts `package.json`
 
-| Script | Comando Real | Estado |
+| Script | Comando Real | Propósito |
 |---|---|---|
-| `dev` | `bun --watch src/index.ts` | ✅ Operativo |
-| `build` | `bun build src/index.ts --outdir dist --target bun` | ✅ Operativo |
-| `typecheck` | `tsc --noEmit` | ✅ Operativo |
-| `start` | `bun run dist/index.js` | ✅ Operativo |
-| `test` | `bun test` | ✅ Operativo (0 tests en Fase 0) |
-| `format` | `prettier --write "src/**/*.ts"` | ✅ Operativo |
-| `lint` | `eslint "{src}/**/*.ts" --fix` | ⚠️ Requiere instalar `eslint` (Fase 0) |
-| `db:migrate` | `bun run src/db/migrate.ts` | ✅ Operativo |
-| `db:seed` | `bun run src/db/seed.ts` | ✅ Operativo |
+| `dev` | `bun --watch src/index.ts` | Servidor local con recarga instantánea al guardar cambios. |
+| `build` | `bun build src/index.ts --outdir dist --target bun` | Empaquetado productivo optimizado para Bun. |
+| `typecheck` | `tsc --noEmit` | Validación estricta de tipos en todo el proyecto. |
+| `start` | `bun run dist/index.js` | Ejecución del artefacto compilado en producción. |
+| `test` | `bun test` | Suite unitaria e integración (`136` tests en `31` archivos). |
+| `lint` | `eslint "src/**/*.ts"` | Verificación de reglas ESLint sin modificar archivos. |
+| `lint:fix` | `eslint "src/**/*.ts" --fix` | Corrección automática de hallazgos ESLint. |
+| `format` | `prettier --write "src/**/*.ts" "tests/**/*.ts"` | Formateo completo de código fuente y tests. |
+| `format:check` | `prettier --check "src/**/*.ts" "tests/**/*.ts"` | Validación de formato en CI. |
+| `db:migrate` | `bun run src/db/migrate.ts` | Ejecuta migraciones Kysely pendientes (`001`–`014`). |
+| `db:seed` | `bun run src/db/seed.ts` | Seeding maestro idempotente de liga, temporada y 30 franquicias. |
+| `db:seed-history` | `bun run src/db/seed-history.ts` | Seeding histórico NBA/ABA (`src/db/seeders/*`: `632` bios, `89` planteles, crónicas y leyendas). |
+| `db:sync-photos` | `bun run src/db/sync-player-photos.ts` | Sincroniza `players.photo_url` desde ESPN, `cdn.nba.com` y catálogo curado. |

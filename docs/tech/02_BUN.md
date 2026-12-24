@@ -6,16 +6,40 @@
 
 ## 1. Rol en el BackEnd
 
-En `Promiedos-NBA-BackEnd`, **Bun** actúa como la plataforma única de ejecución y tooling del servidor, reemplazando Node.js, `tsx`, `dotenv`, `pnpm` (en este repo) y un test runner externo:
-1. **Runtime JavaScript/TypeScript nativo:** Ejecuta `.ts` directamente sin transpiladores externos (`tsx` eliminado).
-2. **Gestor de paquetes:** `bun install` con lockfile `bun.lock`.
-3. **Bundler productivo:** `bun build src/index.ts --outdir dist --target bun` (empaquetó 327 módulos en ~140ms en Fase 0).
-4. **Test runner integrado:** `bun test` (`bun:test`) para suites unitarias 1:1 y de integración sin instalar Vitest ni Jest.
-5. **Carga nativa de entorno:** Lee `.env` automáticamente al arranque, eliminando la dependencia `dotenv`.
+En `Promiedos-NBA-BackEnd`, **Bun** actúa como la plataforma única de ejecución, compilación, auditoría y testing del servidor, reemplazando el stack fragmentado tradicional de Node.js (`node` + `tsx` + `dotenv` + `jest`/`vitest` + `esbuild` + `npm-audit`):
+
+1. **Runtime TypeScript nativo:** Ejecuta `src/index.ts`, `src/db/migrate.ts` y `src/db/seed-history.ts` directamente sin transpilación previa ni `tsx`/`ts-node`.
+2. **Gestor de paquetes y auditoría:** `bun install` con lockfile binario `bun.lock` y verificación nativa de vulnerabilidades vía `bun audit`.
+3. **Bundler productivo integrado:** `bun build src/index.ts --outdir dist --target bun` empaqueta la API completa en milisegundos para el arranque con `bun run start`.
+4. **Test runner integrado (`bun:test`):** Ejecuta los **136 tests** (`31` archivos entre unitarios e integración HTTP) en pocos segundos sin dependencias externas.
+5. **Carga nativa de `.env`:** Inyecta automáticamente las variables de `.env` al arranque, eliminando `dotenv`.
+
+### Ventajas concretas frente a Node.js tradicional
+
+| Dimensión | Stack Node.js Clásico | **Bun en Promiedos NBA** |
+|---|---|---|
+| **Ejecución TS y Scripts DB** | Requiere `tsx` / `ts-node` o compilar `dist/` antes de correr seeds | **Ejecución directa** (`bun run src/db/seed-history.ts`) |
+| **Variables de entorno** | Requiere instalar y configurar `dotenv/config` | **Lectura nativa automática de `.env`** |
+| **Suite de testing** | Instalar `jest`/`vitest`, `ts-jest` y mocks de timers | **`bun:test` integrado** con `mock` y `setSystemTime()` nativos |
+| **Hot reload en desarrollo** | `nodemon` o `tsx watch` | **`bun --watch src/index.ts`** integrado |
 
 ---
 
-## 2. Configuración TypeScript para Bun (`tsconfig.json`)
+## 2. Casos Reales en el Código Actual
+
+1. **Validación Fail-Fast de Entorno ([`src/utils/env.ts`](../../src/utils/env.ts)):**
+   - Aunque Bun carga `.env` automáticamente, ningún módulo lee `process.env` directamente. `loadEnv()` valida `DATABASE_URL`, `PORT`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`, `SENTRY_DSN`, `CORS_ORIGIN` (rechazando `*` o URLs inválidas en `production`) y las URLs externas de ESPN/RSS.
+   - Cubierto 1:1 en [`src/utils/tests/env.spec.ts`](../../src/utils/tests/env.spec.ts).
+2. **Determinismo de Fechas NBA (`setSystemTime`):**
+   - En [`src/utils/tests/nba-date.spec.ts`](../../src/utils/tests/nba-date.spec.ts), `setSystemTime()` congela el reloj del sistema para verificar cambios de jornada en `America/Argentina/Buenos_Aires` alrededor de la medianoche UTC y años bisiestos sin flake.
+3. **Resolución de Rutas para Migraciones (`import.meta.dir`):**
+   - [`src/db/migrate.ts`](../../src/db/migrate.ts) resuelve `src/db/migrations/` mediante `import.meta.dir`, evitando inconsistencias de `process.cwd()` al ejecutar desde distintos directorios.
+4. **Graceful Shutdown ([`src/index.ts`](../../src/index.ts)):**
+   - Captura `SIGINT` y `SIGTERM` para limpiar el timer de sincronización en vivo (`clearInterval(syncTimer)`), detener Elysia (`await app.stop()`) y cerrar el pool PostgreSQL (`await getPgClient().end()`) sin cortar requests en vuelo.
+
+---
+
+## 3. Configuración TypeScript para Bun (`tsconfig.json`)
 
 | Opción | Valor | Propósito |
 |---|---|---|
@@ -27,17 +51,8 @@ En `Promiedos-NBA-BackEnd`, **Bun** actúa como la plataforma única de ejecuci�
 
 ---
 
-## 3. Validación Fail-Fast de Entorno (`src/utils/env.ts`)
+## 4. Buenas Prácticas Aplicadas
 
-Bun carga `.env` automáticamente, pero nunca se debe consumir `process.env` sin validar. Desde Fase 0, `src/utils/env.ts` valida `DATABASE_URL`, `PORT`, `HOST`, `NODE_ENV` y `CORS_ORIGIN` al arranque (y prohíbe `CORS_ORIGIN=*` en `production`), con cobertura 1:1 en `src/utils/env.spec.ts`.
-
----
-
-## 4. Buenas Prácticas de Runtime y Rendimiento
-
-1. **Schemas y Compilación AoT:** Definir constantes, rutas y schemas TypeBox fuera de los handlers para que JavaScriptCore (motor de Bun) y Elysia los optimicen al arranque, no por request.
-2. **No-Blocking I/O:** Usar exclusivamente `async/await` y APIs asíncronas (`Bun.file`, `fetch` con `AbortSignal.timeout`, `postgres-js`). Evitar `fs.readFileSync` en runtime.
-3. **APIs Nativas antes de Dependencias:** Aprovechar `import.meta.dir` (usado en `src/db/migrate.ts`), `Bun.file`, `Bun.password` y `bun:test` antes de añadir librerías externas.
-4. **Testing Determinista (`bun:test`):** Usar `describe`, `it`, `expect`, `mock` y `setSystemTime()` para congelar fechas al testear jornadas NBA (`today`, `by-date`).
-5. **Graceful Shutdown (Fase 1+):** Capturar `SIGINT` / `SIGTERM` en `src/index.ts` para cerrar el servidor HTTP y el pool PostgreSQL (`await pgClient.end()`) sin cortar requests en vuelo.
-6. **Hot Reload y Deploy:** `bun --watch src/index.ts` en desarrollo; imagen oficial `oven/bun` (`bun run dist/index.js`) en producción.
+1. **No-Blocking I/O:** Todo acceso externo (`src/providers/http-client.ts`) usa `fetch` con `AbortSignal.timeout` y `async/await` sobre `postgres-js`.
+2. **APIs Estándar Web:** `Request`, `Response`, `crypto.randomUUID()` y `URL` se comparten nativamente entre Bun, Elysia y los tests de integración.
+3. **Imagen Productiva Liviana:** En producción se ejecuta `bun run dist/index.js` sobre la imagen oficial `oven/bun`.

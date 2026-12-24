@@ -6,89 +6,64 @@
 
 ## 1. Rol en el BackEnd
 
-En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Validación y Contratos)** sobre Bun, ocupando el lugar que tradicionalmente cumplen **Express** o **Fastify** en Node.js:
-1. **Enrutamiento modular por dominio:** Agrupa endpoints (`/api/games`, `/api/teams`, `/api/players`, `/api/stats`, `/api/history`) como plugins desacoplados.
-2. **Validación e inferencia unificada con TypeBox (`t`):** Valida `params`, `query`, `body` y `response` en runtime mientras infiere automáticamente los tipos TypeScript sin duplicar interfaces.
-3. **Frontera limpia de capas:** Solo recibe requests, valida contratos, invoca `src/services/` y serializa respuestas JSON (sin lógica de negocio ni queries SQL).
-4. **Testing HTTP nativo:** Permite probar rutas reales con Web Standard `app.handle(new Request(...))` sin abrir puertos de red ni instalar `supertest`.
+En `Promiedos-NBA-BackEnd`, **Elysia** cumple el rol de **capa HTTP (Routing, Seguridad Perimetral, Validación y Contratos)** sobre Bun, reemplazando a **Express** o **Fastify**:
 
-### ¿En qué reemplaza y mejora a Express?
+1. **Enrutamiento modular por dominio:** Monta los 7 plugins independientes (`teams`, `games`, `players`, `standings`, `stats`, `news`, `history`) dentro de `createApp()` en [`src/app.ts`](../../src/app.ts).
+2. **Validación e inferencia única con TypeBox (`t`):** Valida `params`, `query` y respuestas en runtime compilando los schemas Ahead-of-Time (AoT) al arranque.
+3. **Pipeline de seguridad y observabilidad:** Centraliza CORS, rate limiting (`429`), cabeceras OWASP, `x-request-id`, logging estructurado y captura `5xx` en Sentry.
+4. **Contrato compartido end-to-end:** Exporta `export type App = ReturnType<typeof createApp>` en `src/app.ts` para habilitar tipado estricto con **Eden Treaty** desde `Promiedos-NBA-FrontEnd`.
 
-| Aspecto | Express (Node.js clásico) | Elysia (Bun moderno) |
+### Ventajas concretas frente a Express / Fastify
+
+| Aspecto | Express / Fastify clásico | **Elysia en Promiedos NBA** |
 |---|---|---|
-| **Runtime base** | `node:http` (`req` / `res` con callbacks) | **`Bun.serve`** nativo + Web Standards (`Request` / `Response`) |
-| **Validación y tipos** | Sin validación ni tipado fuerte integrado (requiere `zod`/`joi` + tipos manuales) | **TypeBox (`t`) integrado** con inferencia automática de tipos TS |
-| **Retorno de handlers** | `res.status(200).json(data)` + manejo manual de errores async | **Retorno directo** (`() => data`) con `async/await` nativo |
-| **Testing de rutas** | Requiere levantar servidor o usar `supertest` | **`app.handle(new Request(...))`** directo en memoria |
+| **Runtime base** | `node:http` (`req`/`res` adaptados) | **`Bun.serve`** nativo sobre Web Standards (`Request`/`Response`) |
+| **Validación y tipos** | Requiere librería externa (`zod`/`ajv`) + interfaces manuales | **TypeBox (`t`) integrado** con inferencia automática en handlers |
+| **Testing HTTP de rutas** | Obliga a levantar servidor TCP o usar `supertest` | **`app.handle(new Request(...))`** en memoria sin abrir puertos |
+| **Tipado FrontEnd–BackEnd** | Requiere OpenAPI codegen o clientes manuales | **Eden Treaty (`@elysiajs/eden`)** sobre el tipo `App` |
 
 ---
 
 ## 2. Regla Crítica: Method Chaining Continuo
 
-El sistema de tipos de Elysia es dinámico: **cada llamada (`.use()`, `.get()`, `.post()`, `.onError()`) retorna un nuevo tipo TypeScript enriquecido**.
-- **✅ Correcto:** Encadenar métodos de forma fluida sobre `new Elysia(...)`.
-- **❌ Anti-patrón:** Guardar `const app = new Elysia(); app.get(...);` en líneas separadas sin reasignar/encadenar rompe la inferencia de `params`, `query`, `store` y del tipo `App`.
+El sistema de tipos de Elysia acumula inferencia en cada llamada (`.use()`, `.derive()`, `.onRequest()`, `.get()`, `.onError()`). Encadenar métodos sobre `new Elysia()` preserva los tipos de `requestId`, `startedAt`, `params` y `query` en toda la cadena, evitando romper la definición de `export type App = ReturnType<typeof createApp>`.
 
 ---
 
-## 3. Arquitectura Modular por Plugins (`src/routes/`)
+## 3. Arquitectura Real en `src/app.ts` y `src/routes/`
 
-Cada dominio NBA se define como plugin con prefijo explícito y se compone en `createApp()` (`src/app.ts` desde Fase 2):
+En [`src/app.ts`](../../src/app.ts), la factory `createApp(env, options)` desacopla la definición HTTP de `listen()` (`src/index.ts`) y permite inyectar `checkDbReady`, `rateLimit` y `sentryClient` en tests:
 
-```typescript
-import { Elysia, t } from 'elysia';
-
-export const gamesRoutes = new Elysia({ prefix: '/api/games' })
-  .get('/today', async () => getTodayGames())
-  .get(
-    '/:id',
-    async ({ params, status }) => {
-      const game = await getGameById(params.id);
-      return game ?? status(404, { error: 'Game not found' });
-    },
-    {
-      params: t.Object({
-        id: t.Numeric({ minimum: 1 }),
-      }),
-    },
-  );
+```text
+src/routes/
+├── games/index.ts      # /api/games/today, /by-date, /live, /:id
+├── teams/index.ts      # /api/teams, /:id, /:id/recent-games, /:id/games, /:id/roster, /:id/stats, /:id/hall-of-fame, /:id/history, /:id/legends
+├── players/index.ts    # /api/players, /:id, /:id/stats, /:id/history, /:id/awards, /:id/trajectory
+├── standings/index.ts  # /api/standings, /api/standings/playoffs
+├── stats/index.ts      # /api/stats/leaders, /api/stats/mvp-tracker
+├── news/index.ts       # /api/news
+└── history/index.ts    # /api/history/mvps, /champions, /palmares, /hall-of-fame, /all-star, /all-nba, /all-defensive, /fact-of-the-day, /stories, /stories/:slug, /iconic-squads
 ```
 
-### Reglas de Frontera
-- `src/routes/` solo valida entrada/salida y delega a `src/services/`.
-- Prohibido importar `db` (Kysely) dentro de rutas; prohibido pasar el `Context` de Elysia hacia `src/services/`.
+### Ciclo de Vida Real Implementado (`src/app.ts`)
 
----
-
-## 4. TypeBox (`t`), `.model()` y Compilación AoT
-
-Elysia compila los schemas TypeBox **Ahead-of-Time (AoT)** al arranque del servidor, no en cada request:
-- **Modelos reutilizables (`.model()`):** Registrar DTOs compartidos y extraer tipos estáticos con `typeof model.models.<nombre>.static` para pasarlos a `src/services/` sin duplicar interfaces.
-- **Coerción automática (`t.Numeric()`):** Convierte parámetros de URL o query strings numéricos (`/api/games/42?limit=20`) a `number` validado.
-- **OpenAPI futuro:** Al declarar schemas `params`, `query` y `response`, se puede habilitar `@elysiajs/openapi` sin esfuerzo extra.
-
----
-
-## 5. Lifecycle Hooks y Manejo de Errores
-
-| Hook Elysia | Uso en Promiedos NBA | Fase |
+| Hook / Endpoint | Responsabilidad real | Estado |
 |---|---|---|
-| `.use(cors(...))` | Lista blanca de orígenes desde `CORS_ORIGIN` (`src/index.ts`). | Fase 0 ✅ |
-| `.onError(...)` | Mapeo centralizado de errores de dominio (`400`, `404`, `422`, `500`) y reporte a Sentry. | Fase 2 / 8 |
-| `.onAfterHandle(...)` | Inyección de cabeceras OWASP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`). | Fase 8 |
+| `.use(cors(...))` | Lista blanca estricta desde `CORS_ORIGIN` (`true` en dev si `*`, lista exacta en prod). | ✅ Activo |
+| `.onRequest(...)` | Genera/propaga `x-request-id` y aplica `createRateLimiter` sobre `/api/*`, devolviendo `429` + `Retry-After` + cabeceras OWASP antes del router. | ✅ Fase 14 |
+| `.derive(...)` | Inyecta `requestId` y `startedAt` (`performance.now()`) al contexto tipado. | ✅ Activo |
+| `.onAfterHandle(...)` | Inyecta cabeceras OWASP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Strict-Transport-Security`), fallback CORS para SSR sin `Origin` y log de duración. | ✅ Fase 14 |
+| `.onError(...)` | Inyecta cabeceras OWASP en errores, mapea `AppError` (`400`/`404`), `VALIDATION` (`400`), `NOT_FOUND` (`404`) y envía errores `500` a `@sentry/bun` sin exponer stack traces en producción. | ✅ Fase 14 |
+| `GET /health` & `GET /health/ready` | Liveness básico (`/health`) y readiness con `SELECT 1` en PostgreSQL (`/health/ready` → `200` o `503`). | ✅ Fase 14 |
 
 ---
 
-## 6. Testing HTTP sin Puertos (`app.handle`)
+## 4. Testing HTTP sin Puertos (`app.handle`)
 
-Al implementar `createApp()` en `src/app.ts` (Fase 2), Elysia permite testear rutas completas usando Web Standard `Request`/`Response`:
-```typescript
-const response = await app.handle(new Request('http://localhost/health'));
-expect(response.status).toBe(200);
-```
+Los **5 archivos** en `tests/integration/` (`health`, `games`, `teams`, `players`, `stats`) ejecutan requests reales contra `createApp(...)` usando `app.handle(new Request(...))`. Por ejemplo, [`tests/integration/health.integration.spec.ts`](../../tests/integration/health.integration.spec.ts) valida cabeceras OWASP, `GET /health/ready` (`200` y `503`) y el corte `429` + `Retry-After` de rate limiting sin abrir puertos TCP.
 
 ---
 
-## 7. Integración Opcional con FrontEnd (Eden Treaty)
+## 5. Integración Activa con FrontEnd (Eden Treaty)
 
-Exportar `export type App = typeof app` habilita consumir endpoints con `@elysiajs/eden` (autocompletado end-to-end sin codegen). En nuestra arquitectura bi-repositorio, el FrontEnd SvelteKit consume JSON vía `fetch` en `src/lib/services/` para mantener ambos repos desacoplados, pudiendo evaluarse Eden si se publica el tipo `App` en el futuro.
+Desde la **Fase 4**, `Promiedos-NBA-FrontEnd` consume esta API mediante **Eden Treaty (`@elysiajs/eden`)** (`src/lib/api/client.ts` + `contract.ts`), logrando autocompletado de rutas y contratos tipados sin mantener generadores OpenAPI intermedios.
