@@ -29,6 +29,7 @@
   <img src="https://img.shields.io/badge/ESLint-10.17.0-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint"/>
   <img src="https://img.shields.io/badge/typescript--eslint-8.76.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript-eslint"/>
   <img src="https://img.shields.io/badge/Prettier-3.10.3-F7B93E?style=for-the-badge&logo=prettier&logoColor=black" alt="Prettier"/>
+  <img src="https://img.shields.io/badge/Sentry-11.29.0-362D59?style=for-the-badge&logo=sentry&logoColor=white" alt="Sentry"/>
   <img src="https://img.shields.io/badge/ESPN%20API%20%26%20RSS-Live%20Sync-CC0000?style=for-the-badge" alt="ESPN API & RSS"/>
 </div>
 
@@ -61,7 +62,7 @@
 <h3>Propuesta de Valor</h3>
 <ul>
   <li><strong>Fuente única de verdad en español</strong> para resultados en vivo, boxscores, clasificaciones, estadísticas avanzadas (<code>PPG</code>, <code>APG</code>, <code>RPG</code>, <code>BPG</code>, <code>SPG</code>, <code>Stocks</code>, eficiencia) y memoria histórica de la NBA (campeonatos, finales, MVP, All-Star, Hall of Fame).</li>
-  <li><strong>Arquitectura liviana por capas</strong> (<code>routes → services → db</code>) con validación e inferencia de tipos mediante TypeBox (<code>t</code>).</li>
+  <li><strong>Arquitectura liviana por capas</strong> (<code>routes → services → repositories → db</code>) con validación e inferencia de tipos mediante TypeBox (<code>t</code>).</li>
   <li><strong>Diseño multi-liga preparado para escalar</strong> hacia JJOO, EuroLeague, EuroBasket, Liga ACB, Liga Nacional Argentina y G League.</li>
 </ul>
 
@@ -126,17 +127,27 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 14–16</strong></td>
-      <td>Hardening OWASP/rate limit/Sentry, Suite E2E Playwright y Deploy Cloud en Producción</td>
+      <td><strong>Fase 14</strong></td>
+      <td>Hardening de seguridad (<code>CORS_ORIGIN</code>, OWASP, rate limit <code>429</code>) y observabilidad (<code>/health/ready</code>, logs JSON, <code>@sentry/bun</code>)</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 15–16</strong></td>
+      <td>Suite E2E Playwright y Deploy Cloud en Producción</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 17</strong></td>
-      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/api/tournaments/world-cup</code>, <code>/olympics</code>)</td>
+      <td>Monetización no invasiva con <strong>Google AdSense</strong> (<code>ads.txt</code>, <code>AdSlot</code> anti-CLS y CSP)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
       <td><strong>Fase 18</strong></td>
+      <td>Secciones exclusivas de <strong>Mundial de Básquet FIBA</strong> y <strong>JJOO</strong> (<code>/api/tournaments/world-cup</code>, <code>/olympics</code>)</td>
+      <td>⬜ Pendiente</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 19</strong></td>
       <td>Expansión multi-liga (solo partidos): <strong>Liga Nacional (LNB)</strong> y <strong>Eliminatorias Sudamericanas</strong> / ventanas FIBA</td>
       <td>⬜ Pendiente</td>
     </tr>
@@ -152,7 +163,7 @@
 
 <h2>📡 Funcionalidades Principales y Superficie de API</h2>
 
-<h3>Estado Actual (Fases 0–9 — Implementado)</h3>
+<h3>Estado Actual (Fases 0–14 — Implementado)</h3>
 <table>
   <thead>
     <tr>
@@ -165,39 +176,39 @@
   <tbody>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/health</code></td>
+      <td><code>/health</code> · <code>/health/ready</code></td>
       <td>✅ Implementado</td>
-      <td>Health check básico del servidor (<code>{ "status": "ok" }</code>).</td>
+      <td>Liveness básico (<code>{ "status": "ok" }</code>) y readiness con <code>SELECT 1</code> contra PostgreSQL.</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/teams</code> · <code>/:id</code> · <code>/:id/roster</code> · <code>/:id/stats</code> · <code>/:id/history</code></td>
+      <td><code>/api/teams</code> · <code>/:id</code> · <code>/:id/recent-games</code> · <code>/:id/games</code> · <code>/:id/roster</code> · <code>/:id/stats</code> · <code>/:id/hall-of-fame</code> · <code>/:id/history</code> · <code>/:id/legends</code></td>
       <td>✅ Implementado</td>
-      <td>Listado filtrable, ficha de franquicia, plantel vigente, estadísticas e historia completa (relocalizaciones, escudos locales, dorsales retirados, rivalidades y HOF).</td>
+      <td>Listado filtrable, ficha de franquicia, calendario, plantel vigente, estadísticas, historia (relocalizaciones, escudos locales, dorsales, rivalidades, HOF) y Top 3 leyendas.</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
       <td><code>/api/games/today</code> · <code>/by-date</code> · <code>/live</code> · <code>/:id</code></td>
       <td>✅ Implementado</td>
-      <td>Partidos del día (<code>America/Argentina/Buenos_Aires</code>), en vivo, por fecha y detalle con boxscore completo y broadcasters.</td>
+      <td>Partidos del día (<code>America/Argentina/Buenos_Aires</code>), en vivo, por fecha, detalle con boxscore completo, broadcasters y fase (Regular/Play-In/Playoffs).</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/players</code> · <code>/:id</code> · <code>/:id/stats</code> · <code>/:id/history</code></td>
+      <td><code>/api/players</code> · <code>/:id</code> · <code>/:id/stats</code> · <code>/:id/history</code> · <code>/:id/awards</code> · <code>/:id/trajectory</code></td>
       <td>✅ Implementado</td>
-      <td>Listado paginado/buscable, ficha con foto carnet, promedios (<code>Stocks</code>) y vitrina histórica completa.</td>
+      <td>Listado paginado/buscable, ficha personal (<code>632</code> bios), promedios (<code>Stocks</code>), vitrina histórica, premios y trayectoria por club.</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
-      <td><code>/api/standings</code> · <code>/api/stats/leaders</code> · <code>/api/news</code></td>
+      <td><code>/api/standings</code> · <code>/api/standings/playoffs</code> · <code>/api/stats/leaders</code> · <code>/api/stats/mvp-tracker</code> · <code>/api/news</code></td>
       <td>✅ Implementado</td>
-      <td>Tabla de posiciones por conferencia y división, líderes estadísticos y noticias NBA vía RSS.</td>
+      <td>Tabla de posiciones, cuadro Play-In/Playoffs automático, líderes estadísticos, MVP Tracker y noticias NBA vía RSS.</td>
     </tr>
     <tr>
       <td><code>GET</code></td>
       <td><code>/api/history/*</code></td>
       <td>✅ Implementado</td>
-      <td><code>/mvps</code>, <code>/champions</code>, <code>/palmares</code>, <code>/hall-of-fame</code>, <code>/all-star</code>, <code>/all-nba</code>, <code>/all-defensive</code> y <code>/fact-of-the-day</code>.</td>
+      <td><code>/mvps</code>, <code>/champions</code>, <code>/palmares</code>, <code>/hall-of-fame</code>, <code>/all-star</code>, <code>/all-nba</code>, <code>/all-defensive</code>, <code>/fact-of-the-day</code>, <code>/stories</code>, <code>/stories/:slug</code> e <code>/iconic-squads</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -250,23 +261,29 @@
       <td>Cliente PostgreSQL moderno y asíncrono.</td>
     </tr>
     <tr>
+      <td><strong>Observabilidad</strong></td>
+      <td><code>@sentry/bun</code></td>
+      <td><code>^11.29.0</code></td>
+      <td>Captura de errores <code>5xx</code> en producción condicionada a <code>SENTRY_DSN</code>.</td>
+    </tr>
+    <tr>
       <td><strong>Lenguaje</strong></td>
       <td><code>typescript</code></td>
       <td><code>^5.9.3</code></td>
       <td>Chequeo estático estricto (<code>tsc --noEmit</code>).</td>
     </tr>
     <tr>
-      <td><strong>Formateo</strong></td>
-      <td><code>prettier</code></td>
-      <td><code>^3.10.3</code></td>
-      <td>Formato consistente del código fuente.</td>
+      <td><strong>Linting &amp; Formateo</strong></td>
+      <td><code>eslint</code> / <code>typescript-eslint</code> / <code>prettier</code></td>
+      <td><code>^10.17.0</code> / <code>^8.76.0</code> / <code>^3.10.3</code></td>
+      <td>Calidad estática TypeScript y formato uniforme del código fuente.</td>
     </tr>
   </tbody>
 </table>
 
 <h3>Capas del Sistema</h3>
 <ol>
-  <li><strong>HTTP Layer (<code>src/routes/</code> + <code>src/app.ts</code>):</strong> Plugins Elysia por dominio (<code>teams</code>, <code>games</code>, <code>players</code>, <code>standings</code>), validación con TypeBox (<code>t</code>) y respuestas HTTP.</li>
+  <li><strong>HTTP Layer (<code>src/routes/</code> + <code>src/app.ts</code>):</strong> Plugins Elysia por dominio (<code>teams</code>, <code>games</code>, <code>players</code>, <code>standings</code>, <code>stats</code>, <code>news</code>, <code>history</code>), validación TypeBox (<code>t</code>), rate limiting, cabeceras OWASP y respuestas HTTP.</li>
   <li><strong>Service Layer (<code>src/services/</code>):</strong> Reglas de dominio NBA, desacopladas de Kysely y del <code>Context</code> HTTP.</li>
   <li><strong>Repository Layer (<code>src/repositories/</code>):</strong> Queries Kysely type-safe y mapeo a DTOs (<code>src/types/</code>).</li>
   <li><strong>Data Layer (<code>src/db/</code>):</strong> Cliente Kysely + <code>PostgresJSDialect</code> + <code>CamelCasePlugin</code> (<code>src/db/index.ts</code>), tipos <code>Database</code> (<code>src/db/schema.ts</code>) y migraciones versionadas (<code>src/db/migrations/</code>).</li>
@@ -326,10 +343,11 @@
   Cada endpoint valida entradas y salidas en tiempo de ejecución mediante TypeBox nativo de Elysia, asegurando contratos predecibles hacia el FrontEnd y trazabilidad limpia ante cualquier incidente.
 </p>
 <ul>
+  <li><strong>Hardening OWASP y Rate Limiting (<code>src/app.ts</code>, <code>rate-limiter.ts</code>):</strong> Inyecta <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code> y <code>Strict-Transport-Security</code>; limita peticiones en <code>/api/*</code> devolviendo <code>429</code> + <code>Retry-After</code>.</li>
   <li><strong>Validación de contratos (<code>src/routes/</code>):</strong> Parámetros de ruta, query strings y payloads se declaran con <code>t</code> de Elysia para rechazar entradas inválidas con <code>400 Bad Request</code> antes de alcanzar la capa de servicio.</li>
-  <li><strong>Jerarquía de errores (<code>errors.ts</code>):</strong> Mapea <code>BadRequestError</code> (<code>400</code>), <code>NotFoundError</code> (<code>404</code>) y errores internos (<code>500</code>) de forma uniforme en el hook global <code>.onError()</code> sin filtrar stack traces en producción.</li>
-  <li><strong>Configuración estricta (<code>env.ts</code>):</strong> Valida al arranque todas las variables requeridas (<code>DATABASE_URL</code>, <code>PORT</code>, <code>HOST</code>, <code>CORS_ORIGIN</code>), prohibiendo valores hardcodeados o comodines CORS (<code>*</code>) en producción.</li>
-  <li><strong>Logging dual por entorno (<code>logger.ts</code>):</strong> Emite líneas legibles con ubicación exacta del error en desarrollo, JSON estructurado con redacción de secretos en producción y salida silenciosa durante <code>bun test</code>.</li>
+  <li><strong>Jerarquía de errores y Sentry (<code>errors.ts</code>, <code>sentry.ts</code>):</strong> Mapea <code>BadRequestError</code> (<code>400</code>), <code>NotFoundError</code> (<code>404</code>) y errores internos (<code>500</code>) en <code>.onError()</code> sin filtrar stack traces en producción, reportando <code>5xx</code> a <code>@sentry/bun</code>.</li>
+  <li><strong>Configuración estricta (<code>env.ts</code>):</strong> Valida al arranque <code>DATABASE_URL</code>, <code>PORT</code>, <code>HOST</code>, <code>RATE_LIMIT_*</code>, <code>SENTRY_DSN</code> y <code>CORS_ORIGIN</code>, prohibiendo comodines (<code>*</code>) o URLs inválidas en producción.</li>
+  <li><strong>Logging dual y Readiness (<code>logger.ts</code>, <code>/health/ready</code>):</strong> Emite JSON estructurado con redacción de secretos (<code>password</code>, <code>authorization</code>, <code>token</code>, <code>dsn</code>) en producción, salida legible en dev y verifica conectividad PostgreSQL en <code>GET /health/ready</code>.</li>
   <li><strong>Correlación de requests:</strong> Asigna un <code>x-request-id</code> único por petición para seguir fallos de extremo a extremo junto a los hooks del FrontEnd.</li>
 </ul>
 
@@ -338,7 +356,7 @@
 <h2>🧪 Estrategia de Testing</h2>
 
 <blockquote>
-  <p><strong>Estado real actual (Fases 0–13 completadas):</strong> <code>bun test</code> ejecuta <code>127</code> tests en <code>29</code> archivos con cobertura 1:1 en proveedores, repositorios, servicios y utilidades + suite de integración HTTP con <code>app.handle(new Request(...))</code> contra PostgreSQL.</p>
+  <p><strong>Estado real actual (Fases 0–14 completadas):</strong> <code>bun test</code> ejecuta <code>136</code> tests en <code>31</code> archivos (<code>26</code> suites unitarias con <code>114</code> casos en <code>services/</code>, <code>utils/</code>, <code>providers/</code> y <code>repositories/</code> + <code>5</code> suites de integración HTTP con <code>22</code> casos usando <code>app.handle(new Request(...))</code>).</p>
 </blockquote>
 
 <table>
@@ -353,14 +371,14 @@
   <tbody>
     <tr>
       <td><strong>Unit &amp; Integration Tests</strong></td>
-      <td><code>29</code> archivos / <code>127</code> tests</td>
+      <td><code>31</code> archivos / <code>136</code> tests</td>
       <td><code>bun test</code> (<code>src/*/tests/</code> + <code>tests/integration/</code>)</td>
-      <td><strong>Obligatorio 1:1</strong> en <code>providers/</code>, <code>repositories/</code>, <code>services/</code> y <code>utils/</code> + flujos HTTP con TypeBox y Kysely.</td>
+      <td><strong>Obligatorio 1:1</strong> en <code>services/</code> y <code>utils/</code>, cobertura en <code>providers/</code> y <code>repositories/</code> + flujos HTTP con TypeBox y Kysely.</td>
     </tr>
     <tr>
       <td><strong>E2E Tests</strong></td>
       <td><code>0</code> (residen en FrontEnd)</td>
-      <td>Playwright (ejecutado desde <code>Promiedos-NBA-FrontEnd</code> en Fase 14)</td>
+      <td>Playwright (ejecutado desde <code>Promiedos-NBA-FrontEnd</code> en Fase 15)</td>
       <td>Flujos completos usuario → UI → API → DB.</td>
     </tr>
   </tbody>
@@ -371,10 +389,11 @@
 bun run typecheck
 # Bundle productivo para Bun
 bun run build
-# Formateo con Prettier y linting con ESLint
+# Formateo con Prettier, linting ESLint y auditoría de dependencias
 bun run format
 bun run lint
-# Suite unitaria e integración (127 tests en 29 archivos)
+bun audit
+# Suite unitaria e integración (136 tests en 31 archivos)
 bun test
 # Migraciones, seeding idempotente y fotos de jugadores
 bun run db:migrate
@@ -392,7 +411,7 @@ bun run db:sync-photos
 <pre><code>Promiedos-NBA-BackEnd/
 ├── .agent/
 │   ├── AGENTS.md                           # Guía operativa maestra para agentes IA y devs
-│   └── skills/                             # 21 skills normativas atómicas
+│   └── skills/                             # 22 skills normativas atómicas
 ├── .github/workflows/ci.yml                # CI base (typecheck, lint, test, build)
 ├── docs/
 │   ├── code/                               # Arquitectura, dominio/DB, seguridad, API y ADRs
@@ -405,7 +424,7 @@ bun run db:sync-photos
 │   ├── routes/                             # Plugins Elysia por dominio (/api/*)
 │   ├── services/                           # Lógica de dominio desacoplada (+ tests/)
 │   ├── types/                              # DTOs y contratos por dominio
-│   ├── utils/                              # Env, errores y fechas NBA (+ tests/)
+│   ├── utils/                              # Env, errores, logger, rate-limiter, sentry y fechas NBA (+ tests/)
 │   ├── app.ts                              # Factory createApp() testeable con app.handle
 │   └── index.ts                            # Entrypoint Bun + Elysia + graceful shutdown
 ├── tests/integration/                      # Tests HTTP E2E de endpoints contra PostgreSQL
@@ -428,7 +447,7 @@ bun run db:sync-photos
 <h3>Documentación para Agentes IA (<code>.agent/</code>)</h3>
 <ul>
   <li><a href="./.agent/AGENTS.md"><strong><code>.agent/AGENTS.md</code></strong></a> — Guía operativa maestra, reglas arquitectónicas y catálogo numerado de skills.</li>
-  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 20 skills normativas del BackEnd.</li>
+  <li><a href="./.agent/skills/global-skills/SKILL.md"><strong><code>.agent/skills/global-skills/SKILL.md</code></strong></a> — Índice central de las 22 skills normativas del BackEnd.</li>
 </ul>
 
 <h3>Documentación Técnica Profunda (<code>docs/</code>)</h3>
@@ -532,7 +551,7 @@ bun run db:sync-photos
     </tr>
     <tr>
       <td><strong>Fase 8</strong></td>
-      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code> + API BE ✅)</td>
+      <td>Archivo histórico (NBA/ABA, Palmarés, HoF, Dato del día) e historia del club (<code>009</code>–<code>010</code>)</td>
       <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-8--archivo-histórico-palmarés-y-hall-of-fame" target="_blank">Ver Fase 8</a></td>
     </tr>
@@ -558,13 +577,13 @@ bun run db:sync-photos
       <td><strong>Fase 12</strong></td>
       <td>Equipos históricos icónicos, Top 3 leyendas, Playoff Bracket / Play-In y ScoreCard por fase</td>
       <td>✅ Completada</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--equipos-históricos-icónicos-y-top-3-leyendas-por-club" target="_blank">Ver Fase 12</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-12--equipos-históricos-icónicos-top-3-leyendas-y-cuadro-de-playoffs" target="_blank">Ver Fase 12</a></td>
     </tr>
     <tr>
       <td><strong>Fase 13</strong></td>
       <td>Auditoría de tamaño (500/700 líneas) y división modular de providers, repositorios, seeders y servicios</td>
       <td>✅ Completada</td>
-      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-13--auditoría-de-tamaño-y-modularización-500--700-líneas" target="_blank">Ver Fase 13</a></td>
+      <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-13--auditoría-de-tamaño-modularización-y-granularización-de-componentes" target="_blank">Ver Fase 13</a></td>
     </tr>
     <tr>
       <td><strong>Fase 14</strong></td>
@@ -609,11 +628,11 @@ bun run db:sync-photos
 
 <h2>☁️ Deploy en Producción</h2>
 
-<h3>Arquitectura Cloud Objetivo (Fase 4)</h3>
+<h3>Arquitectura Cloud Objetivo (Fase 16)</h3>
 <ul>
   <li><strong>Compute (API):</strong> Plataforma PaaS (Railway, Render o Fly.io) corriendo imagen oficial <code>oven/bun</code> ejecutando <code>bun run build</code> → <code>bun run start</code> (<code>bun run dist/index.js</code>) detrás de HTTPS.</li>
   <li><strong>Base de Datos:</strong> PostgreSQL gestionado (Neon o Supabase) con conexiones TLS (<code>sslmode=require</code>) y migraciones aplicadas en pipeline (<code>bun run db:migrate</code>).</li>
-  <li><strong>Health Check:</strong> <code>GET /health</code> (y <code>/health/ready</code> con verificación de DB en Fase 4).</li>
+  <li><strong>Health &amp; Readiness:</strong> <code>GET /health</code> (liveness) y <code>GET /health/ready</code> (verificación real <code>SELECT 1</code> contra PostgreSQL).</li>
 </ul>
 
 <h3>Variables de Entorno Productivas</h3>
@@ -651,6 +670,21 @@ bun run db:sync-photos
       <td>✅ Sí (prod)</td>
       <td><code>production</code></td>
     </tr>
+    <tr>
+      <td><code>RATE_LIMIT_MAX</code> / <code>RATE_LIMIT_WINDOW_MS</code></td>
+      <td>Opcional</td>
+      <td><code>120</code> / <code>60000</code> (límite de requests por IP sobre <code>/api/*</code>)</td>
+    </tr>
+    <tr>
+      <td><code>SENTRY_DSN</code></td>
+      <td>Opcional</td>
+      <td>DSN privado de Sentry para captura de excepciones <code>5xx</code></td>
+    </tr>
+    <tr>
+      <td><code>ENABLE_LIVE_SYNC</code></td>
+      <td>Opcional</td>
+      <td><code>true</code> / <code>false</code> (habilita sincronización en vivo con URLs <code>NBA_*</code> en <code>.env.example</code>)</td>
+    </tr>
   </tbody>
 </table>
 
@@ -676,11 +710,8 @@ bun install
 </code></pre>
 
 <h3>3️⃣ Configurar <code>.env</code></h3>
-<pre><code>DATABASE_URL=postgresql://postgres:password@localhost:5432/promiedos_nba
-PORT=3000
-HOST=0.0.0.0
-CORS_ORIGIN=http://localhost:5173
-NODE_ENV=development
+<pre><code>cp .env.example .env
+# Ajustar DATABASE_URL, CORS_ORIGIN y opcionalmente SENTRY_DSN / ENABLE_LIVE_SYNC
 </code></pre>
 
 <h3>4️⃣ Preparar Base de Datos y Levantar Servidor</h3>
@@ -723,11 +754,19 @@ bun run dev
     </tr>
     <tr>
       <td><code>bun run lint</code></td>
+      <td>Ejecuta ESLint sobre <code>src/**/*.ts</code> sin modificar archivos.</td>
+    </tr>
+    <tr>
+      <td><code>bun run lint:fix</code></td>
       <td>Ejecuta ESLint con <code>--fix</code> sobre <code>src/**/*.ts</code>.</td>
     </tr>
     <tr>
       <td><code>bun run format</code></td>
-      <td>Formatea el código fuente con Prettier.</td>
+      <td>Formatea <code>src/**/*.ts</code> y <code>tests/**/*.ts</code> con Prettier.</td>
+    </tr>
+    <tr>
+      <td><code>bun run format:check</code></td>
+      <td>Verifica el formato Prettier sin modificar archivos.</td>
     </tr>
     <tr>
       <td><code>bun run db:migrate</code></td>
@@ -736,6 +775,14 @@ bun run dev
     <tr>
       <td><code>bun run db:seed</code></td>
       <td>Carga de forma idempotente la liga NBA, temporada activa, 30 franquicias y muestra inicial.</td>
+    </tr>
+    <tr>
+      <td><code>bun run db:seed-history</code></td>
+      <td>Ejecuta el seeding histórico completo NBA/ABA (<code>src/db/seeders/*</code>).</td>
+    </tr>
+    <tr>
+      <td><code>bun run db:sync-photos</code></td>
+      <td>Sincroniza fotos carnet de jugadores en <code>players.photo_url</code>.</td>
     </tr>
   </tbody>
 </table>
