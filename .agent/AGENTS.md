@@ -28,7 +28,8 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 12** | Equipos Históricos Icónicos, Top 3 Leyendas, `89` Planteles Campeones (`012` + `014`), Playoff Bracket y `ScoreCard` por Fase | ✅ Completada |
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas), Modularización y Granularización de Componentes | ✅ Completada |
 | **Fase 14** | Hardening de Seguridad y Observabilidad (`CORS_ORIGIN`, OWASP, rate limit `429`, `/health/ready`, `@sentry/bun`) | ✅ Completada |
-| **Fase 15–16** | Suite E2E Playwright y Deploy en Producción | ⬜ Pendiente |
+| **Fase 15** | Suite E2E Playwright (`11` flujos en móvil/desktop desde `Promiedos-NBA-FrontEnd`) | ✅ Completada |
+| **Fase 16** | Infraestructura Cloud y Deploy en Producción | ⬜ Pendiente |
 | **Fase 17** | Monetización No Invasiva (Google AdSense) | ⬜ Pendiente |
 | **Fase 18** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
 | **Fase 19** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
