@@ -3,6 +3,7 @@ import type { GameRepository } from '../../repositories/game-repository';
 import type { GameDto } from '../../types/game';
 import { BadRequestError, NotFoundError } from '../../utils/errors';
 import {
+  enrichGameWithPhase,
   getGameById,
   listGamesByDate,
   listLiveGames,
@@ -36,6 +37,9 @@ const sampleGame: GameDto = {
     logoUrl: 'https://cdn.nba.com/logos/nba/1610612747/primary/L/logo.svg',
     primaryColor: '#552583',
   },
+  phase: 'REGULAR',
+  roundLabel: null,
+  isElimination: false,
 };
 
 describe('game-service', () => {
@@ -189,5 +193,31 @@ describe('game-service', () => {
     expect(first).toHaveLength(1);
     expect(second).toHaveLength(1);
     expect(findLiveGames).toHaveBeenCalledTimes(1);
+  });
+
+  it('enriches games with REGULAR, PLAY_IN and PLAYOFF phase metadata', () => {
+    const regular = enrichGameWithPhase({
+      ...sampleGame,
+      phase: undefined,
+      scheduledAt: '2026-12-24T01:00:00.000Z',
+    });
+    expect(regular.phase).toBe('REGULAR');
+    expect(regular.roundLabel).toBeNull();
+
+    const playIn = enrichGameWithPhase({
+      ...sampleGame,
+      phase: undefined,
+      scheduledAt: '2027-04-14T23:00:00.000Z',
+    });
+    expect(playIn.phase).toBe('PLAY_IN');
+    expect(playIn.roundLabel).toBe('Play-In');
+
+    const playoff = enrichGameWithPhase({
+      ...sampleGame,
+      phase: undefined,
+      scheduledAt: '2027-05-20T23:00:00.000Z',
+    });
+    expect(playoff.phase).toBe('PLAYOFF');
+    expect(playoff.roundLabel).toBe('Finales de Conf.');
   });
 });

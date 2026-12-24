@@ -12,9 +12,47 @@ import {
   gameRepository,
   type GameRepository,
 } from '../repositories/game-repository';
-import type { GameDto } from '../types/game';
+import type { GameDto, GamePhase } from '../types/game';
 import { NotFoundError } from '../utils/errors';
 import { getNbaDayUtcRange, getNbaTodayDateString } from '../utils/nba-date';
+
+export function enrichGameWithPhase(game: GameDto): GameDto {
+  if (game.phase) {
+    return game;
+  }
+  const dateStr = getNbaTodayDateString(new Date(game.scheduledAt));
+  const [, monthRaw, dayRaw] = dateStr.split('-').map(Number);
+  const month = monthRaw ?? 0;
+  const day = dayRaw ?? 0;
+
+  let phase: GamePhase = 'REGULAR';
+  let roundLabel: string | null = null;
+  let isElimination = false;
+
+  if (month === 4 && day >= 12 && day <= 16) {
+    phase = 'PLAY_IN';
+    roundLabel = 'Play-In';
+    isElimination = day >= 14;
+  } else if ((month === 4 && day >= 17) || month === 5 || month === 6) {
+    phase = 'PLAYOFF';
+    if (month === 4 || (month === 5 && day <= 3)) {
+      roundLabel = '1.ª Ronda';
+    } else if (month === 5 && day <= 18) {
+      roundLabel = 'Semifinales de Conf.';
+    } else if (month === 5 || (month === 6 && day <= 2)) {
+      roundLabel = 'Finales de Conf.';
+    } else {
+      roundLabel = 'Finales NBA';
+    }
+  }
+
+  return {
+    ...game,
+    phase,
+    roundLabel,
+    isElimination,
+  };
+}
 
 export interface ListGamesOptions {
   syncDate?: (dateStr: string) => Promise<unknown>;
@@ -57,7 +95,9 @@ export async function listGamesByDate(
     cache.set(syncKey, true, CACHE_TTL_MS.TODAY_GAMES);
   }
 
-  const baseGames = await repository.findByUtcRange(start, end);
+  const baseGames = (await repository.findByUtcRange(start, end)).map(
+    enrichGameWithPhase,
+  );
   const todayStr = getNbaTodayDateString(options.now ?? new Date());
   const yesterdayStr = shiftDateString(todayStr, -1);
 
@@ -73,7 +113,7 @@ export async function listGamesByDate(
   }
 
   const { start: adjStart, end: adjEnd } = getNbaDayUtcRange(adjacentDate);
-  const liveGames = await repository.findLiveGames();
+  const liveGames = (await repository.findLiveGames()).map(enrichGameWithPhase);
   const adjacentLiveGames = liveGames.filter((game) => {
     if (game.status !== 'live') {
       return false;
@@ -108,7 +148,7 @@ export async function listLiveGames(
     return cached;
   }
 
-  const games = await repository.findLiveGames();
+  const games = (await repository.findLiveGames()).map(enrichGameWithPhase);
   cache.set('games:live', games, CACHE_TTL_MS.LIVE_GAMES);
   return games;
 }
@@ -123,7 +163,7 @@ export async function getGameById(
     throw new NotFoundError(`Game with id ${id} not found`);
   }
 
-  return game;
+  return enrichGameWithPhase(game);
 }
 
 export interface GameRecordsOptions {

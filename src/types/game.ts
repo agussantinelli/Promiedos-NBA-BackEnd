@@ -11,6 +11,8 @@ export interface GameTeamDto {
   primaryColor: string | null;
 }
 
+export type GamePhase = 'REGULAR' | 'PLAY_IN' | 'PLAYOFF';
+
 export interface GameDto {
   id: number;
   status: GameStatus;
@@ -25,4 +27,9 @@ export interface GameDto {
   awayTeam: GameTeamDto;
   homeRecord?: string | null;
   awayRecord?: string | null;
+  phase?: GamePhase;
+  roundLabel?: string | null;
+  gameNumber?: number | null;
+  seriesStatus?: string | null;
+  isElimination?: boolean;
 }
