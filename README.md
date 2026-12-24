@@ -132,8 +132,13 @@
       <td>✅ Completada</td>
     </tr>
     <tr>
-      <td><strong>Fase 15–16</strong></td>
-      <td>Suite E2E Playwright y Deploy Cloud en Producción</td>
+      <td><strong>Fase 15</strong></td>
+      <td>Suite E2E funcional con Playwright en móvil y desktop (<code>11</code> flujos / <code>22</code> tests)</td>
+      <td>✅ Completada</td>
+    </tr>
+    <tr>
+      <td><strong>Fase 16</strong></td>
+      <td>Deploy Cloud en Producción (PostgreSQL TLS, BackEnd/FrontEnd HTTPS)</td>
       <td>⬜ Pendiente</td>
     </tr>
     <tr>
@@ -594,7 +599,7 @@ bun run db:sync-photos
     <tr>
       <td><strong>Fase 15</strong></td>
       <td>Suite E2E funcional con Playwright en móvil y desktop</td>
-      <td>⬜ Pendiente</td>
+      <td>✅ Completada</td>
       <td><a href="https://github.com/agussantinelli/Promiedos-NBA-FrontEnd/blob/main/ROADMAP.md#fase-15--suite-e2e-funcional-playwright-y-auditoría-de-regresión" target="_blank">Ver Fase 15</a></td>
     </tr>
     <tr>
