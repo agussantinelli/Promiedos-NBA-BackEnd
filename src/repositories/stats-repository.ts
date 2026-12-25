@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely';
+import { sql, type Kysely, type Transaction } from 'kysely';
 import { getDb } from '../db';
 import type { Database } from '../db/schema';
 import type { GameBoxscoreDto, PlayerGameBoxscoreDto } from '../types/stats';
@@ -11,6 +11,22 @@ export type {
   PlayerStatQueryRow,
   StatsRepository,
 } from './stats-repository-types';
+
+async function findUnlinkedPlayerIdByName(
+  executor: Kysely<Database> | Transaction<Database>,
+  firstName: string,
+  lastName: string,
+): Promise<number | null> {
+  const row = await executor
+    .selectFrom('players')
+    .select(['id'])
+    .where('externalId', 'is', null)
+    .where(sql<boolean>`lower(first_name) = ${firstName.trim().toLowerCase()}`)
+    .where(sql<boolean>`lower(last_name) = ${lastName.trim().toLowerCase()}`)
+    .orderBy('id', 'asc')
+    .executeTakeFirst();
+  return row?.id ?? null;
+}
 
 export function createStatsRepository(
   resolveDb: () => Kysely<Database> = getDb,
@@ -172,20 +188,37 @@ export function createStatsRepository(
             if (existingPlayer) {
               playerId = existingPlayer.id;
             } else {
-              const inserted = await trx
-                .insertInto('players')
-                .values({
-                  externalId: stat.externalId,
-                  firstName: stat.firstName,
-                  lastName: stat.lastName,
-                  teamId,
-                  position: stat.position,
-                  jerseyNumber: stat.jerseyNumber,
-                  photoUrl: stat.photoUrl,
-                })
-                .returning(['id'])
-                .executeTakeFirstOrThrow();
-              playerId = inserted.id;
+              const unlinkedId = await findUnlinkedPlayerIdByName(
+                trx,
+                stat.firstName,
+                stat.lastName,
+              );
+              if (unlinkedId !== null) {
+                await trx
+                  .updateTable('players')
+                  .set({
+                    externalId: stat.externalId,
+                    photoUrl: stat.photoUrl,
+                  })
+                  .where('id', '=', unlinkedId)
+                  .execute();
+                playerId = unlinkedId;
+              } else {
+                const inserted = await trx
+                  .insertInto('players')
+                  .values({
+                    externalId: stat.externalId,
+                    firstName: stat.firstName,
+                    lastName: stat.lastName,
+                    teamId,
+                    position: stat.position,
+                    jerseyNumber: stat.jerseyNumber,
+                    photoUrl: stat.photoUrl,
+                  })
+                  .returning(['id'])
+                  .executeTakeFirstOrThrow();
+                playerId = inserted.id;
+              }
             }
 
             await trx
@@ -410,6 +443,23 @@ export function createStatsRepository(
         }
         const teamId =
           teamByAbbr.get(leader.teamAbbreviation.toUpperCase()) ?? null;
+        const unlinkedId = await findUnlinkedPlayerIdByName(
+          db,
+          leader.firstName,
+          leader.lastName,
+        );
+        if (unlinkedId !== null) {
+          await db
+            .updateTable('players')
+            .set({
+              externalId: leader.externalId,
+              photoUrl: leader.photoUrl,
+            })
+            .where('id', '=', unlinkedId)
+            .execute();
+          idMap.set(leader.externalId, unlinkedId);
+          continue;
+        }
         const inserted = await db
           .insertInto('players')
           .values({
