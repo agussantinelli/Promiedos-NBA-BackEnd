@@ -29,7 +29,7 @@ Los documentos estratégicos centrales (`MANIFEST.md` y `ROADMAP.md`) se ubican 
 | **Fase 13** | Auditoría de Tamaño (`500`/`700` líneas), Modularización y Granularización de Componentes | ✅ Completada |
 | **Fase 14** | Hardening de Seguridad y Observabilidad (`CORS_ORIGIN`, OWASP, rate limit `429`, `/health/ready`, `@sentry/bun`) | ✅ Completada |
 | **Fase 15** | Suite E2E Playwright (`11` flujos en móvil/desktop desde `Promiedos-NBA-FrontEnd`) | ✅ Completada |
-| **Fase 16** | Infraestructura Cloud y Deploy en Producción | ⬜ Pendiente |
+| **Fase 16** | Infraestructura Cloud y Deploy en Producción (Railway + PostgreSQL + Cloudflare Workers) | ✅ Completada |
 | **Fase 17** | Monetización No Invasiva (Google AdSense) | ⬜ Pendiente |
 | **Fase 18** | Mundial de Básquet (FIBA) y Juegos Olímpicos (JJOO) | ⬜ Pendiente |
 | **Fase 19** | Expansión Multi-Liga (solo partidos): Liga Nacional (LNB) y Eliminatorias Sudamericanas | ⬜ Pendiente |
