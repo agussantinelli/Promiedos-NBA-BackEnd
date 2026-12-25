@@ -10,7 +10,17 @@ let cachedDb: Kysely<Database> | undefined;
 export function getPgClient() {
   if (!cachedPgClient) {
     const env = loadEnv();
-    cachedPgClient = postgres(env.databaseUrl);
+    const isProduction = env.nodeEnv === 'production';
+    const requiresSsl =
+      (isProduction && !env.databaseUrl.includes('sslmode=disable')) ||
+      env.databaseUrl.includes('sslmode=require');
+
+    cachedPgClient = postgres(env.databaseUrl, {
+      max: isProduction ? 10 : 5,
+      idle_timeout: 20,
+      connect_timeout: 10,
+      ...(requiresSsl ? { ssl: 'require' } : {}),
+    });
   }
   return cachedPgClient;
 }
