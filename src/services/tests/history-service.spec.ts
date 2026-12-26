@@ -126,6 +126,8 @@ function createMockHistoryRepo(): HistoryRepository {
         bodyMarkdown: 'Cuerpo de prueba',
         relatedTeamIds: [20],
         relatedTeams: [],
+        relatedPlayerIds: [],
+        relatedPlayers: [],
         featured: true,
       },
     ]),
@@ -143,6 +145,8 @@ function createMockHistoryRepo(): HistoryRepository {
             bodyMarkdown: 'Cuerpo de prueba',
             relatedTeamIds: [20],
             relatedTeams: [],
+            relatedPlayerIds: [],
+            relatedPlayers: [],
             featured: true,
           }
         : null,

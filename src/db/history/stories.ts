@@ -17,6 +17,7 @@ Aunque la NBA se quedó con el nombre y la estructura, adoptó el alma creativa 
 
 El capítulo más insólito lo protagonizaron **Ozzie y Daniel Silna**, dueños de los desaparecidos *Spirits of St. Louis*. En lugar de cobrar un pago único por disolver su franquicia, negociaron recibir a perpetuidad un porcentaje de los ingresos televisivos de los cuatro equipos absorbidos. El acuerdo les generó más de **800 millones de dólares** a lo largo de cuatro décadas hasta que la NBA les compró el derecho en 2014.`,
     relatedTeamAbbrs: ['BKN', 'DEN', 'IND', 'SAS', 'PHI'],
+    relatedPlayerNames: ['Julius Erving'],
     featured: true,
   },
   {
@@ -35,6 +36,14 @@ Bajo la propiedad de Jerry Buss y la pizarra de Pat Riley, Los Ángeles instaur�
 
 Se enfrentaron en **tres Finales NBA (1984, 1985 y 1987)** y entre ambos clubes ganaron **ocho de los diez títulos de la década**. De rivales irreconciliables pasaron a ser amigos íntimos y pilares del auge comercial mundial de la NBA.`,
     relatedTeamAbbrs: ['LAL', 'BOS'],
+    relatedPlayerNames: [
+      'Magic Johnson',
+      'Larry Bird',
+      'Kareem Abdul-Jabbar',
+      'James Worthy',
+      'Kevin McHale',
+      'Robert Parish',
+    ],
     featured: true,
   },
   {
@@ -52,6 +61,7 @@ Se enfrentaron en **tres Finales NBA (1984, 1985 y 1987)** y entre ambos clubes 
 - **Oscar Robertson (Cincinnati Royals):** se convirtió en el primer jugador en promediar un **triple-doble** durante toda una campaña (**30.8 pts, 12.5 reb, 11.4 ast**). Sumó **13 votos** al primer lugar.
 - **Bill Russell (Boston Celtics):** con 18.9 puntos y 23.6 rebotes, lideró a Boston al primer récord de **60 victorias (60-20)** y al campeonato. Sus propios pares —entonces votaban los jugadores— le dieron **51 votos al primer puesto** y el premio MVP.`,
     relatedTeamAbbrs: ['BOS', 'GSW', 'SAC'],
+    relatedPlayerNames: ['Wilt Chamberlain', 'Oscar Robertson', 'Bill Russell'],
     featured: true,
   },
   {
@@ -69,6 +79,12 @@ El gerente general de OKC, **Sam Presti**, aprovechó la urgencia y obtuvo un bo
 
 Mientras Clippers sufrió lesiones en Playoffs sin alcanzar las Finales, aquel movimiento se convirtió en la piedra fundacional de Oklahoma City: **Shai ganó dos MVPs consecutivos (2025 y 2026) y el título NBA 2025 como Finals MVP**, consolidando el traspaso más desequilibrado de la era moderna.`,
     relatedTeamAbbrs: ['OKC', 'LAC'],
+    relatedPlayerNames: [
+      'Shai Gilgeous-Alexander',
+      'Kawhi Leonard',
+      'Paul George',
+      'Jalen Williams',
+    ],
     featured: true,
   },
   {
@@ -85,6 +101,7 @@ Mientras Clippers sufrió lesiones en Playoffs sin alcanzar las Finales, aquel m
 
 El episodio puso en primer plano la línea gris entre acuerdos de patrocinio legítimos de mercado y posibles ventajas indirectas fuera del tope salarial, obligando a reforzar la auditoría de contratos comerciales asociados a propietarios de franquicias bajo el Convenio Colectivo (CBA).`,
     relatedTeamAbbrs: ['LAC'],
+    relatedPlayerNames: ['Kawhi Leonard'],
     featured: false,
   },
   {
@@ -102,6 +119,7 @@ Sin embargo, en ese momento **la propia NBA era dueña interina de los Hornets**
 
 Días después, Chris Paul fue traspasado a **LA Clippers**, dando origen a la era *Lob City*, mientras los Lakers perdieron la oportunidad de prolongar la ventana campeona de Kobe.`,
     relatedTeamAbbrs: ['LAL', 'LAC', 'NOP', 'HOU'],
+    relatedPlayerNames: ['Chris Paul', 'Kobe Bryant', 'Pau Gasol'],
     featured: true,
   },
   {
@@ -118,6 +136,15 @@ Días después, Chris Paul fue traspasado a **LA Clippers**, dando origen a la e
 
 Al día siguiente, Argentina superó a Italia **84-69** para colgarse la **medalla de oro olímpica**, único título olímpico masculino no estadounidense entre 1992 y 2024. Aquella hazaña impulsó la creación del proyecto *Redeem Team* de USA Basketball y consolidó el respeto definitivo hacia el jugador internacional en la NBA.`,
     relatedTeamAbbrs: ['SAS', 'HOU', 'DET'],
+    relatedPlayerNames: [
+      'Manu Ginobili',
+      'Luis Scola',
+      'Tim Duncan',
+      'Allen Iverson',
+      'LeBron James',
+      'Dwyane Wade',
+      'Carmelo Anthony',
+    ],
     featured: true,
   },
   {
@@ -133,6 +160,19 @@ Al día siguiente, Argentina superó a Italia **84-69** para colgarse la **medal
 
 El Dream Team ganó sus ocho partidos por un promedio de **43.8 puntos de ventaja** sin pedir un solo tiempo muerto en todo el torneo. Más allá del oro ante Croacia, su impacto cultural disparó la expansión internacional de la NBA en Europa, Asia y Latinoamérica.`,
     relatedTeamAbbrs: ['CHI', 'LAL', 'BOS', 'UTA', 'SAS'],
+    relatedPlayerNames: [
+      'Michael Jordan',
+      'Magic Johnson',
+      'Larry Bird',
+      'Charles Barkley',
+      'Karl Malone',
+      'John Stockton',
+      'Patrick Ewing',
+      'Scottie Pippen',
+      'David Robinson',
+      'Clyde Drexler',
+      'Chris Mullin',
+    ],
     featured: true,
   },
   {
@@ -148,6 +188,7 @@ El Dream Team ganó sus ocho partidos por un promedio de **43.8 puntos de ventaj
 
 Terminó la noche con **81 puntos** (28 de 46 en tiros de campo, 7 de 13 en triples y 18 de 20 en libres), convirtiéndose en el segundo jugador con más puntos en un partido NBA, solo detrás de los 100 de Wilt Chamberlain en 1962. La noche resumió la ética obsesiva de trabajo que el mundo conoció como **Mamba Mentality**.`,
     relatedTeamAbbrs: ['LAL', 'TOR'],
+    relatedPlayerNames: ['Kobe Bryant', 'Wilt Chamberlain'],
     featured: true,
   },
   {
@@ -164,6 +205,7 @@ Terminó la noche con **81 puntos** (28 de 46 en tiros de campo, 7 de 13 en trip
 
 En una época marcada por la desinformación y el miedo, su mensaje sereno, su regreso para ganar el **MVP del All-Star Game 1992** en Orlando y su participación en el Dream Team transformaron el debate sanitario internacional y demostraron que se podía convivir con el virus con dignidad y tratamiento.`,
     relatedTeamAbbrs: ['LAL'],
+    relatedPlayerNames: ['Magic Johnson'],
     featured: false,
   },
   {
@@ -180,6 +222,7 @@ En una época marcada por la desinformación y el miedo, su mensaje sereno, su r
 
 En 1954, el propietario de los Syracuse Nationals, **Danny Biasone**, calculó que en un partido dinámico se realizaban unos 120 lanzamientos entre ambos equipos: **2.880 segundos (48 minutos) divididos por 120 = 24 segundos por posesión**. La regla disparó los promedios de anotación de 79 a 93 puntos por partido en su primer año y dio origen al ritmo moderno de la NBA.`,
     relatedTeamAbbrs: ['PHI', 'DET', 'LAL'],
+    relatedPlayerNames: ['George Mikan'],
     featured: false,
   },
   {
@@ -196,6 +239,7 @@ En 1954, el propietario de los Syracuse Nationals, **Danny Biasone**, calculó q
 
 La pelea involucró a jugadores y espectadores, provocando **146 partidos de suspensión** combinados (toda la temporada para Artest) y truncando la mejor plantilla de Indiana. Como consecuencia directa, David Stern endureció la seguridad en los estadios e implementó en 2005 el controvertido **código de vestimenta** de la liga.`,
     relatedTeamAbbrs: ['IND', 'DET'],
+    relatedPlayerNames: ['Ron Artest', 'Ben Wallace'],
     featured: false,
   },
   {
@@ -212,6 +256,7 @@ La pelea involucró a jugadores y espectadores, provocando **146 partidos de sus
 
 Contra todo pronóstico médico, saltó a la cancha del Delta Center, anotó **38 puntos, 7 rebotes, 5 asistencias y 3 robos** —incluido el triple decisivo a 25 segundos del final— para poner a Chicago **3-2** arriba antes de salir exhausto sostenido por **Scottie Pippen**.`,
     relatedTeamAbbrs: ['CHI', 'UTA'],
+    relatedPlayerNames: ['Michael Jordan', 'Scottie Pippen'],
     featured: false,
   },
   {
@@ -228,6 +273,7 @@ Contra todo pronóstico médico, saltó a la cancha del Delta Center, anotó **3
 
 Tras un triple errado de LeBron James, **Chris Bosh** capturó el rebote ofensivo más importante de su carrera y descargó hacia la esquina derecha, donde **Ray Allen** dio un paso atrás milimétrico sin pisar la línea para empatar **95-95** a **5.2 segundos** del cierre. Miami ganó en suplementario y conquistó el bicampeonato en el Juego 7.`,
     relatedTeamAbbrs: ['MIA', 'SAS'],
+    relatedPlayerNames: ['Ray Allen', 'Chris Bosh', 'LeBron James'],
     featured: true,
   },
   {
@@ -244,6 +290,12 @@ Tras un triple errado de LeBron James, **Chris Bosh** capturó el rebote ofensiv
 
 Sin embargo, en las Finales NBA 2016 ante Cleveland Cavaliers, tras quedar 1-3 abajo, **LeBron James** y **Kyrie Irving** encadenaron tres triunfos inolvidables culminados en un Juego 7 en Oakland definido por el **"The Block"** de LeBron sobre Andre Iguodala y el triple decisivo de Kyrie frente a Curry, dándole a Cleveland su primer título profesional en 52 años.`,
     relatedTeamAbbrs: ['CLE', 'GSW'],
+    relatedPlayerNames: [
+      'Stephen Curry',
+      'LeBron James',
+      'Kyrie Irving',
+      'Andre Iguodala',
+    ],
     featured: true,
   },
   {
@@ -260,6 +312,7 @@ Sin embargo, en las Finales NBA 2016 ante Cleveland Cavaliers, tras quedar 1-3 a
 
 Pese al clima social hostil de la época y marchas por los derechos civiles que acompañó activamente junto a Muhammad Ali y Kareem Abdul-Jabbar, Russell ganó los títulos de **1968 y 1969** antes de retirarse con **11 campeonatos en 13 temporadas**. Desde 2022 su dorsal **#6** está retirado en toda la NBA.`,
     relatedTeamAbbrs: ['BOS'],
+    relatedPlayerNames: ['Bill Russell', 'Kareem Abdul-Jabbar'],
     featured: false,
   },
   {
@@ -276,6 +329,7 @@ Pese al clima social hostil de la época y marchas por los derechos civiles que 
 
 Más allá de la polémica mediática inicial y los cuatro años consecutivos en Finales (2 títulos), el movimiento transformó la estructura de poder de la liga: las superestrellas pasaron a diseñar sus propios destinos mediante contratos cortos y alianzas entre pares.`,
     relatedTeamAbbrs: ['MIA', 'CLE'],
+    relatedPlayerNames: ['LeBron James', 'Dwyane Wade', 'Chris Bosh'],
     featured: false,
   },
   {
@@ -293,6 +347,16 @@ Más allá de la polémica mediática inicial y los cuatro años consecutivos en
 - **Draft 1984:** produjo cuatro miembros del NBA 75th Anniversary Team en la primera ronda —**Hakeem Olajuwon (#1), Michael Jordan (#3), Charles Barkley (#5) y John Stockton (#16)**—, combinando 7 MVPs de temporada y 8 títulos entre Jordan y Olajuwon.
 - **Draft 2003:** encabezado por **LeBron James (#1)**, incluyó a **Carmelo Anthony (#3), Chris Bosh (#4) y Dwyane Wade (#5)**, quienes sumaron múltiples campeonatos, medallas de oro olímpicas y décadas de protagonismo absoluto.`,
     relatedTeamAbbrs: ['HOU', 'CHI', 'CLE', 'MIA', 'DEN'],
+    relatedPlayerNames: [
+      'Hakeem Olajuwon',
+      'Michael Jordan',
+      'Charles Barkley',
+      'John Stockton',
+      'LeBron James',
+      'Carmelo Anthony',
+      'Chris Bosh',
+      'Dwyane Wade',
+    ],
     featured: false,
   },
   {
@@ -309,6 +373,13 @@ Más allá de la polémica mediática inicial y los cuatro años consecutivos en
 
 La Burbuja dejó actuaciones legendarias —el duelo de 50+ puntos entre **Jamal Murray y Donovan Mitchell**, la explosión de **Jimmy Butler** en Finales y el liderazgo social por la justicia racial— culminando con el **17.º anillo de Los Angeles Lakers** liderados por **LeBron James** y **Anthony Davis**.`,
     relatedTeamAbbrs: ['LAL', 'MIA', 'DEN', 'UTA', 'ORL'],
+    relatedPlayerNames: [
+      'LeBron James',
+      'Anthony Davis',
+      'Jimmy Butler',
+      'Jamal Murray',
+      'Donovan Mitchell',
+    ],
     featured: false,
   },
   {
@@ -325,6 +396,7 @@ La Burbuja dejó actuaciones legendarias —el duelo de 50+ puntos entre **Jamal
 
 Lin respondió con 25 puntos, luego **38 ante Kobe Bryant** en el MSG y un triple ganador sobre la bocina en Toronto, desatando un fenómeno cultural mundial conocido como **Linsanity**.`,
     relatedTeamAbbrs: ['NYK', 'TOR', 'LAL'],
+    relatedPlayerNames: ['Jeremy Lin', 'Kobe Bryant'],
     featured: false,
   },
   {
@@ -341,6 +413,7 @@ Lin respondió con 25 puntos, luego **38 ante Kobe Bryant** en el MSG y un tripl
 
 **Wilt Chamberlain**, habitualmente un lanzador discreto de tiros libres, encestó **28 de 32 desde la línea** tirando "de cucharita" y sumó **36 de 63 en tiros de campo** para alcanzar los **100 puntos** a falta de 46 segundos. La icónica fotografía sosteniendo un papel con el número "100" escrito a mano se volvió una de las postales eternas del deporte.`,
     relatedTeamAbbrs: ['GSW', 'NYK'],
+    relatedPlayerNames: ['Wilt Chamberlain'],
     featured: true,
   },
   {
@@ -357,6 +430,11 @@ Lin respondió con 25 puntos, luego **38 ante Kobe Bryant** en el MSG y un tripl
 
 Un año después, en junio de 2026, **New York Knicks** rompió **53 años de espera** desde 1973: comandados por **Jalen Brunson** (45 puntos en el Juego 5 decisivo) y **Karl-Anthony Towns**, devolvieron el trofeo Larry O'Brien al Madison Square Garden.`,
     relatedTeamAbbrs: ['OKC', 'IND', 'NYK'],
+    relatedPlayerNames: [
+      'Shai Gilgeous-Alexander',
+      'Jalen Brunson',
+      'Karl-Anthony Towns',
+    ],
     featured: true,
   },
   {
@@ -375,6 +453,7 @@ En **March Madness 2008**, el sembrado **#10** dio el golpe: Curry anotó **40 p
 
 Cayeron **59-57** ante Kansas (#1) en el *Elite Eight* con 25 puntos suyos, y tras liderar la NCAA en 2008-09 (28.6 pts), fue elegido #7 del Draft 2009 por **Golden State Warriors**.`,
     relatedTeamAbbrs: ['GSW'],
+    relatedPlayerNames: ['Stephen Curry', 'LeBron James'],
     featured: true,
   },
 ];

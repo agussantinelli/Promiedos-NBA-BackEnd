@@ -23,6 +23,7 @@ const storiesQuerySchema = t.Object({
   category: t.Optional(t.String({ minLength: 1 })),
   era: t.Optional(t.String({ minLength: 1 })),
   teamId: t.Optional(t.Numeric({ minimum: 1 })),
+  playerId: t.Optional(t.Numeric({ minimum: 1 })),
 });
 
 const storyParamsSchema = t.Object({
@@ -55,6 +56,7 @@ export const historyRoutes = new Elysia({ prefix: '/api/history' })
         category: query.category,
         era: query.era,
         teamId: query.teamId,
+        playerId: query.playerId,
       }),
     { query: storiesQuerySchema },
   )

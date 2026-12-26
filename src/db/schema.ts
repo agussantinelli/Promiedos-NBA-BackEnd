@@ -277,6 +277,7 @@ export interface HistoricalStoriesTable {
   summary: string;
   bodyMarkdown: string;
   relatedTeamIds: Generated<number[]>;
+  relatedPlayerIds: Generated<number[]>;
   featured: Generated<boolean>;
   createdAt: Generated<Date>;
 }

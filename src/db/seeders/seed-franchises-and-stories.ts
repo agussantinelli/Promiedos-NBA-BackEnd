@@ -18,7 +18,8 @@ export async function seedFranchisesAndStories(
   trx: SeedTrx,
   ctx: HistorySeedContext,
 ): Promise<void> {
-  const { teamIdByAbbr, playerIdByKey, resolvePlayerId } = ctx;
+  const { teamIdByAbbr, playerIdByKey, resolvePlayerId, resolveRosterPlayerId } =
+    ctx;
 
   for (const hof of TEAM_HOF_ENTRIES) {
     const teamId = teamIdByAbbr.get(hof.teamAbbr);
@@ -138,6 +139,13 @@ export async function seedFranchisesAndStories(
     const relatedTeamIds = story.relatedTeamAbbrs
       .map((abbr) => teamIdByAbbr.get(abbr.toUpperCase()))
       .filter((id): id is number => id !== undefined);
+    const relatedPlayerIds = Array.from(
+      new Set(
+        (story.relatedPlayerNames ?? [])
+          .map((name) => resolveRosterPlayerId(name))
+          .filter((id): id is number => id !== undefined),
+      ),
+    );
 
     await trx
       .insertInto('historicalStories')
@@ -151,6 +159,7 @@ export async function seedFranchisesAndStories(
         summary: story.summary,
         bodyMarkdown: story.bodyMarkdown,
         relatedTeamIds: sql`${JSON.stringify(relatedTeamIds)}::jsonb`,
+        relatedPlayerIds: sql`${JSON.stringify(relatedPlayerIds)}::jsonb`,
         featured: story.featured,
       })
       .onConflict((oc) =>
@@ -163,6 +172,7 @@ export async function seedFranchisesAndStories(
           summary: story.summary,
           bodyMarkdown: story.bodyMarkdown,
           relatedTeamIds: sql`${JSON.stringify(relatedTeamIds)}::jsonb`,
+          relatedPlayerIds: sql`${JSON.stringify(relatedPlayerIds)}::jsonb`,
           featured: story.featured,
         }),
       )

@@ -232,6 +232,14 @@ export type HistoryStoryCategory =
   | 'SELECCIONES_Y_JJOO'
   | 'HAZANAS_Y_CURIOSIDADES';
 
+export interface HistoryPlayerRefDto {
+  id: number;
+  firstName: string;
+  lastName: string;
+  position: string | null;
+  photoUrl: string | null;
+}
+
 export interface HistoricalStoryDto {
   id: number;
   slug: string;
@@ -244,6 +252,8 @@ export interface HistoricalStoryDto {
   bodyMarkdown: string;
   relatedTeamIds: number[];
   relatedTeams: HistoryTeamRefDto[];
+  relatedPlayerIds: number[];
+  relatedPlayers: HistoryPlayerRefDto[];
   featured: boolean;
 }
 
@@ -251,6 +261,7 @@ export interface StoriesFilter {
   category?: string;
   era?: string;
   teamId?: number;
+  playerId?: number;
 }
 
 export interface IconicSquadStarterDto {

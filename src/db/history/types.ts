@@ -106,6 +106,7 @@ export interface HistoricalStorySeed {
   summary: string;
   bodyMarkdown: string;
   relatedTeamAbbrs: string[];
+  relatedPlayerNames?: string[];
   featured: boolean;
 }
 

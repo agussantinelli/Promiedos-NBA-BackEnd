@@ -71,6 +71,7 @@ export function createHistoryStoriesRepository(
           'summary',
           'bodyMarkdown',
           'relatedTeamIds',
+          'relatedPlayerIds',
           'featured',
         ]);
 
@@ -90,19 +91,31 @@ export function createHistoryStoriesRepository(
       const parsedRows = rows.map((row) => ({
         ...row,
         relatedTeamIds: parseTeamIds(row.relatedTeamIds),
+        relatedPlayerIds: parseTeamIds(row.relatedPlayerIds),
       }));
 
-      const filteredRows =
+      const byTeam =
         filters?.teamId !== undefined
           ? parsedRows.filter((row) =>
               row.relatedTeamIds.includes(filters.teamId!),
             )
           : parsedRows;
 
+      const filteredRows =
+        filters?.playerId !== undefined
+          ? byTeam.filter((row) =>
+              row.relatedPlayerIds.includes(filters.playerId!),
+            )
+          : byTeam;
+
       const allTeamIds = new Set<number>();
+      const allPlayerIds = new Set<number>();
       for (const row of filteredRows) {
         for (const tid of row.relatedTeamIds) {
           allTeamIds.add(tid);
+        }
+        for (const pid of row.relatedPlayerIds) {
+          allPlayerIds.add(pid);
         }
       }
 
@@ -127,6 +140,27 @@ export function createHistoryStoriesRepository(
         }
       }
 
+      const playerMap = new Map<
+        number,
+        HistoricalStoryDto['relatedPlayers'][number]
+      >();
+      if (allPlayerIds.size > 0) {
+        const playerRows = await resolveDb()
+          .selectFrom('players')
+          .select(['id', 'firstName', 'lastName', 'position', 'photoUrl'])
+          .where('id', 'in', [...allPlayerIds])
+          .execute();
+        for (const player of playerRows) {
+          playerMap.set(player.id, {
+            id: player.id,
+            firstName: player.firstName,
+            lastName: player.lastName,
+            position: player.position ?? null,
+            photoUrl: player.photoUrl ?? null,
+          });
+        }
+      }
+
       return filteredRows.map((row) => ({
         id: row.id,
         slug: row.slug,
@@ -141,6 +175,10 @@ export function createHistoryStoriesRepository(
         relatedTeams: row.relatedTeamIds
           .map((tid) => teamMap.get(tid))
           .filter((t): t is NonNullable<typeof t> => t !== undefined),
+        relatedPlayerIds: row.relatedPlayerIds,
+        relatedPlayers: row.relatedPlayerIds
+          .map((pid) => playerMap.get(pid))
+          .filter((p): p is NonNullable<typeof p> => p !== undefined),
         featured: row.featured,
       }));
     },
@@ -159,6 +197,7 @@ export function createHistoryStoriesRepository(
           'summary',
           'bodyMarkdown',
           'relatedTeamIds',
+          'relatedPlayerIds',
           'featured',
         ])
         .where('slug', '=', slug)
@@ -191,6 +230,29 @@ export function createHistoryStoriesRepository(
         }
       }
 
+      const relatedPlayerIds = parseTeamIds(row.relatedPlayerIds);
+      const relatedPlayers: HistoricalStoryDto['relatedPlayers'] = [];
+      if (relatedPlayerIds.length > 0) {
+        const playerRows = await resolveDb()
+          .selectFrom('players')
+          .select(['id', 'firstName', 'lastName', 'position', 'photoUrl'])
+          .where('id', 'in', relatedPlayerIds)
+          .execute();
+        const byId = new Map(playerRows.map((p) => [p.id, p]));
+        for (const pid of relatedPlayerIds) {
+          const player = byId.get(pid);
+          if (player) {
+            relatedPlayers.push({
+              id: player.id,
+              firstName: player.firstName,
+              lastName: player.lastName,
+              position: player.position ?? null,
+              photoUrl: player.photoUrl ?? null,
+            });
+          }
+        }
+      }
+
       return {
         id: row.id,
         slug: row.slug,
@@ -203,6 +265,8 @@ export function createHistoryStoriesRepository(
         bodyMarkdown: row.bodyMarkdown,
         relatedTeamIds,
         relatedTeams,
+        relatedPlayerIds,
+        relatedPlayers,
         featured: row.featured,
       };
     },
