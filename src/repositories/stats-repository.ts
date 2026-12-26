@@ -41,6 +41,8 @@ export function createStatsRepository(
           'g.id',
           'g.externalId',
           'g.status',
+          'g.homeScore',
+          'g.awayScore',
           'ht.id as homeId',
           'ht.name as homeName',
           'ht.abbreviation as homeAbbr',
@@ -65,6 +67,8 @@ export function createStatsRepository(
         id: row.id,
         externalId: row.externalId,
         status: row.status,
+        homeScore: row.homeScore,
+        awayScore: row.awayScore,
         homeTeam: {
           id: row.homeId,
           name: row.homeName,

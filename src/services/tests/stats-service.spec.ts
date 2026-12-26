@@ -308,4 +308,77 @@ describe('stats-service', () => {
     expect(tracker.candidates[1]?.isEligible).toBe(false);
     expect(formatMvpTrackerCsv(tracker)).toContain('Nikola Jokic');
   });
+
+  it('bypasses live boxscore cache when boxscore points diverge from live scoreboard', async () => {
+    const cache = new MemoryCacheStore(10, () => 1_000);
+    cache.set('boxscore:synced:game:7', true, 20_000);
+
+    const makePlayer = (points: number) => ({
+      playerId: 1,
+      firstName: 'Test',
+      lastName: 'Player',
+      position: 'G',
+      jerseyNumber: 1,
+      photoUrl: null,
+      started: true,
+      minutes: 20,
+      points,
+      rebounds: 4,
+      assists: 3,
+      steals: 1,
+      blocks: 0,
+      stocks: 1,
+      turnovers: 1,
+      fgMade: 5,
+      fgAttempted: 10,
+      fg3Made: 2,
+      fg3Attempted: 5,
+      ftMade: 2,
+      ftAttempted: 2,
+      plusMinus: 0,
+    });
+
+    const staleBoxscore = {
+      gameId: 7,
+      home: { team: sampleTeam, players: [makePlayer(49)] },
+      away: { team: sampleAwayTeam, players: [makePlayer(49)] },
+    };
+
+    const freshBoxscore = {
+      gameId: 7,
+      home: { team: sampleTeam, players: [makePlayer(51)] },
+      away: { team: sampleAwayTeam, players: [makePlayer(49)] },
+    };
+
+    let synced = false;
+    const fetchGameBoxscore = mock(async () => ({
+      externalId: '401910007',
+      teams: [{ teamAbbreviation: 'BOS', players: [] }],
+    }));
+    const repository = createStatsRepoMock({
+      findGameBoxscoreMeta: mock(async () => ({
+        id: 7,
+        externalId: '401910007',
+        status: 'live' as const,
+        homeScore: 51,
+        awayScore: 49,
+        homeTeam: sampleTeam,
+        awayTeam: sampleAwayTeam,
+      })),
+      findGameBoxscore: mock(async () =>
+        synced ? freshBoxscore : staleBoxscore,
+      ),
+      upsertGameBoxscore: mock(async () => {
+        synced = true;
+      }),
+    });
+
+    const result = await getGameBoxscore(7, repository, {
+      cache,
+      provider: { fetchGameBoxscore },
+    });
+
+    expect(fetchGameBoxscore).toHaveBeenCalledTimes(1);
+    expect(result?.home.players[0]?.points).toBe(51);
+  });
 });

@@ -76,9 +76,53 @@ describe('LiveSyncService', () => {
       date: '2026-12-20',
       syncedGames: 1,
       syncedStandings: 1,
+      syncedBoxscores: 0,
     });
     expect(upsertGame).toHaveBeenCalledTimes(1);
     expect(updateNbaCupWinner).toHaveBeenCalledWith('MIL');
     expect(cache.get('games:live')).toBeNull();
+  });
+
+  it('automatically syncs boxscores for final games missing player stats', async () => {
+    const upsertGameBoxscore = mock(async () => {});
+    const fetchGameBoxscore = mock(async () => ({
+      externalId: '0022600005',
+      teams: [
+        {
+          teamAbbreviation: 'BOS',
+          players: [],
+        },
+      ],
+    }));
+
+    const provider: NbaDataProvider = {
+      name: 'mock',
+      fetchScoreboardByDate: mock(async () => []),
+      fetchStandings: mock(async () => []),
+      fetchNews: mock(async () => []),
+      fetchGameBoxscore,
+    };
+
+    const repository: LiveSyncRepository = {
+      findActiveSeasonId: mock(async () => 1),
+      findTeamIdMap: mock(async () => new Map()),
+      upsertGame: mock(async () => {}),
+      updateNbaCupWinner: mock(async () => {}),
+      findFinalGamesMissingBoxscore: mock(async () => [
+        { id: 42, externalId: '0022600005' },
+      ]),
+      upsertGameBoxscore,
+    };
+
+    const service = new LiveSyncService(
+      provider,
+      repository,
+      new MemoryCacheStore(10, () => 1_000),
+    );
+    const result = await service.syncToday(new Date('2026-12-21T01:00:00Z'));
+
+    expect(result.syncedBoxscores).toBe(1);
+    expect(fetchGameBoxscore).toHaveBeenCalledWith('0022600005');
+    expect(upsertGameBoxscore).toHaveBeenCalledTimes(1);
   });
 });

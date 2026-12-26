@@ -10,6 +10,8 @@ export interface GameBoxscoreMeta {
   id: number;
   externalId: string | null;
   status: GameStatus;
+  homeScore?: number | null;
+  awayScore?: number | null;
   homeTeam: GameTeamDto;
   awayTeam: GameTeamDto;
 }

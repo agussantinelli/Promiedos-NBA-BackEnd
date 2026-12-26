@@ -147,14 +147,28 @@ export async function getGameBoxscore(
   const cache = options.cache ?? defaultCacheStore;
   const syncKey = `boxscore:synced:game:${gameId}`;
 
+  const sumPoints = (players: PlayerGameBoxscoreDto[]) =>
+    players.reduce((sum, player) => sum + player.points, 0);
+
+  const isLiveScoreMismatch =
+    meta.status === 'live' &&
+    boxscore !== null &&
+    ((meta.homeScore !== null &&
+      meta.homeScore !== undefined &&
+      sumPoints(boxscore.home.players) !== meta.homeScore) ||
+      (meta.awayScore !== null &&
+        meta.awayScore !== undefined &&
+        sumPoints(boxscore.away.players) !== meta.awayScore));
+
   const needsSync =
-    !boxscore || (meta.status === 'live' && !cache.get<boolean>(syncKey));
+    !boxscore ||
+    (meta.status === 'live' &&
+      (!cache.get<boolean>(syncKey) || isLiveScoreMismatch));
 
   if (
     needsSync &&
     meta.externalId &&
-    options.provider?.fetchGameBoxscore &&
-    !cache.get<boolean>(syncKey)
+    options.provider?.fetchGameBoxscore
   ) {
     const external = await options.provider
       .fetchGameBoxscore(meta.externalId)

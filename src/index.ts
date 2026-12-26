@@ -24,6 +24,7 @@ if (env.enableLiveSync) {
   const provider = new EspnNbaDataProvider({
     scoreboardUrl: env.nbaScoreboardUrl,
     standingsUrl: env.nbaStandingsUrl,
+    gameSummaryUrl: env.nbaGameSummaryUrl,
     newsProvider: new RssNewsProvider(env.nbaNewsRssUrl),
   });
   const syncService = new LiveSyncService(
