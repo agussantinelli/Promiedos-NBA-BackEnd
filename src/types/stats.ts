@@ -44,6 +44,7 @@ export interface PlayerRecentStatGameDto {
   scheduledAt: string;
   opponent: GameTeamDto;
   isHome: boolean;
+  result?: 'W' | 'L' | null;
   minutes: number;
   points: number;
   rebounds: number;

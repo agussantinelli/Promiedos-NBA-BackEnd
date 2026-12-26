@@ -33,6 +33,8 @@ export interface PlayerStatQueryRow {
   scheduledAt: Date;
   homeTeamId: number;
   awayTeamId: number;
+  homeScore?: number | null;
+  awayScore?: number | null;
   homeTeamName: string;
   homeTeamAbbr: string;
   homeTeamCity: string;

@@ -298,6 +298,8 @@ export function createStatsRepository(
           'g.scheduledAt',
           'g.homeTeamId',
           'g.awayTeamId',
+          'g.homeScore',
+          'g.awayScore',
           'ht.name as homeTeamName',
           'ht.abbreviation as homeTeamAbbr',
           'ht.city as homeTeamCity',

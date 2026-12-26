@@ -107,10 +107,22 @@ export async function getPlayerStats(
 
   const dbRecentGames = rows.slice(0, 10).map((row) => {
     const isHome = row.homeTeamId === row.teamId;
+    const playerTeamScore = isHome ? row.homeScore : row.awayScore;
+    const oppTeamScore = isHome ? row.awayScore : row.homeScore;
+    const result: 'W' | 'L' | null =
+      playerTeamScore != null &&
+      oppTeamScore != null &&
+      playerTeamScore !== oppTeamScore
+        ? playerTeamScore > oppTeamScore
+          ? 'W'
+          : 'L'
+        : null;
+
     return {
       gameId: row.gameId,
       scheduledAt: row.scheduledAt.toISOString(),
       isHome,
+      result,
       opponent: isHome
         ? {
             id: row.awayTeamId,
@@ -159,6 +171,7 @@ export async function getPlayerStats(
           gameId: 0,
           scheduledAt: g.scheduledAt,
           isHome: g.isHome,
+          result: null as 'W' | 'L' | null,
           opponent: opp
             ? {
                 id: opp.id,
